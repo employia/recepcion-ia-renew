@@ -102,7 +102,7 @@ export function RecordManagementProvider({ children }: { children: ReactNode }) 
       return
     }
     setToastOpen(false)
-    const timeout = window.setTimeout(() => setShown(null), 350)
+    const timeout = window.setTimeout(() => setShown(null), 265)
     return () => window.clearTimeout(timeout)
   }, [notice])
 

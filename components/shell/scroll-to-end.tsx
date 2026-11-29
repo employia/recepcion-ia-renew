@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { ChevronDown } from "lucide-react"
 
-const DURATION_MS = 350
+const DURATION_MS = 265
 /** Distance (px) from the bottom under which the button is not needed. */
 const THRESHOLD = 96
 
@@ -27,7 +27,7 @@ function easeOut(x: number) {
 }
 
 /**
- * Desktop-only button that glides a scroll container to its end in 350 ms.
+ * Desktop-only button that glides a scroll container to its end in 265 ms.
  * Shows only while there is content below; any wheel, touch or key input by
  * the person cancels the glide.
  *
@@ -116,7 +116,7 @@ export function ScrollToEnd({ scrollRef, page = false }: { scrollRef?: RefObject
       onClick={scrollToEnd}
       inert={!visible}
       aria-label="Ir al final"
-      className={`press ${page ? "fixed bottom-6 left-1/2 z-30 -ml-[22px]" : "absolute bottom-4 left-1/2 z-10 -ml-[22px]"} hidden h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-float transition-[opacity,transform,visibility,color,background-color] duration-350 ease-[var(--ease-out)] hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-opacity md:flex ${
+      className={`press ${page ? "fixed bottom-6 left-1/2 z-30 -ml-[22px]" : "absolute bottom-4 left-1/2 z-10 -ml-[22px]"} hidden h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-float transition-[opacity,transform,visibility,color,background-color] duration-265 ease-[var(--ease-out)] hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-opacity md:flex ${
         visible ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-2 opacity-0 motion-reduce:translate-y-0"
       }`}
     >

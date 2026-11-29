@@ -36,7 +36,7 @@ export function TeamBar({
     <div
       inert={hidden}
       style={{ paddingLeft: insetLeft + 12, paddingRight: insetRight + 12 }}
-      className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))] transition-[padding,opacity] duration-350 ease-[var(--ease-out)] motion-reduce:transition-none md:pb-6 ${
+      className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))] transition-[padding,opacity] duration-265 ease-[var(--ease-out)] motion-reduce:transition-none md:pb-6 ${
         hidden ? "opacity-0" : ""
       }`}
     >
@@ -90,10 +90,10 @@ export function TeamBar({
               aria-label={themeLabel}
               className="press flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 md:h-12 md:w-12"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors duration-350 group-hover:bg-accent group-hover:text-accent-foreground">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors duration-265 group-hover:bg-accent group-hover:text-accent-foreground">
                 <ThemeIcon
                   key={nextTheme}
-                  className="h-5 w-5 animate-in fade-in zoom-in-50 spin-in-90 duration-350 motion-reduce:animate-none"
+                  className="h-5 w-5 animate-in fade-in zoom-in-50 spin-in-90 duration-265 motion-reduce:animate-none"
                 />
               </span>
             </button>
