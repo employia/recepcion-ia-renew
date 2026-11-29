@@ -5,6 +5,7 @@ import { LoginScreen } from "@/components/auth/login-screen"
 import { LegalGate } from "@/components/auth/legal-gate"
 import { AppShell } from "@/components/shell/app-shell"
 import { RecordManagementProvider } from "@/lib/record-management"
+import { OfflineBanner } from "@/components/pwa/offline-banner"
 
 function Root() {
   const { session, authLoading, legalAccepted } = useApp()
@@ -22,6 +23,7 @@ export default function Page() {
     <AppProvider>
       <RecordManagementProvider>
         <Root />
+        <OfflineBanner />
       </RecordManagementProvider>
     </AppProvider>
   )
