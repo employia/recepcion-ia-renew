@@ -456,17 +456,17 @@ input::-ms-clear {
 
 
 /* Confirmation dialogs (native <dialog>): the panel fades in with a small rise and
-   the backdrop fades with it. Enter decelerates, exit is quicker. Only opacity and
+   the backdrop fades with it. Enter 300 ms, exit 200 ms; both decelerate. Only opacity and
    transform animate; reduced motion keeps a plain fade. Browsers without
    @starting-style / allow-discrete simply show and hide the dialog instantly. */
 .confirm-dialog {
   opacity: 0;
   transform: translateY(8px) scale(0.98);
   transition:
-    opacity var(--motion-quick) ease-in,
-    transform var(--motion-quick) ease-in,
-    overlay var(--motion-quick) allow-discrete,
-    display var(--motion-quick) allow-discrete;
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
 }
 .confirm-dialog[open] {
   opacity: 1;
@@ -480,9 +480,9 @@ input::-ms-clear {
 .confirm-dialog::backdrop {
   opacity: 0;
   transition:
-    opacity var(--motion-quick) ease-in,
-    overlay var(--motion-quick) allow-discrete,
-    display var(--motion-quick) allow-discrete;
+    opacity 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
 }
 .confirm-dialog[open]::backdrop {
   opacity: 1;
