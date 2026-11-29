@@ -59,7 +59,7 @@
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   /* One duration for every transition and animation (Tailwind utilities without an explicit duration too). */
-  --default-transition-duration: 265ms;
+  --default-transition-duration: 300ms;
 }
 
 /* Apple Light: neutral white surfaces, near-black text, teal accent. */
@@ -108,9 +108,9 @@
 
   --scene-bg: #f2efe9;
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
-  --motion-quick: 265ms;
-  --motion-standard: 265ms;
-  --motion-slow: 265ms;
+  --motion-quick: 300ms;
+  --motion-standard: 300ms;
+  --motion-slow: 300ms;
 }
 
 /* Claude Dark: warm charcoal surfaces, warm light text, terracotta accent. */
@@ -242,11 +242,11 @@
   /* Press feedback: starts on pointer down, 100 ms. */
   .press {
     transition:
-      transform 265ms var(--ease-out),
-      background-color 265ms,
-      border-color 265ms,
-      color 265ms,
-      opacity 265ms;
+      transform 300ms var(--ease-out),
+      background-color 300ms,
+      border-color 300ms,
+      color 300ms,
+      opacity 300ms;
   }
   .press:active {
     transform: scale(0.97);
@@ -254,7 +254,7 @@
 
   /* One-shot warning pulse for a new escalation. Never loops. */
   .pulse-once {
-    animation: pulse-once 265ms var(--ease-out) 1;
+    animation: pulse-once 300ms var(--ease-out) 1;
   }
 
   .pt-safe {
@@ -275,9 +275,9 @@
    the clicked avatar above it. Closed state is hidden and non-interactive. */
 .profile-panel {
   transition:
-    transform 265ms var(--ease-out),
-    opacity 265ms var(--ease-out),
-    visibility 265ms;
+    transform 300ms var(--ease-out),
+    opacity 300ms var(--ease-out),
+    visibility 300ms;
 }
 .profile-panel[data-state='closed'] {
   visibility: hidden;
@@ -293,8 +293,8 @@
 @media (prefers-reduced-motion: reduce) {
   .profile-panel {
     transition:
-      opacity 265ms linear,
-      visibility 265ms;
+      opacity 300ms linear,
+      visibility 300ms;
   }
   .profile-panel[data-state='closed'] {
     transform: none;
@@ -332,7 +332,7 @@
    eases back afterwards. --ptr-p (0..1) drives the indicator. */
 .ptr-content {
   transform: translateY(var(--ptr, 0px));
-  transition: transform 265ms var(--ease-out);
+  transition: transform 300ms var(--ease-out);
 }
 [data-pulling='true'] .ptr-content,
 [data-pulling='true'] .ptr-indicator {
@@ -342,8 +342,8 @@
   transform: translateY(calc(var(--ptr, 0px) - 44px));
   opacity: var(--ptr-p, 0);
   transition:
-    transform 265ms var(--ease-out),
-    opacity 265ms;
+    transform 300ms var(--ease-out),
+    opacity 300ms;
 }
 
 @keyframes pulse-once {
@@ -361,12 +361,12 @@
 .theme-transition *::before,
 .theme-transition *::after {
   transition:
-    background-color 265ms cubic-bezier(0.2, 0, 0, 1),
-    border-color 265ms cubic-bezier(0.2, 0, 0, 1),
-    color 265ms cubic-bezier(0.2, 0, 0, 1),
-    fill 265ms cubic-bezier(0.2, 0, 0, 1),
-    stroke 265ms cubic-bezier(0.2, 0, 0, 1),
-    box-shadow 265ms cubic-bezier(0.2, 0, 0, 1) !important;
+    background-color 300ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 300ms cubic-bezier(0.2, 0, 0, 1),
+    color 300ms cubic-bezier(0.2, 0, 0, 1),
+    fill 300ms cubic-bezier(0.2, 0, 0, 1),
+    stroke 300ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 300ms cubic-bezier(0.2, 0, 0, 1) !important;
 }
 
 /* Thin, discreet scrollbars for panels */
@@ -513,23 +513,23 @@ input::-ms-clear {
 }
 
 /* Floating undo / status cards: same fade + small rise as the confirmation dialogs,
-   265 ms in both directions. The card stays mounted while it exits (see
+   300 ms in both directions. The card stays mounted while it exits (see
    record-management.tsx) and ignores pointer input once it starts leaving. */
 .undo-toast {
   opacity: 0;
   transform: translateY(8px) scale(0.98);
   pointer-events: none;
   transition:
-    opacity 265ms ease-in,
-    transform 265ms ease-in;
+    opacity 300ms ease-in,
+    transform 300ms ease-in;
 }
 .undo-toast[data-state='open'] {
   opacity: 1;
   transform: none;
   pointer-events: auto;
   transition:
-    opacity 265ms var(--ease-out),
-    transform 265ms var(--ease-out);
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
 }
 @starting-style {
   .undo-toast[data-state='open'] {

@@ -94,7 +94,7 @@ export function MetricsModule() {
                 />
                 <Tooltip animationDuration={250} content={<MiniTooltip suffix="" />} cursor={{ stroke: C.grid }} />
                 <Area
-                  animationDuration={265}
+                  animationDuration={300}
                   type="monotone"
                   dataKey="value"
                   stroke={C.accent}
@@ -255,7 +255,7 @@ function TrendChart({ label, points, colors: C }: { label: string; points: Metri
               tick={{ fontSize: 10, fill: C.axis }}
             />
             <Tooltip animationDuration={250} content={<MiniTooltip suffix="" />} cursor={{ fill: C.cursor }} />
-            <Bar dataKey="value" animationDuration={265} radius={[4, 4, 0, 0]} fill={C.chart2} />
+            <Bar dataKey="value" animationDuration={300} radius={[4, 4, 0, 0]} fill={C.chart2} />
           </BarChart>
         </ResponsiveContainer>
       ) : (
