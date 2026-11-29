@@ -108,8 +108,11 @@
 
   --scene-bg: #f2efe9;
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
-  --motion-quick: 300ms;
-  --motion-standard: 300ms;
+  /* Motion scale [project decision, tune on a real phone]. Taps must answer
+     almost instantly; only panels and sheets take the full 300 ms. */
+  --motion-instant: 100ms;
+  --motion-quick: 180ms;
+  --motion-standard: 250ms;
   --motion-slow: 300ms;
 }
 
@@ -242,14 +245,16 @@
   /* Press feedback: starts on pointer down, 100 ms. */
   .press {
     transition:
-      transform 300ms var(--ease-out),
-      background-color 300ms,
-      border-color 300ms,
-      color 300ms,
-      opacity 300ms;
+      transform var(--motion-quick) var(--ease-out),
+      background-color var(--motion-quick),
+      border-color var(--motion-quick),
+      color var(--motion-quick),
+      opacity var(--motion-quick);
   }
   .press:active {
     transform: scale(0.97);
+    /* Pressing down answers within one frame or two; releasing eases back. */
+    transition-duration: var(--motion-instant);
   }
 
   /* One-shot warning pulse for a new escalation. Never loops. */
