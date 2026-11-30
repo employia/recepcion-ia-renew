@@ -157,8 +157,11 @@ export function HelpCenter({
           <SearchBox value={query} onChange={setQuery} placeholder="Buscar una pregunta" />
         </div>
 
-        <div className="relative min-h-0 flex-1">
-        <div ref={listRef} className="scroll-slim h-full overflow-y-auto p-4">
+        {/* The panel has no fixed height (only a max-height), so a percentage
+            height on the list resolves to "auto" and the list never scrolls.
+            Nested flex with min-h-0 lets it shrink to the space left and scroll. */}
+        <div className="relative flex min-h-0 flex-1 flex-col">
+        <div ref={listRef} className="scroll-slim min-h-0 flex-1 overflow-y-auto p-4">
           <p role="status" className="sr-only">
             {results.length === 0
               ? "Sin resultados"
