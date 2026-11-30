@@ -10,18 +10,9 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import { isAuthRetryableFetchError, type Session as SupabaseSession } from "@supabase/supabase-js"
+import type { Session as SupabaseSession } from "@supabase/supabase-js"
 import { authErrorMessage, supabase, supabaseConfigured } from "./supabase"
 import { LEGAL_DOCS, hasLegalSentinel, setLegalSentinel } from "./legal"
-import {
-  forgetLegalAccepted,
-  forgetOfflineIdentity,
-  isNetworkError,
-  legalAcceptedRecently,
-  recallSession,
-  rememberLegalAccepted,
-  rememberSession,
-} from "./offline"
 import type { EmployeeId, ModuleId } from "./types"
 
 // --- Browser history -------------------------------------------------------
@@ -102,30 +93,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // refresh (including from another tab).
   useEffect(() => {
     let active = true
-    supabase.auth.getSession().then(({ data, error }) => {
+    // Limpieza de la antigua función sin conexión (ya no existe): borra lo que dejó en el dispositivo.
+    try {
+      window.localStorage.removeItem("renew-offline-session:v1")
+      window.localStorage.removeItem("renew-offline-legal:v1")
+    } catch {
+      // Almacenamiento no disponible: nada que borrar.
+    }
+    supabase.auth.getSession().then(({ data }) => {
       if (!active) return
-      const real = toSession(data.session)
-      if (real) {
-        rememberSession(real)
-        setSession(real)
-      } else if (error && (isAuthRetryableFetchError(error) || isNetworkError(error))) {
-        // The access token expired and cannot be renewed without a connection:
-        // open read-only as the same person instead of showing the login.
-        setSession(recallSession())
-      } else {
-        forgetOfflineIdentity()
-        setSession(null)
-      }
+      setSession(toSession(data.session))
       setAuthLoading(false)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
-      // The first state is resolved by getSession above, which also knows
-      // about the offline case.
-      if (event === "INITIAL_SESSION" && !next) return
-      const real = toSession(next)
-      if (real) rememberSession(real)
-      else forgetOfflineIdentity()
-      setSession(real)
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(toSession(next))
       setAuthLoading(false)
     })
     return () => {
@@ -164,15 +145,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLegalAccepted(null)
 
     type Row = { document: string; current_version: string; needs_acceptance: boolean }
-    // True when the last check failed only because there is no connection.
-    let networkDown = false
     const fetchStatus = async () => {
       const { data, error } = await supabase.rpc("legal_acceptance_status")
-      if (error || !data) {
-        networkDown = isNetworkError(error)
-        return null
-      }
-      networkDown = false
+      if (error || !data) return null
       const rows = data as Row[]
       legalVersions.current = Object.fromEntries(rows.map((r) => [r.document, r.current_version]))
       return rows
@@ -181,14 +156,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ;(async () => {
       let rows = await fetchStatus()
       if (!active) return
-      if (!rows) {
-        // No connection: the database confirmed this person's acceptance of the
-        // documents in force recently, so they can read what is on the device.
-        // Any other error still fails closed. The next load with a connection
-        // checks again.
-        if (networkDown && hasLegalSentinel() && legalAcceptedRecently(userId)) return setLegalAccepted(true)
-        return setLegalAccepted(false)
-      }
+      if (!rows) return setLegalAccepted(false)
 
       let pending = LEGAL_DOCS.some((d) => rows!.find((r) => r.document === d)?.needs_acceptance !== false)
 
@@ -202,12 +170,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         pending = LEGAL_DOCS.some((d) => rows!.find((r) => r.document === d)?.needs_acceptance !== false)
       }
 
-      if (!pending) {
-        setLegalSentinel()
-        rememberLegalAccepted(userId)
-      } else {
-        forgetLegalAccepted()
-      }
+      if (!pending) setLegalSentinel()
       setLegalAccepted(!pending)
     })()
 
@@ -231,7 +194,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // 23505 = unique violation: already recorded in this cycle (double click).
     if (error && error.code !== "23505") return "No pudimos registrar su aceptación. Intente de nuevo."
     setLegalSentinel()
-    rememberLegalAccepted(uid)
     setLegalAccepted(true)
     return null
   }, [])
@@ -288,7 +250,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       window.history.back()
     }
     show(EMPTY_VIEW)
-    forgetOfflineIdentity()
     await supabase.auth.signOut()
     setSession(null)
   }, [show])

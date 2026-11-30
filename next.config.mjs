@@ -34,7 +34,7 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // The service worker must always be re-checked so updates reach people.
+      // sw.js es solo el archivo de limpieza de workers antiguos: debe revisarse siempre.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
     ]
   },
