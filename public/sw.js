@@ -11,7 +11,7 @@
  *
  * Subir VERSION invalida todo lo guardado.
  */
-const VERSION = "v1"
+const VERSION = "v2"
 const SHELL_CACHE = "shell-" + VERSION
 const ASSET_CACHE = "assets-" + VERSION
 const MAX_ASSETS = 220
@@ -27,11 +27,38 @@ const OFFLINE_HTML =
   "h1{font-size:1.25rem;margin:0 0 .5rem}p{margin:0 0 1.25rem;opacity:.75;max-width:22rem}" +
   "button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:.75rem 1.25rem;background:#203070;color:#fff}" +
   "</style></head><body><main><h1>Sin conexión</h1>" +
-  "<p>Todavía no hay una copia guardada de la app en este dispositivo. Conéctese a internet una vez y volverá a abrir sin conexión.</p>" +
-  '<button onclick="location.reload()">Reintentar</button></main></body></html>'
+  "<p>No hay conexión en este momento. La app se abrirá sola cuando vuelva internet.</p>" +
+  '<button onclick="location.reload()">Reintentar</button></main>' +
+  "<script>addEventListener('online',function(){location.reload()});" +
+  "setInterval(function(){fetch('/',{cache:'no-store'}).then(function(r){if(r.ok)location.reload()}).catch(function(){})},4000)</script>" +
+  "</body></html>"
 
-self.addEventListener("install", () => {
+// Guarda el shell y sus archivos desde la instalación, sin esperar a una
+// segunda visita: la primera carga ocurre antes de que el worker controle la
+// página, así que sus archivos no pasarían por aquí.
+async function precacheShell() {
+  const shell = await caches.open(SHELL_CACHE)
+  const response = await fetch("/", { cache: "reload" })
+  if (!response.ok || response.type !== "basic" || response.redirected) return
+  const html = await response.clone().text()
+  await shell.put("/", response)
+  const assets = await caches.open(ASSET_CACHE)
+  const urls = Array.from(new Set(html.match(/\/_next\/static\/[A-Za-z0-9_\-./%]+?\.(?:js|css|woff2)/g) || []))
+  await Promise.all(
+    urls.map(async (u) => {
+      try {
+        const r = await fetch(u)
+        if (r.ok && r.type === "basic") await assets.put(u, r)
+      } catch {
+        // Se guardará la próxima vez que se pida con conexión.
+      }
+    }),
+  )
+}
+
+self.addEventListener("install", (event) => {
   self.skipWaiting()
+  event.waitUntil(precacheShell().catch(() => undefined))
 })
 
 self.addEventListener("activate", (event) => {
@@ -93,7 +120,17 @@ async function navigate(request) {
   const key = new URL(request.url).pathname
   const cached = await cache.match(key)
 
-  const network = fetch(request).then(async (response) => {
+  const attempt = async () => {
+    try {
+      return await fetch(request)
+    } catch (error) {
+      if (cached) throw error
+      await new Promise((resolve) => setTimeout(resolve, 700))
+      return fetch(request)
+    }
+  }
+
+  const network = attempt().then(async (response) => {
     if (response.ok && response.type === "basic" && !response.redirected) {
       await cache.put(key, response.clone())
     }
