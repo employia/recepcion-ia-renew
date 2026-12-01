@@ -223,7 +223,7 @@ function LoginScreenInner() {
               trabajando
             </span>
           </p>
-          <p className="mt-1.5 text-sm text-muted-foreground">Acceda para continuar</p>
+          <p className="mt-3.5 text-base leading-snug text-muted-foreground xl:text-[17px]">Acceda para continuar</p>
         </div>
 
         <form
@@ -231,7 +231,7 @@ function LoginScreenInner() {
           noValidate
           data-piece="formulario"
           style={at("formulario")}
-          className="login-form-m mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-3xl border border-border/60 bg-card p-[var(--lm-card-p)] shadow-float max-lg:max-w-[348px] lg:mt-8 lg:space-y-5 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:lg:mt-4"
+          className="login-form-m mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-3xl border border-border/60 bg-card p-[var(--lm-card-p)] shadow-float max-lg:max-w-[348px] lg:mt-5 lg:space-y-5 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:lg:mt-3"
         >
           <div className="space-y-1.5">
             <label htmlFor="email" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:pl-0 lg:text-sm">
