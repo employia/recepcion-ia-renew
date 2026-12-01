@@ -350,11 +350,11 @@ function LoginScreenInner() {
         {/* Móvil: firma de marca al pie (se oculta en pantallas bajas para que todo quepa sin desplazarse) */}
         <div aria-hidden className="mt-6 flex w-full items-center gap-4 lg:hidden [@media(max-height:780px)]:hidden">
           <span className="h-px flex-1 bg-border" />
-          <span className="flex items-center gap-2.5">
+          <span className="flex shrink-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/renew-symbol.svg" alt="" className="h-7 w-auto" />
+            <img src="/brand/renew-symbol.svg" alt="" className="aspect-[99/193] h-8 w-auto shrink-0" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/renew-logotipo.webp" alt="" className="h-[18px] w-auto" />
+            <img src="/brand/renew-logotipo.webp" alt="" className="h-[18px] w-auto shrink-0" />
           </span>
           <span className="h-px flex-1 bg-border" />
         </div>
