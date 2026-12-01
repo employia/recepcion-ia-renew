@@ -22,6 +22,27 @@ export function LoginScreen() {
   )
 }
 
+/**
+ * Luz verde de "equipo activo". Va pegada al lado izquierdo de las caras del
+ * equipo (position absolute: no mueve las caras, que siguen centradas).
+ * Parpadea con .led-blink (cada cambio dura 252 ms, tope de 265 ms).
+ */
+function StatusLed({ label, className = "" }: { label?: string; className?: string }) {
+  return (
+    <span {...(label ? { role: "status" } : { "aria-hidden": true })} className={`flex h-3 w-3 shrink-0 ${className}`}>
+      {label && <span className="sr-only">{label}</span>}
+      <span
+        aria-hidden
+        className="led-blink block h-3 w-3 rounded-full"
+        style={{
+          background: "linear-gradient(180deg, #5fe77b, #22bd44)",
+          boxShadow: "0 0 0 3px rgb(34 189 68 / 0.18), 0 0 8px rgb(34 189 68 / 0.5)",
+        }}
+      />
+    </span>
+  )
+}
+
 function LoginScreenInner() {
   const { signIn } = useApp()
   const { at, dragHandlers, editing } = useLayoutEditor()
@@ -144,12 +165,10 @@ function LoginScreenInner() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/renew-symbol.svg" alt="Renew" className="h-[72px] w-auto lg:hidden [@media(max-height:680px)]:h-14" />
 
-        {/* Móvil: título, equipo IA y luz de activo */}
+        {/* Móvil: equipo IA con la luz a su izquierda, y debajo el título */}
         <div className="mt-5 text-center lg:hidden">
-          <h1 className="text-balance font-sans text-2xl font-normal sm:text-3xl">
-            Bienvenido a su recepción digital
-          </h1>
-          <div className="mt-5 flex flex-col items-center gap-4">
+          <div className="relative mx-auto w-fit">
+            <StatusLed label="Tu equipo está trabajando" className="absolute right-full top-1/2 mr-3 -translate-y-1/2" />
             <ul aria-label="Equipo de la oficina" className="flex justify-center -space-x-3">
               {EMPLOYEES.map((e) => (
                 <li key={e.id} className="rounded-full ring-[3px] ring-background" title={`${e.name} · ${e.role}`}>
@@ -157,19 +176,10 @@ function LoginScreenInner() {
                 </li>
               ))}
             </ul>
-            {/* Luz de "activo": parpadea para simular que el equipo está encendido. */}
-            <span role="status" className="relative flex h-5 w-5 items-center justify-center">
-              <span className="sr-only">Tu equipo está trabajando</span>
-              <span
-                aria-hidden
-                className="led-blink block h-5 w-5 rounded-full"
-                style={{
-                  background: "linear-gradient(180deg, #5fe77b, #22bd44)",
-                  boxShadow: "0 0 0 4px rgb(34 189 68 / 0.18), 0 0 14px rgb(34 189 68 / 0.55)",
-                }}
-              />
-            </span>
           </div>
+          <h1 className="mt-5 text-balance font-sans text-2xl font-normal sm:text-3xl">
+            Bienvenido a su recepción digital
+          </h1>
         </div>
 
         {/* Escritorio: caras + estado + formulario, escalados juntos con la ventana. En móvil "contents" no genera caja. */}
@@ -180,13 +190,16 @@ function LoginScreenInner() {
         {/* Escritorio: caras del equipo + estado como etiqueta */}
         <div className="hidden w-full flex-col items-center text-center lg:flex">
           <h1 className="sr-only">Recepción digital de Renew</h1>
-          <ul aria-label="Equipo de la oficina" data-piece="caras" style={at("caras")} className="flex -space-x-2.5">
-            {EMPLOYEES.map((e) => (
-              <li key={e.id} className="rounded-full ring-[3px] ring-background" title={`${e.name} · ${e.role}`}>
-                <Thumb employee={e} size={46} />
-              </li>
-            ))}
-          </ul>
+          <div data-piece="caras" style={at("caras")} className="relative">
+            <StatusLed className="absolute right-full top-1/2 mr-3.5 -translate-y-1/2" />
+            <ul aria-label="Equipo de la oficina" className="flex -space-x-2.5">
+              {EMPLOYEES.map((e) => (
+                <li key={e.id} className="rounded-full ring-[3px] ring-background" title={`${e.name} · ${e.role}`}>
+                  <Thumb employee={e} size={46} />
+                </li>
+              ))}
+            </ul>
+          </div>
           <p data-piece="frase" style={at("frase")} className="mt-4 whitespace-nowrap text-2xl text-foreground xl:text-[27px]">
             tu equipo ya está{" "}
             <span
