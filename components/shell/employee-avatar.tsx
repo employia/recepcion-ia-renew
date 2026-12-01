@@ -18,13 +18,25 @@ export function StatusDot({
   status,
   className = "h-1.5 w-1.5",
   presence = false,
+  blink = false,
 }: {
   status: EmployeeStatus
   className?: string
   /** Bright "Trabajando" green; used only in the floating team bar. */
   presence?: boolean
+  /** Blinks like a live "on" light (same .led-blink as the login). Only the "working" green blinks. */
+  blink?: boolean
 }) {
-  const bg = presence && status === "working" ? "bg-presence" : STATUS_BG[status]
+  const working = presence && status === "working"
+  const bg = working ? "bg-presence" : STATUS_BG[status]
+  if (blink && working) {
+    // The ring and backing stay fixed; only the green fill blinks (opacity only).
+    return (
+      <span aria-hidden className={`inline-block shrink-0 rounded-full bg-card ${className}`}>
+        <span className={`led-blink block h-full w-full rounded-full ${bg}`} />
+      </span>
+    )
+  }
   return <span aria-hidden className={`inline-block shrink-0 rounded-full ${bg} ${className}`} />
 }
 
@@ -34,11 +46,13 @@ export function Thumb({
   size,
   badge = false,
   presence = false,
+  blink = false,
 }: {
   employee: Employee
   size: number
   badge?: boolean
   presence?: boolean
+  blink?: boolean
 }) {
   const zoom = 3.6 // portrait is shown 3.6x wider than the circle
   const imgW = size * zoom
@@ -63,6 +77,7 @@ export function Thumb({
         <StatusDot
           status={employee.status}
           presence={presence}
+          blink={blink}
           className="absolute -bottom-0.5 -right-0.5 h-3 w-3 ring-2 ring-card"
         />
       )}

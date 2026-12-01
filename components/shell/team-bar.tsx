@@ -67,7 +67,7 @@ export function TeamBar({
                     active ? "ring-2 ring-brand ring-offset-2 ring-offset-card" : ""
                   }`}
                 >
-                  <Thumb employee={e} size={44} badge presence />
+                  <Thumb employee={e} size={44} badge presence blink />
                 </button>
                 <span
                   aria-hidden
