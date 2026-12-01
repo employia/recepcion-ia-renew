@@ -351,6 +351,31 @@
     opacity 300ms;
 }
 
+/* LED de "equipo activo" del login móvil. Ciclo de 1.8 s en el que cada cambio
+   (apagar / encender) dura 14% = 252 ms, dentro del tope de 265 ms de las
+   animaciones; el resto del ciclo queda fijo. Solo opacity: no repinta layout. */
+@keyframes led-blink {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  74% {
+    opacity: 0.25;
+  }
+  88%,
+  100% {
+    opacity: 1;
+  }
+}
+.led-blink {
+  animation: led-blink 1800ms ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .led-blink {
+    animation: none;
+  }
+}
+
 @keyframes pulse-once {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 55%, transparent);

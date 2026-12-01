@@ -144,27 +144,31 @@ function LoginScreenInner() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/renew-symbol.svg" alt="Renew" className="h-[72px] w-auto lg:hidden [@media(max-height:680px)]:h-14" />
 
-        {/* Móvil: sin cambios */}
+        {/* Móvil: título, equipo IA y luz de activo */}
         <div className="mt-5 text-center lg:hidden">
           <h1 className="text-balance font-sans text-2xl font-normal sm:text-3xl">
             Bienvenido a su recepción digital
           </h1>
-          <div className="mt-4 flex items-center justify-center gap-3">
-            <ul aria-label="Equipo de la oficina" className="flex -space-x-2">
+          <div className="mt-5 flex flex-col items-center gap-4">
+            <ul aria-label="Equipo de la oficina" className="flex justify-center -space-x-3">
               {EMPLOYEES.map((e) => (
-                <li key={e.id} className="rounded-full ring-2 ring-background" title={`${e.name} · ${e.role}`}>
-                  <Thumb employee={e} size={32} />
+                <li key={e.id} className="rounded-full ring-[3px] ring-background" title={`${e.name} · ${e.role}`}>
+                  <Thumb employee={e} size={48} />
                 </li>
               ))}
             </ul>
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {/* Luz de "activo": parpadea para simular que el equipo está encendido. */}
+            <span role="status" className="relative flex h-5 w-5 items-center justify-center">
+              <span className="sr-only">Tu equipo está trabajando</span>
               <span
                 aria-hidden
-                className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-                style={{ background: "linear-gradient(180deg, #5fe77b, #22bd44)" }}
+                className="led-blink block h-5 w-5 rounded-full"
+                style={{
+                  background: "linear-gradient(180deg, #5fe77b, #22bd44)",
+                  boxShadow: "0 0 0 4px rgb(34 189 68 / 0.18), 0 0 14px rgb(34 189 68 / 0.55)",
+                }}
               />
-              Tu equipo está trabajando
-            </p>
+            </span>
           </div>
         </div>
 
