@@ -189,12 +189,22 @@ function LoginScreenInner() {
       <div className="relative flex w-full max-w-[400px] flex-1 flex-col items-center lg:h-[var(--art-h)] lg:flex-none lg:justify-center lg:pt-[var(--art-pt)] lg:pb-[var(--art-pb)]">
         {/* Móvil: el título manda; el equipo IA (con su luz a la izquierda) queda pequeño encima */}
         <div className="mt-[var(--lm-top)] text-center lg:hidden">
+          <div className="mb-4 flex justify-center" aria-hidden="true">
+            {/* Isotipo Renew: primero la marca, después el equipo IA, como en la referencia móvil. */}
+            <img
+              src="/brand/renew-symbol.svg"
+              alt=""
+              width={36}
+              height={70}
+              className="h-[clamp(3.25rem,8dvh,4.5rem)] w-auto object-contain"
+            />
+          </div>
           <div className="relative mx-auto w-fit">
             <StatusLed size={8} label="Tu equipo está trabajando" className="absolute right-full top-1/2 mr-2.5 -translate-y-1/2" />
             <ul aria-label="Equipo de la oficina" className="flex justify-center -space-x-2">
               {EMPLOYEES.map((e) => (
                 <li key={e.id} className="rounded-full ring-2 ring-background" title={`${e.name} · ${e.role}`}>
-                  <Thumb employee={e} size={36} />
+                  <Thumb employee={e} size={44} />
                 </li>
               ))}
             </ul>
