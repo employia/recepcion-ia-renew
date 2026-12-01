@@ -376,6 +376,52 @@
   }
 }
 
+/* Login móvil: medidas verticales según la altura de la pantalla. Nada se oculta; todo se comprime
+   para que logo, título, subtítulo, formulario, términos y firma de marca quepan sin desplazarse.
+   Solo se usan en elementos de móvil (en PC se sobrescriben con lg:). */
+.login-m {
+  --lm-pad: 1.5rem;
+  --lm-logo: 72px;
+  --lm-gap: 1.25rem;
+  --lm-title: 28px;
+  --lm-sub: 1rem;
+  --lm-card-p: 1.5rem;
+  --lm-card-gap: 1rem;
+  --lm-field-py: 0.75rem;
+  --lm-btn: 3rem;
+  --lm-foot: 2rem;
+  --lm-foot-text: 22px;
+}
+@media (max-width: 1023px) and (max-height: 760px) {
+  .login-m {
+    --lm-pad: 1rem;
+    --lm-logo: 56px;
+    --lm-gap: 1rem;
+    --lm-title: 26px;
+    --lm-card-p: 1.25rem;
+    --lm-card-gap: 0.875rem;
+    --lm-field-py: 0.6875rem;
+    --lm-btn: 2.875rem;
+    --lm-foot: 1.75rem;
+    --lm-foot-text: 20px;
+  }
+}
+@media (max-width: 1023px) and (max-height: 700px) {
+  .login-m {
+    --lm-pad: 0.75rem;
+    --lm-logo: 48px;
+    --lm-gap: 0.75rem;
+    --lm-title: 24px;
+    --lm-sub: 0.875rem;
+    --lm-card-p: 1rem;
+    --lm-card-gap: 0.75rem;
+    --lm-field-py: 0.625rem;
+    --lm-btn: 2.75rem;
+    --lm-foot: 1.5rem;
+    --lm-foot-text: 18px;
+  }
+}
+
 @keyframes pulse-once {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 55%, transparent);

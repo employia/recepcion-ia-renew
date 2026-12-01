@@ -111,7 +111,7 @@ function LoginScreenInner() {
   }
 
   const inputClass = (invalid: boolean) =>
-    `w-full rounded-full border bg-secondary/60 px-5 py-3 text-sm outline-none transition disabled:opacity-60 focus:ring-4 lg:rounded-xl lg:bg-background lg:px-3.5 lg:py-2.5 ${
+    `w-full rounded-full border bg-secondary/60 px-5 py-[var(--lm-field-py)] text-sm outline-none transition disabled:opacity-60 focus:ring-4 lg:rounded-xl lg:bg-background lg:px-3.5 lg:py-2.5 ${
       invalid
         ? "border-destructive focus:border-destructive focus:ring-destructive/10"
         : "border-input focus:border-ring focus:ring-ring/10"
@@ -120,7 +120,7 @@ function LoginScreenInner() {
   return (
     <main
       {...dragHandlers}
-      className="force-light relative min-h-dvh w-full overflow-x-hidden bg-background text-foreground lg:h-dvh lg:min-h-0 lg:overflow-y-hidden lg:grid lg:grid-cols-[calc(var(--art-w)+2.5rem)_1fr] lg:bg-white"
+      className="force-light login-m relative min-h-dvh w-full overflow-x-hidden bg-background text-foreground lg:h-dvh lg:min-h-0 lg:overflow-y-hidden lg:grid lg:grid-cols-[calc(var(--art-w)+2.5rem)_1fr] lg:bg-white"
       style={
         {
           // Ancho del diseño de la izquierda: llena la altura de la ventana (con margen) sin pasarse de
@@ -140,7 +140,7 @@ function LoginScreenInner() {
         </div>
       </div>
 
-      <div className="relative flex min-h-dvh w-full items-center justify-center px-6 py-6 lg:h-full lg:min-h-0 lg:px-10">
+      <div className="relative flex min-h-dvh w-full items-center justify-center px-6 py-[var(--lm-pad)] lg:h-full lg:min-h-0 lg:px-10 lg:py-6">
         {/* Pieza "linea": línea gris que separa el login del diseño (antes era el borde izquierdo de la columna) */}
         <div
           aria-hidden
@@ -173,10 +173,10 @@ function LoginScreenInner() {
 
       <div className="relative flex w-full max-w-[400px] flex-col items-center lg:h-[var(--art-h)] lg:justify-center lg:pt-[var(--art-pt)] lg:pb-[var(--art-pb)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/renew-symbol.svg" alt="Renew" className="h-[72px] w-auto lg:hidden [@media(max-height:680px)]:h-14" />
+        <img src="/brand/renew-symbol.svg" alt="Renew" className="h-[var(--lm-logo)] w-auto lg:hidden" />
 
         {/* Móvil: equipo IA con la luz a su izquierda, y debajo el título */}
-        <div className="mt-5 text-center lg:hidden">
+        <div className="mt-[var(--lm-gap)] text-center lg:hidden">
           <div className="relative mx-auto w-fit">
             <StatusLed label="Tu equipo está trabajando" className="absolute right-full top-1/2 mr-3 -translate-y-1/2" />
             <ul aria-label="Equipo de la oficina" className="flex justify-center -space-x-3">
@@ -187,13 +187,13 @@ function LoginScreenInner() {
               ))}
             </ul>
           </div>
-          <h1 className="mt-5 font-sans text-[28px] leading-[1.15] tracking-tight text-[color-mix(in_srgb,var(--primary)_22%,var(--foreground))] sm:text-3xl [@media(max-height:680px)]:mt-4 [@media(max-height:680px)]:text-2xl">
+          <h1 className="mt-[var(--lm-gap)] font-sans text-[length:var(--lm-title)] leading-[1.15] tracking-tight text-[color-mix(in_srgb,var(--primary)_22%,var(--foreground))] sm:text-3xl">
             <span className="block font-normal">Bienvenido a su</span>
             <span className="block font-semibold">
               recepción <span className="text-success">digital</span>
             </span>
           </h1>
-          <p className="mt-2 text-base text-muted-foreground [@media(max-height:680px)]:hidden">Acceda para continuar</p>
+          <p className="mt-1.5 text-[length:var(--lm-sub)] text-muted-foreground">Acceda para continuar</p>
         </div>
 
         {/* Escritorio: caras + estado + formulario, escalados juntos con la ventana. En móvil "contents" no genera caja. */}
@@ -230,7 +230,7 @@ function LoginScreenInner() {
           noValidate
           data-piece="formulario"
           style={at("formulario")}
-          className="mt-5 w-full space-y-4 rounded-[28px] border border-border/60 bg-card p-6 shadow-float lg:mt-8 lg:space-y-5 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:mt-4 max-lg:[@media(max-height:680px)]:space-y-3 max-lg:[@media(max-height:680px)]:p-5"
+          className="mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-[28px] border border-border/60 bg-card p-[var(--lm-card-p)] shadow-float lg:mt-8 lg:space-y-5 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:lg:mt-4"
         >
           <div className="space-y-1.5">
             <label htmlFor="email" className="flex items-center gap-2.5 pl-1 text-sm font-medium text-foreground lg:block lg:pl-0">
@@ -318,7 +318,7 @@ function LoginScreenInner() {
           <button
             type="submit"
             disabled={loading}
-            className="press group flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-base font-semibold text-primary-foreground shadow-[0_10px_22px_-8px_rgb(32_48_112/0.55)] hover:opacity-90 disabled:opacity-70 lg:min-h-11 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-none"
+            className="press group flex min-h-[var(--lm-btn)] w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-base font-semibold text-primary-foreground shadow-[0_10px_22px_-8px_rgb(32_48_112/0.55)] hover:opacity-90 disabled:opacity-70 lg:min-h-11 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-none"
           >
             {loading ? (
               <>
@@ -347,14 +347,13 @@ function LoginScreenInner() {
         </form>
         </div>
 
-        {/* Móvil: firma de marca al pie (se oculta en pantallas bajas para que todo quepa sin desplazarse) */}
-        <div aria-hidden className="mt-6 flex w-full items-center gap-4 lg:hidden [@media(max-height:780px)]:hidden">
+        {/* Móvil: firma de marca al pie (isotipo + «Renew», como en el diseño de referencia). Siempre visible. */}
+        <div aria-hidden className="mt-[var(--lm-gap)] flex w-full items-center gap-4 lg:hidden">
           <span className="h-px flex-1 bg-border" />
-          <span className="flex shrink-0 items-center gap-2.5">
+          <span className="flex shrink-0 items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/renew-symbol.svg" alt="" className="aspect-[99/193] h-8 w-auto shrink-0" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/renew-logotipo.webp" alt="" className="h-[18px] w-auto shrink-0" />
+            <img src="/brand/renew-symbol.svg" alt="" className="aspect-[99/193] h-[var(--lm-foot)] w-auto shrink-0" />
+            <span className="font-sans text-[length:var(--lm-foot-text)] font-semibold leading-none tracking-tight text-primary">Renew</span>
           </span>
           <span className="h-px flex-1 bg-border" />
         </div>
