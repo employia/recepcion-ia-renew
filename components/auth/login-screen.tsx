@@ -27,21 +27,54 @@ export function LoginScreen() {
  * equipo (position absolute: no mueve las caras, que siguen centradas).
  * Parpadea con .led-blink (cada cambio dura 252 ms, tope de 265 ms).
  */
-function StatusLed({ label, className = "" }: { label?: string; className?: string }) {
+function StatusLed({ label, className = "", size = 12 }: { label?: string; className?: string; size?: number }) {
+  const halo = size >= 12 ? 3 : 2
   return (
-    <span {...(label ? { role: "status" } : { "aria-hidden": true })} className={`flex h-3 w-3 shrink-0 ${className}`}>
+    <span
+      {...(label ? { role: "status" } : { "aria-hidden": true })}
+      className={`flex shrink-0 ${className}`}
+      style={{ width: size, height: size }}
+    >
       {label && <span className="sr-only">{label}</span>}
       <span
         aria-hidden
-        className="led-blink block h-3 w-3 rounded-full"
+        className="led-blink block h-full w-full rounded-full"
         style={{
           background: "linear-gradient(180deg, #5fe77b, #22bd44)",
-          boxShadow: "0 0 0 3px rgb(34 189 68 / 0.18), 0 0 8px rgb(34 189 68 / 0.5)",
+          boxShadow: `0 0 0 ${halo}px rgb(34 189 68 / 0.18), 0 0 ${size >= 12 ? 8 : 6}px rgb(34 189 68 / 0.5)`,
         }}
       />
     </span>
   )
 }
+
+/** Móvil: formas suaves de fondo con los tres colores de Renew en dosis distintas (turquesa arriba, naranja abajo a la derecha, azul marino apenas insinuado). JSX estático, fuera del componente para no recrearlo en cada tecla. */
+const AMBIENT_SHAPES = (
+  <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden">
+    <div className="absolute -left-28 -top-32 h-[22rem] w-[22rem] rounded-full" style={{ background: "color-mix(in srgb, var(--success) 11%, transparent)" }} />
+    <div className="absolute -left-4 -top-44 h-[20rem] w-[20rem] rounded-full" style={{ background: "color-mix(in srgb, var(--success) 6%, transparent)" }} />
+    <div className="absolute -bottom-24 -right-28 h-[19rem] w-[19rem] rounded-full" style={{ background: "color-mix(in srgb, #F06020 13%, transparent)" }} />
+    <div className="absolute -bottom-36 -left-28 h-[16rem] w-[16rem] rounded-full" style={{ background: "color-mix(in srgb, var(--primary) 6%, transparent)" }} />
+  </div>
+)
+
+/** Móvil: firma de marca anclada al pie de la pantalla (isotipo + «Renew»). Por encima del formulario (z-10) y siempre visible. */
+const BRAND_FOOTER = (
+  <div
+    role="img"
+    aria-label="Renew"
+    translate="no"
+    className="relative z-10 mt-auto flex w-full items-center gap-4 pb-[env(safe-area-inset-bottom,0px)] pt-[var(--lm-gap)] lg:hidden"
+  >
+    <span aria-hidden className="h-px flex-1 bg-border" />
+    <span aria-hidden className="flex shrink-0 items-center gap-2">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/renew-symbol.svg" alt="" width={14} height={28} className="aspect-[99/193] h-[var(--lm-foot)] w-auto shrink-0" />
+      <span className="font-sans text-[length:var(--lm-foot-text)] font-semibold leading-none tracking-tight text-primary">Renew</span>
+    </span>
+    <span aria-hidden className="h-px flex-1 bg-border" />
+  </div>
+)
 
 function LoginScreenInner() {
   const { signIn } = useApp()
@@ -140,7 +173,7 @@ function LoginScreenInner() {
         </div>
       </div>
 
-      <div className="relative flex min-h-dvh w-full items-center justify-center px-6 py-[var(--lm-pad)] lg:h-full lg:min-h-0 lg:px-10 lg:py-6">
+      <div className="relative flex min-h-dvh w-full justify-center px-6 py-[var(--lm-pad)] lg:h-full lg:min-h-0 lg:items-center lg:px-10 lg:py-6">
         {/* Pieza "linea": línea gris que separa el login del diseño (antes era el borde izquierdo de la columna) */}
         <div
           aria-hidden
@@ -151,43 +184,22 @@ function LoginScreenInner() {
           {/* Zona ampliada para poder agarrar la línea con el mouse en el modo edición */}
           {editing && <span className="absolute inset-y-0 -left-2 w-5" />}
         </div>
-      {/* Móvil: formas suaves de fondo con los tres colores de Renew, en dosis distintas (turquesa arriba, naranja abajo a la derecha, azul marino apenas insinuado) */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden">
-        <div
-          className="absolute -left-28 -top-32 h-[22rem] w-[22rem] rounded-full"
-          style={{ background: "color-mix(in srgb, var(--success) 11%, transparent)" }}
-        />
-        <div
-          className="absolute -left-4 -top-44 h-[20rem] w-[20rem] rounded-full"
-          style={{ background: "color-mix(in srgb, var(--success) 6%, transparent)" }}
-        />
-        <div
-          className="absolute -bottom-24 -right-28 h-[19rem] w-[19rem] rounded-full"
-          style={{ background: "color-mix(in srgb, #F06020 13%, transparent)" }}
-        />
-        <div
-          className="absolute -bottom-36 -left-28 h-[16rem] w-[16rem] rounded-full"
-          style={{ background: "color-mix(in srgb, var(--primary) 6%, transparent)" }}
-        />
-      </div>
+      {AMBIENT_SHAPES}
 
-      <div className="relative flex w-full max-w-[400px] flex-col items-center lg:h-[var(--art-h)] lg:justify-center lg:pt-[var(--art-pt)] lg:pb-[var(--art-pb)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/renew-symbol.svg" alt="Renew" className="h-[var(--lm-logo)] w-auto lg:hidden" />
-
-        {/* Móvil: equipo IA con la luz a su izquierda, y debajo el título */}
-        <div className="mt-[var(--lm-gap)] text-center lg:hidden">
+      <div className="relative flex w-full max-w-[400px] flex-1 flex-col items-center lg:h-[var(--art-h)] lg:flex-none lg:justify-center lg:pt-[var(--art-pt)] lg:pb-[var(--art-pb)]">
+        {/* Móvil: el título manda; el equipo IA (con su luz a la izquierda) queda pequeño encima */}
+        <div className="mt-[var(--lm-top)] text-center lg:hidden">
           <div className="relative mx-auto w-fit">
-            <StatusLed label="Tu equipo está trabajando" className="absolute right-full top-1/2 mr-3 -translate-y-1/2" />
-            <ul aria-label="Equipo de la oficina" className="flex justify-center -space-x-3">
+            <StatusLed size={8} label="Tu equipo está trabajando" className="absolute right-full top-1/2 mr-2.5 -translate-y-1/2" />
+            <ul aria-label="Equipo de la oficina" className="flex justify-center -space-x-2">
               {EMPLOYEES.map((e) => (
-                <li key={e.id} className="rounded-full ring-[3px] ring-background" title={`${e.name} · ${e.role}`}>
-                  <Thumb employee={e} size={48} />
+                <li key={e.id} className="rounded-full ring-2 ring-background" title={`${e.name} · ${e.role}`}>
+                  <Thumb employee={e} size={36} />
                 </li>
               ))}
             </ul>
           </div>
-          <h1 className="mt-[var(--lm-gap)] font-sans text-[length:var(--lm-title)] leading-[1.15] tracking-tight text-[color-mix(in_srgb,var(--primary)_22%,var(--foreground))] sm:text-3xl">
+          <h1 className="mt-3.5 font-sans text-[length:var(--lm-title)] leading-[1.12] tracking-tight text-[color-mix(in_srgb,var(--primary)_22%,var(--foreground))]">
             <span className="block font-normal">Bienvenido a su</span>
             <span className="block font-semibold">
               recepción <span className="text-success">digital</span>
@@ -230,18 +242,23 @@ function LoginScreenInner() {
           noValidate
           data-piece="formulario"
           style={at("formulario")}
-          className="mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-[28px] border border-border/60 bg-card p-[var(--lm-card-p)] shadow-float lg:mt-8 lg:space-y-5 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:lg:mt-4"
+          className="login-form-m mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-3xl border border-border/60 bg-card p-[var(--lm-card-p)] shadow-float max-lg:max-w-[348px] lg:mt-8 lg:space-y-5 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:lg:mt-4"
         >
           <div className="space-y-1.5">
-            <label htmlFor="email" className="flex items-center gap-2.5 pl-1 text-sm font-medium text-foreground lg:block lg:pl-0">
-              <Mail aria-hidden className="h-[18px] w-[18px] text-primary/70 lg:hidden" />
+            <label htmlFor="email" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:block lg:pl-0 lg:text-sm">
+              <Mail aria-hidden className="h-4 w-4 text-primary/70 lg:hidden" />
               Correo electrónico
             </label>
             <input
               ref={emailRef}
               id="email"
+              name="email"
               type="email"
+              inputMode="email"
               autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="next"
               value={email}
               disabled={loading}
               onChange={(e) => {
@@ -261,16 +278,18 @@ function LoginScreenInner() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="password" className="flex items-center gap-2.5 pl-1 text-sm font-medium text-foreground lg:block lg:pl-0">
-              <Lock aria-hidden className="h-[18px] w-[18px] text-primary/70 lg:hidden" />
+            <label htmlFor="password" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:block lg:pl-0 lg:text-sm">
+              <Lock aria-hidden className="h-4 w-4 text-primary/70 lg:hidden" />
               Contraseña
             </label>
             <div className="relative">
               <input
                 ref={passwordRef}
                 id="password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
+                enterKeyHint="go"
                 value={password}
                 disabled={loading}
                 onChange={(e) => {
@@ -318,7 +337,7 @@ function LoginScreenInner() {
           <button
             type="submit"
             disabled={loading}
-            className="press group flex min-h-[var(--lm-btn)] w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-base font-semibold text-primary-foreground shadow-[0_10px_22px_-8px_rgb(32_48_112/0.55)] hover:opacity-90 disabled:opacity-70 lg:min-h-11 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-none"
+            className="press group flex min-h-[var(--lm-btn)] w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-[15px] font-semibold text-primary-foreground shadow-[0_10px_22px_-8px_rgb(32_48_112/0.55)] hover:opacity-90 disabled:opacity-70 lg:min-h-11 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-none"
           >
             {loading ? (
               <>
@@ -333,7 +352,7 @@ function LoginScreenInner() {
             )}
           </button>
 
-          <p className="text-center text-xs leading-relaxed text-muted-foreground">
+          <p className="text-center text-[11.5px] leading-snug text-muted-foreground lg:text-xs lg:leading-relaxed">
             Al continuar, acepta los{" "}
             <a href={LEGAL_PATH.terms} className="underline underline-offset-4 transition hover:text-foreground">
               Términos y Condiciones de Uso
@@ -347,16 +366,7 @@ function LoginScreenInner() {
         </form>
         </div>
 
-        {/* Móvil: firma de marca al pie (isotipo + «Renew», como en el diseño de referencia). Siempre visible. */}
-        <div aria-hidden className="mt-[var(--lm-gap)] flex w-full items-center gap-4 lg:hidden">
-          <span className="h-px flex-1 bg-border" />
-          <span className="flex shrink-0 items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/renew-symbol.svg" alt="" className="aspect-[99/193] h-[var(--lm-foot)] w-auto shrink-0" />
-            <span className="font-sans text-[length:var(--lm-foot-text)] font-semibold leading-none tracking-tight text-primary">Renew</span>
-          </span>
-          <span className="h-px flex-1 bg-border" />
-        </div>
+        {BRAND_FOOTER}
 
       </div>
       </div>
