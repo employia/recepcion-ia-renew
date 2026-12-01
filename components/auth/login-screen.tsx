@@ -223,6 +223,7 @@ function LoginScreenInner() {
               trabajando
             </span>
           </p>
+          <p className="mt-1.5 text-sm text-muted-foreground">Acceda para continuar</p>
         </div>
 
         <form
@@ -233,8 +234,8 @@ function LoginScreenInner() {
           className="login-form-m mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-3xl border border-border/60 bg-card p-[var(--lm-card-p)] shadow-float max-lg:max-w-[348px] lg:mt-8 lg:space-y-5 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:lg:mt-4"
         >
           <div className="space-y-1.5">
-            <label htmlFor="email" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:block lg:pl-0 lg:text-sm">
-              <Mail aria-hidden className="h-4 w-4 text-primary/70 lg:hidden" />
+            <label htmlFor="email" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:pl-0 lg:text-sm">
+              <Mail aria-hidden className="h-4 w-4 text-primary/70" />
               Correo electrónico
             </label>
             <input
@@ -266,8 +267,8 @@ function LoginScreenInner() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="password" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:block lg:pl-0 lg:text-sm">
-              <Lock aria-hidden className="h-4 w-4 text-primary/70 lg:hidden" />
+            <label htmlFor="password" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:pl-0 lg:text-sm">
+              <Lock aria-hidden className="h-4 w-4 text-primary/70" />
               Contraseña
             </label>
             <div className="relative">
