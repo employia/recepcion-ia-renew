@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react"
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react"
 import { useApp } from "@/lib/store"
 import { EMPLOYEES } from "@/lib/employees"
 import { LEGAL_PATH } from "@/lib/legal"
@@ -111,7 +111,7 @@ function LoginScreenInner() {
   }
 
   const inputClass = (invalid: boolean) =>
-    `w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm outline-none transition disabled:opacity-60 focus:ring-4 ${
+    `w-full rounded-full border bg-secondary/60 px-5 py-3 text-sm outline-none transition disabled:opacity-60 focus:ring-4 lg:rounded-xl lg:bg-background lg:px-3.5 lg:py-2.5 ${
       invalid
         ? "border-destructive focus:border-destructive focus:ring-destructive/10"
         : "border-input focus:border-ring focus:ring-ring/10"
@@ -151,15 +151,25 @@ function LoginScreenInner() {
           {/* Zona ampliada para poder agarrar la línea con el mouse en el modo edición */}
           {editing && <span className="absolute inset-y-0 -left-2 w-5" />}
         </div>
-      {/* Ambient warm light, very subtle */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 lg:hidden"
-        style={{
-          background:
-            "radial-gradient(900px 480px at 50% -10%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 65%)",
-        }}
-      />
+      {/* Móvil: formas suaves de fondo con los tres colores de Renew, en dosis distintas (turquesa arriba, naranja abajo a la derecha, azul marino apenas insinuado) */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden">
+        <div
+          className="absolute -left-28 -top-32 h-[22rem] w-[22rem] rounded-full"
+          style={{ background: "color-mix(in srgb, var(--success) 11%, transparent)" }}
+        />
+        <div
+          className="absolute -left-4 -top-44 h-[20rem] w-[20rem] rounded-full"
+          style={{ background: "color-mix(in srgb, var(--success) 6%, transparent)" }}
+        />
+        <div
+          className="absolute -bottom-24 -right-28 h-[19rem] w-[19rem] rounded-full"
+          style={{ background: "color-mix(in srgb, #F06020 13%, transparent)" }}
+        />
+        <div
+          className="absolute -bottom-36 -left-28 h-[16rem] w-[16rem] rounded-full"
+          style={{ background: "color-mix(in srgb, var(--primary) 6%, transparent)" }}
+        />
+      </div>
 
       <div className="relative flex w-full max-w-[400px] flex-col items-center lg:h-[var(--art-h)] lg:justify-center lg:pt-[var(--art-pt)] lg:pb-[var(--art-pb)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -177,9 +187,13 @@ function LoginScreenInner() {
               ))}
             </ul>
           </div>
-          <h1 className="mt-5 text-balance font-sans text-2xl font-normal sm:text-3xl">
-            Bienvenido a su recepción digital
+          <h1 className="mt-5 font-sans text-[28px] leading-[1.15] tracking-tight text-[color-mix(in_srgb,var(--primary)_22%,var(--foreground))] sm:text-3xl [@media(max-height:680px)]:mt-4 [@media(max-height:680px)]:text-2xl">
+            <span className="block font-normal">Bienvenido a su</span>
+            <span className="block font-semibold">
+              recepción <span className="text-success">digital</span>
+            </span>
           </h1>
+          <p className="mt-2 text-base text-muted-foreground [@media(max-height:680px)]:hidden">Acceda para continuar</p>
         </div>
 
         {/* Escritorio: caras + estado + formulario, escalados juntos con la ventana. En móvil "contents" no genera caja. */}
@@ -216,10 +230,11 @@ function LoginScreenInner() {
           noValidate
           data-piece="formulario"
           style={at("formulario")}
-          className="mt-6 w-full space-y-3.5 rounded-2xl lg:mt-8 lg:space-y-5 lg:p-8 border border-border bg-card p-5 shadow-float [@media(max-height:680px)]:mt-4"
+          className="mt-5 w-full space-y-4 rounded-[28px] border border-border/60 bg-card p-6 shadow-float lg:mt-8 lg:space-y-5 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:mt-4 max-lg:[@media(max-height:680px)]:space-y-3 max-lg:[@media(max-height:680px)]:p-5"
         >
           <div className="space-y-1.5">
-            <label htmlFor="email" className="text-sm font-medium text-foreground">
+            <label htmlFor="email" className="flex items-center gap-2.5 pl-1 text-sm font-medium text-foreground lg:block lg:pl-0">
+              <Mail aria-hidden className="h-[18px] w-[18px] text-primary/70 lg:hidden" />
               Correo electrónico
             </label>
             <input
@@ -246,7 +261,8 @@ function LoginScreenInner() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="password" className="text-sm font-medium text-foreground">
+            <label htmlFor="password" className="flex items-center gap-2.5 pl-1 text-sm font-medium text-foreground lg:block lg:pl-0">
+              <Lock aria-hidden className="h-[18px] w-[18px] text-primary/70 lg:hidden" />
               Contraseña
             </label>
             <div className="relative">
@@ -266,7 +282,7 @@ function LoginScreenInner() {
                 onBlur={() => setCapsLock(false)}
                 aria-invalid={!!errors.password}
                 aria-describedby={errors.password ? "password-error" : capsLock ? "password-caps" : undefined}
-                className={`${inputClass(!!errors.password)} pr-11`}
+                className={`${inputClass(!!errors.password)} pr-12 lg:pr-11`}
                 placeholder="••••••••"
               />
               <button
@@ -275,7 +291,7 @@ function LoginScreenInner() {
                 disabled={loading}
                 aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                 aria-pressed={showPassword}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted-foreground lg:right-1.5 lg:rounded-lg transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -302,7 +318,7 @@ function LoginScreenInner() {
           <button
             type="submit"
             disabled={loading}
-            className="press group flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-70"
+            className="press group flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-base font-semibold text-primary-foreground shadow-[0_10px_22px_-8px_rgb(32_48_112/0.55)] hover:opacity-90 disabled:opacity-70 lg:min-h-11 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-none"
           >
             {loading ? (
               <>
@@ -329,6 +345,18 @@ function LoginScreenInner() {
             .
           </p>
         </form>
+        </div>
+
+        {/* Móvil: firma de marca al pie (se oculta en pantallas bajas para que todo quepa sin desplazarse) */}
+        <div aria-hidden className="mt-6 flex w-full items-center gap-4 lg:hidden [@media(max-height:780px)]:hidden">
+          <span className="h-px flex-1 bg-border" />
+          <span className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/renew-symbol.svg" alt="" className="h-7 w-auto" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/renew-logotipo.webp" alt="" className="h-[18px] w-auto" />
+          </span>
+          <span className="h-px flex-1 bg-border" />
         </div>
 
       </div>
