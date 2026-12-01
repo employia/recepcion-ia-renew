@@ -54,7 +54,7 @@ const BRAND_FOOTER = (
     role="img"
     aria-label="Renew"
     translate="no"
-    className="relative z-10 mt-auto flex w-full items-center gap-4 pb-[env(safe-area-inset-bottom,0px)] pt-[var(--lm-gap)] lg:hidden"
+    className="relative z-10 mt-[var(--lm-gap)] flex w-full items-center gap-4 pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
   >
     <span aria-hidden className="h-px flex-1 bg-border" />
     <span aria-hidden className="flex shrink-0 items-center gap-2">
@@ -163,7 +163,7 @@ function LoginScreenInner() {
         </div>
       </div>
 
-      <div className="relative flex min-h-dvh w-full justify-center px-6 py-[var(--lm-pad)] lg:h-full lg:min-h-0 lg:items-center lg:px-10 lg:py-6">
+      <div className="relative flex min-h-dvh w-full items-center justify-center px-6 py-[var(--lm-pad)] lg:h-full lg:min-h-0 lg:px-10 lg:py-6">
         {/* Pieza "linea": línea gris que separa el login del diseño (antes era el borde izquierdo de la columna) */}
         <div
           aria-hidden
@@ -174,9 +174,9 @@ function LoginScreenInner() {
           {/* Zona ampliada para poder agarrar la línea con el mouse en el modo edición */}
           {editing && <span className="absolute inset-y-0 -left-2 w-5" />}
         </div>
-      <div className="relative flex w-full max-w-[400px] flex-1 flex-col items-center lg:h-[var(--art-h)] lg:flex-none lg:justify-center lg:pt-[var(--art-pt)] lg:pb-[var(--art-pb)]">
+      <div className="relative flex w-full max-w-[400px] flex-col items-center justify-center lg:h-[var(--art-h)] lg:flex-none lg:pt-[var(--art-pt)] lg:pb-[var(--art-pb)]">
         {/* Móvil: equipo IA, título y formulario en una composición limpia y centrada. */}
-        <div className="mt-[var(--lm-top)] text-center lg:hidden">
+        <div className="w-full text-center lg:hidden">
           <div className="relative mx-auto w-fit">
             <StatusLed size={8} label="Tu equipo está trabajando" className="absolute right-full top-1/2 mr-2.5 -translate-y-1/2" />
             <ul aria-label="Equipo de la oficina" className="flex justify-center -space-x-2">
