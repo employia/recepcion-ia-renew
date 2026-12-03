@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { LegalDocument, type LegalSection } from "@/components/legal/legal-document"
 import { LEGAL_CONTACT } from "@/lib/legal"
+import { CookieDataControls } from "@/components/legal/cookie-data-controls"
 
 export const metadata: Metadata = {
   title: "Política de cookies",
@@ -63,6 +64,7 @@ const sections: LegalSection[] = [
           </a>
           .
         </p>
+        <CookieDataControls />
       </>
     ),
   },
