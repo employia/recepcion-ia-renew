@@ -27,14 +27,14 @@ export type PieceId = "titular" | "logo" | "whatsapp" | "conjunto" | "caras" | "
 type Offset = { dx: number; dy: number; s: number }
 
 export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: number; h?: number; z: number; s: number }> = {
-  titular: { label: "Frase principal", x: -5, y: -19, z: 6, s: 1.21 },
-  logo: { label: "Logo Renew", x: -4, y: -43, w: 290, z: 5, s: 1.19 },
-  whatsapp: { label: "Línea + WhatsApp", x: 377, y: 5, w: 120, h: 112, z: 5, s: 1.19 },
-  conjunto: { label: "Conjunto de fotos", x: 484, y: 25, w: 629, h: 697, z: 1, s: 1.14 },
-  caras: { label: "Caras del equipo", x: 1, y: 7, z: 1, s: 1.12 },
-  frase: { label: "Frase «tu equipo ya está trabajando»", x: 16, y: 0, z: 2, s: 1.08 },
-  formulario: { label: "Formulario de login", x: 10, y: 43, z: 3, s: 1.06 },
-  linea: { label: "Línea gris divisoria", x: 42, y: 4, z: 0, s: 1 },
+  titular: { label: "Frase principal", x: 9, y: 8, z: 5, s: 1.21 },
+  logo: { label: "Logo Renew", x: -11, y: -21, w: 290, z: 7, s: 1.09 },
+  whatsapp: { label: "Línea + WhatsApp", x: 331, y: 12, w: 120, h: 112, z: 6, s: 1.34 },
+  conjunto: { label: "Conjunto de fotos", x: 555, y: 66, w: 629, h: 697, z: 4, s: 1.14 },
+  caras: { label: "Caras del equipo", x: 43, y: 5, z: 3, s: 1.17 },
+  frase: { label: "Frase «tu equipo ya está trabajando»", x: 41, y: 8, z: 2, s: 1.13 },
+  formulario: { label: "Formulario de login", x: 34, y: 43, z: 1, s: 1.06 },
+  linea: { label: "Línea gris divisoria", x: 74, y: 4, z: 0, s: 1 },
 }
 const PIECE_IDS = Object.keys(BASE) as PieceId[]
 const clampScale = (n: number) => Math.min(3, Math.max(0.2, Math.round(n * 100) / 100))
