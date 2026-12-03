@@ -53,7 +53,7 @@ const sections: LegalSection[] = [
         <p>
           Puede restringir o borrar cookies desde los controles de privacidad de su navegador. Si bloquea el
           almacenamiento local, algunas funciones —incluido el acceso administrativo— podrían dejar de funcionar.
-          Desde Configuración también puede elegir «Eliminar cookies y datos locales»: la acción cierra la sesión y
+          En esta misma página puede elegir «Eliminar cookies y datos locales»: la acción cierra la sesión y
           elimina los datos propios de Recepción IA guardados en este navegador, pero no elimina información de Renew,
           registros de actividad ni configuraciones del servidor.
         </p>
