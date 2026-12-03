@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { CalendarDays, Heart, Star, Store } from "lucide-react"
+import { CalendarDays, Star, Store } from "lucide-react"
 import { CANVAS_H, CANVAS_W, useLayoutEditor } from "@/components/auth/layout-editor"
 
 /**
@@ -38,23 +38,6 @@ const APPOINTMENTS = [
   { label: "Médica", date: "02/10/26", time: "4:45 PM", confirmed: false, highlight: false },
 ] as const
 
-function HeartBubble({ cx, cy, d }: { cx: number; cy: number; d: number }) {
-  return (
-    <div
-      aria-hidden
-      className="flex items-center justify-center rounded-full text-white"
-      style={{
-        ...box(cx - d / 2, cy - d / 2, d, d),
-        background: ORANGE,
-        boxShadow: "0 8px 18px -6px rgba(238,106,36,0.55)",
-        zIndex: 8,
-      }}
-    >
-      <Heart fill="currentColor" strokeWidth={0} style={{ width: u(d * 0.52), height: u(d * 0.52) }} />
-    </div>
-  )
-}
-
 export function RenewReceptionShowcase() {
   const { at, artRef } = useLayoutEditor()
 
@@ -67,8 +50,7 @@ export function RenewReceptionShowcase() {
         style={{ containerType: "inline-size", aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
       >
         <div className="relative h-full w-full font-sans" style={{ color: NAVY }}>
-          {/* Logotipo (completo, con lema) + divisor de 2 px + ícono de WhatsApp (co-branding: trabajan juntos).
-              Todo es una sola pieza: el divisor y el ícono se posicionan a la derecha del logo y escalan con él. */}
+          {/* Logotipo (completo, con lema) */}
           <div data-piece="logo" style={at("logo")}>
             <Image
               src="/images/renew-logo-full.webp"
@@ -78,18 +60,13 @@ export function RenewReceptionShowcase() {
               draggable={false}
               style={{ width: "100%", height: "auto", display: "block" }}
             />
+          </div>
+
+          {/* Divisor de 2 px + ícono de WhatsApp (una sola pieza, independiente del logo) */}
+          <div data-piece="whatsapp" style={at("whatsapp")}>
             <span
               aria-hidden
-              style={{
-                position: "absolute",
-                left: `calc(100% + ${u(30)})`,
-                top: "50%",
-                width: "2px",
-                height: u(112),
-                transform: "translateY(-50%)",
-                borderRadius: "1px",
-                background: "#c9cdd6",
-              }}
+              style={{ position: "absolute", left: 0, top: 0, width: "2px", height: "100%", borderRadius: "1px", background: "#c9cdd6" }}
             />
             <Image
               src="/images/whatsapp-icon.webp"
@@ -97,21 +74,12 @@ export function RenewReceptionShowcase() {
               width={182}
               height={182}
               draggable={false}
-              style={{
-                position: "absolute",
-                left: `calc(100% + ${u(30 + 2 + 30)})`,
-                top: "50%",
-                width: u(88),
-                height: u(88),
-                transform: "translateY(-50%)",
-              }}
+              style={{ position: "absolute", left: u(32), top: "50%", width: u(88), height: u(88), transform: "translateY(-50%)" }}
             />
           </div>
 
-          {/* CONJUNTO: fotos, sello ISO, agenda, insignia y corazón (coordenadas relativas al conjunto: origen = 497, 98) */}
+          {/* CONJUNTO: fotos, sello ISO, agenda e insignia (coordenadas relativas al conjunto: origen = 497, 98) */}
           <div data-piece="conjunto" style={at("conjunto")}>
-            <HeartBubble cx={583} cy={450} d={92} />
-
             {/* Foto de la recepción (espacio Renew) */}
             <div
               className="overflow-hidden"

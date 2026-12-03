@@ -7,8 +7,9 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefOb
  * MODO EDICIÓN del login (`?editar=1` en la URL).
  * Hay 4 piezas movibles, cada una es un solo bloque:
  *  - titular:  la frase "La Recepción Digital que responde cada mensaje"
- *  - logo:     el logo de Renew (esquina superior izquierda) + divisor de 2 px + ícono de WhatsApp
- *  - conjunto: fotos del equipo, espacio Renew, sello ISO, tarjeta de agenda, insignia y corazón naranja
+ *  - logo:     el logo de Renew (esquina superior izquierda)
+ *  - whatsapp: el divisor de 2 px + el ícono de WhatsApp (una sola pieza, separada del logo)
+ *  - conjunto: fotos del equipo, espacio Renew, sello ISO, tarjeta de agenda e insignia
  *  - caras:      las caras de los empleados
  *  - frase:      "tu equipo ya está trabajando"
  *  - formulario: el formulario flotante de login
@@ -22,12 +23,13 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefOb
 export const CANVAS_W = 1200
 export const CANVAS_H = 896
 
-export type PieceId = "titular" | "logo" | "conjunto" | "caras" | "frase" | "formulario" | "linea"
+export type PieceId = "titular" | "logo" | "whatsapp" | "conjunto" | "caras" | "frase" | "formulario" | "linea"
 type Offset = { dx: number; dy: number; s: number }
 
 export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: number; h?: number; z: number; s: number }> = {
   titular: { label: "Frase principal", x: -5, y: -19, z: 6, s: 1.21 },
-  logo: { label: "Logo Renew + WhatsApp", x: -4, y: -43, w: 290, z: 5, s: 1.19 },
+  logo: { label: "Logo Renew", x: -4, y: -43, w: 290, z: 5, s: 1.19 },
+  whatsapp: { label: "Línea + WhatsApp", x: 377, y: 5, w: 120, h: 112, z: 5, s: 1.19 },
   conjunto: { label: "Conjunto de fotos", x: 484, y: 25, w: 629, h: 697, z: 1, s: 1.14 },
   caras: { label: "Caras del equipo", x: 1, y: 7, z: 1, s: 1.12 },
   frase: { label: "Frase «tu equipo ya está trabajando»", x: 16, y: 0, z: 2, s: 1.08 },
