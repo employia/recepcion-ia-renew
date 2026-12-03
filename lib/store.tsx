@@ -87,10 +87,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // refresh (including from another tab).
   useEffect(() => {
     let active = true
-    // Limpieza de la antigua función sin conexión (ya no existe): borra lo que dejó en el dispositivo.
+    // Limpieza de la antigua sesión sin conexión (ya no existe).
     try {
       window.localStorage.removeItem("renew-offline-session:v1")
-      window.localStorage.removeItem("renew-offline-legal:v1")
     } catch {
       // Almacenamiento no disponible: nada que borrar.
     }
