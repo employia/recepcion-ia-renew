@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react"
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react"
 import { useApp } from "@/lib/store"
 import { EMPLOYEES } from "@/lib/employees"
-import { LEGAL_PATH } from "@/lib/legal"
 import { Thumb } from "@/components/shell/employee-avatar"
 import { RenewReceptionShowcase } from "@/components/auth/renew-reception-showcase"
 import { LayoutEditorProvider, useLayoutEditor } from "@/components/auth/layout-editor"
@@ -340,17 +339,6 @@ function LoginScreenInner() {
             )}
           </button>
 
-          <p className="text-center text-[11.5px] leading-snug text-muted-foreground lg:text-xs lg:leading-relaxed">
-            Al continuar, acepta los{" "}
-            <a href={LEGAL_PATH.terms} className="underline underline-offset-4 transition hover:text-foreground">
-              Términos y Condiciones de Uso
-            </a>{" "}
-            y la{" "}
-            <a href={LEGAL_PATH.privacy} className="underline underline-offset-4 transition hover:text-foreground">
-              Política de Privacidad
-            </a>
-            .
-          </p>
         </form>
         </div>
 
