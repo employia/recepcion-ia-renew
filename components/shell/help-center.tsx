@@ -1,7 +1,7 @@
 "use client"
 
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
-import { ChevronDown, SearchX, X } from "lucide-react"
+import { ChevronDown, CircleHelp, SearchX, X } from "lucide-react"
 import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqItem } from "@/lib/faq"
 import { EmptyState, SearchBox } from "@/components/modules/shared"
 import { ScrollToEnd } from "./scroll-to-end"
@@ -206,21 +206,6 @@ export function HelpCenter({
 }
 
 /**
- * Renew isotipo for the FAQ button. Light theme: the regular navy + orange
- * mark. Dark theme: the white mark, which sits on the orange circle.
- */
-function RenewMark({ className }: { className: string }) {
-  return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/renew-symbol.svg" alt="" aria-hidden draggable={false} className={`${className} dark:hidden`} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/renew-symbol-white.svg" alt="" aria-hidden draggable={false} className={`${className} hidden dark:block`} />
-    </>
-  )
-}
-
-/**
  * Trigger of the help panel.
  * - `dock`: desktop only, first item of the team capsule. Its tooltip opens
  *   above the capsule, like the rest of the dock's tooltips.
@@ -238,11 +223,11 @@ export function HelpFab({ variant }: { variant: "dock" | "floating" }) {
           aria-expanded={open}
           aria-controls={panelId}
           aria-label="Preguntas frecuentes"
-          className={`press glass flex h-12 w-12 items-center justify-center rounded-full border shadow-soft hover:scale-105 dark:border-transparent dark:bg-[#F06020] ${
-            open ? "border-brand/60 outline-2 outline-offset-2 outline-brand/60" : "border-border/60"
+          className={`press glass flex h-12 w-12 items-center justify-center rounded-full border shadow-soft hover:scale-105 ${
+            open ? "border-brand/60 text-brand" : "border-border/60 text-muted-foreground hover:text-foreground"
           }`}
         >
-          <RenewMark className="h-7 w-auto" />
+          <CircleHelp className="h-6 w-6" />
         </button>
       </div>
     )
@@ -259,11 +244,11 @@ export function HelpFab({ variant }: { variant: "dock" | "floating" }) {
         className="press flex h-12 w-12 items-center justify-center rounded-full hover:scale-105"
       >
         <span
-          className={`flex h-11 w-11 items-center justify-center rounded-full border bg-secondary transition-colors duration-250 dark:border-transparent dark:bg-[#F06020] dark:group-hover:bg-[#F37538] ${
-            open ? "border-brand/60 ring-2 ring-brand/40" : "border-border group-hover:bg-accent"
+          className={`flex h-11 w-11 items-center justify-center rounded-full border bg-secondary transition-colors duration-300 ${
+            open ? "border-brand/60 text-brand" : "border-border text-muted-foreground group-hover:bg-accent group-hover:text-accent-foreground"
           }`}
         >
-          <RenewMark className="h-6 w-auto" />
+          <CircleHelp className="h-5 w-5" />
         </span>
       </button>
       <span

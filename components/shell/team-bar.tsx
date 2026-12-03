@@ -1,11 +1,11 @@
 "use client"
 
-import { Moon, Sun } from "lucide-react"
 import type { ReactNode } from "react"
 import { useApp } from "@/lib/store"
 import { useTheme } from "@/lib/theme"
 import { EMPLOYEES } from "@/lib/employees"
 import { STATUS_LABEL, StatusDot, Thumb } from "./employee-avatar"
+import { RenewMark } from "./renew-mark"
 
 /**
  * Floating capsule with the four employees, centered in the free part of the
@@ -29,7 +29,6 @@ export function TeamBar({
   const { activeEmployee, openEmployee } = useApp()
   const { resolved, setPreference } = useTheme()
   const nextTheme = resolved === "dark" ? "light" : "dark"
-  const ThemeIcon = nextTheme === "dark" ? Moon : Sun
   const themeLabel = nextTheme === "dark" ? "Cambiar a tema oscuro" : "Cambiar a tema claro"
 
   return (
@@ -90,11 +89,13 @@ export function TeamBar({
               aria-label={themeLabel}
               className="press flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 md:h-12 md:w-12"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground">
-                <ThemeIcon
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground dark:border-transparent dark:bg-[#F06020] dark:group-hover:bg-[#F37538]">
+                <span
                   key={nextTheme}
-                  className="h-5 w-5 animate-in fade-in zoom-in-50 spin-in-90 duration-300 motion-reduce:animate-none"
-                />
+                  className="flex animate-in fade-in zoom-in-50 spin-in-90 duration-300 motion-reduce:animate-none"
+                >
+                  <RenewMark className="h-6 w-auto" outlineOnHover />
+                </span>
               </span>
             </button>
             <span
