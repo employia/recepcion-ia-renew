@@ -12,7 +12,6 @@ import {
 } from "react"
 import type { Session as SupabaseSession } from "@supabase/supabase-js"
 import { authErrorMessage, supabase, supabaseConfigured } from "./supabase"
-import { LEGAL_DOCS, hasLegalSentinel, setLegalSentinel } from "./legal"
 import type { EmployeeId, ModuleId } from "./types"
 
 // --- Browser history -------------------------------------------------------
@@ -48,10 +47,6 @@ interface AppState {
   session: Session | null
   /** True until the stored session (if any) has been restored on load. */
   authLoading: boolean
-  /** Acceptance of the current legal documents: null while it is being checked. */
-  legalAccepted: boolean | null
-  /** Records the acceptance of the current legal documents. Returns an error message or null. */
-  acceptLegal: () => Promise<string | null>
   /** Returns an error message in Spanish, or null on success. */
   signIn: (email: string, password: string) => Promise<string | null>
   signOut: () => Promise<void>
@@ -73,7 +68,6 @@ const AppContext = createContext<AppState | null>(null)
 export function AppProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
-  const [legalAccepted, setLegalAccepted] = useState<boolean | null>(null)
   const [activeModule, setActiveModule] = useState<ModuleId | null>(null)
   const [activeEmployee, setActiveEmployee] = useState<EmployeeId | null>(null)
   const [employeeOrigin, setEmployeeOrigin] = useState<{ x: number; y: number } | null>(null)
@@ -128,75 +122,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     sessionRef.current = session
   }, [session])
-
-  // Does this person still have to accept the legal documents? The database is
-  // the source of truth (RPC legal_acceptance_status): it compares against the
-  // version in force and against the last cookie reset. Checked once per
-  // sign-in (keyed by user id, so token refreshes do not repeat it). On any
-  // error we fail closed: the acceptance screen shows.
-  const userId = session?.id ?? null
-  const legalVersions = useRef<Record<string, string>>({})
-  useEffect(() => {
-    if (!userId) {
-      setLegalAccepted(null)
-      return
-    }
-    let active = true
-    setLegalAccepted(null)
-
-    type Row = { document: string; current_version: string; needs_acceptance: boolean }
-    const fetchStatus = async () => {
-      const { data, error } = await supabase.rpc("legal_acceptance_status")
-      if (error || !data) return null
-      const rows = data as Row[]
-      legalVersions.current = Object.fromEntries(rows.map((r) => [r.document, r.current_version]))
-      return rows
-    }
-
-    ;(async () => {
-      let rows = await fetchStatus()
-      if (!active) return
-      if (!rows) return setLegalAccepted(false)
-
-      let pending = LEGAL_DOCS.some((d) => rows!.find((r) => r.document === d)?.needs_acceptance !== false)
-
-      // Valid acceptance but no sentinel cookie: cookies were cleared outside
-      // the app (or this is a new browser). Record the reset and ask again.
-      if (!pending && !hasLegalSentinel()) {
-        await supabase.rpc("reset_legal_acceptance", { p_reason: "sentinel_missing" })
-        rows = await fetchStatus()
-        if (!active) return
-        if (!rows) return setLegalAccepted(false)
-        pending = LEGAL_DOCS.some((d) => rows!.find((r) => r.document === d)?.needs_acceptance !== false)
-      }
-
-      if (!pending) setLegalSentinel()
-      setLegalAccepted(!pending)
-    })()
-
-    return () => {
-      active = false
-    }
-  }, [userId])
-
-  const acceptLegal = useCallback(async () => {
-    const uid = sessionRef.current?.id
-    if (!uid) return "Su sesión ya no es válida. Inicie sesión de nuevo."
-    const rows = LEGAL_DOCS.map((document) => {
-      const version = legalVersions.current[document]
-      return version ? { user_id: uid, document, version } : null
-    })
-    if (rows.some((r) => !r)) return "No pudimos registrar su aceptación. Intente de nuevo."
-    // Append-only record: every acceptance (including re-acceptances after a
-    // cookie reset) is a new row. A double click within the same cycle is
-    // absorbed by the unique index.
-    const { error } = await supabase.from("legal_acceptances").insert(rows as { user_id: string; document: string; version: string }[])
-    // 23505 = unique violation: already recorded in this cycle (double click).
-    if (error && error.code !== "23505") return "No pudimos registrar su aceptación. Intente de nuevo."
-    setLegalSentinel()
-    setLegalAccepted(true)
-    return null
-  }, [])
 
   // True between calling history.back() and receiving its popstate, so a
   // double close (e.g. "Oficina" closes module + employee, or a double tap)
@@ -279,8 +204,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       authLoading,
-      legalAccepted,
-      acceptLegal,
       signIn,
       signOut,
       activeModule,
@@ -294,8 +217,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [
       session,
       authLoading,
-      legalAccepted,
-      acceptLegal,
       signIn,
       signOut,
       activeModule,
