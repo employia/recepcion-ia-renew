@@ -61,22 +61,52 @@ export function RenewReceptionShowcase() {
   return (
     <>
       <section
-        aria-label="La Recepción Digital de Renew respondiendo por ti"
+        aria-label="La Recepción Digital que responde cada mensaje"
         className="w-full select-none"
         ref={artRef as React.RefObject<HTMLElement>}
         style={{ containerType: "inline-size", aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
       >
         <div className="relative h-full w-full font-sans" style={{ color: NAVY }}>
-          {/* Logotipo (completo, con lema) */}
-          <Image
-            src="/images/renew-logo-full.webp"
-            alt="Renew — Centro de Terapia Física & Rehabilitación. Fortaleciendo & Restaurando su Salud"
-            width={640}
-            height={426}
-            data-piece="logo"
-            draggable={false}
-            style={{ ...at("logo"), height: "auto" }}
-          />
+          {/* Logotipo (completo, con lema) + divisor de 2 px + ícono de WhatsApp (co-branding: trabajan juntos).
+              Todo es una sola pieza: el divisor y el ícono se posicionan a la derecha del logo y escalan con él. */}
+          <div data-piece="logo" style={at("logo")}>
+            <Image
+              src="/images/renew-logo-full.webp"
+              alt="Renew — Centro de Terapia Física & Rehabilitación. Fortaleciendo & Restaurando su Salud"
+              width={640}
+              height={426}
+              draggable={false}
+              style={{ width: "100%", height: "auto", display: "block" }}
+            />
+            <span
+              aria-hidden
+              style={{
+                position: "absolute",
+                left: `calc(100% + ${u(30)})`,
+                top: "50%",
+                width: "2px",
+                height: u(112),
+                transform: "translateY(-50%)",
+                borderRadius: "1px",
+                background: "#c9cdd6",
+              }}
+            />
+            <Image
+              src="/images/whatsapp-icon.webp"
+              alt="WhatsApp"
+              width={182}
+              height={182}
+              draggable={false}
+              style={{
+                position: "absolute",
+                left: `calc(100% + ${u(30 + 2 + 30)})`,
+                top: "50%",
+                width: u(88),
+                height: u(88),
+                transform: "translateY(-50%)",
+              }}
+            />
+          </div>
 
           {/* CONJUNTO: fotos, sello ISO, agenda, insignia y corazón (coordenadas relativas al conjunto: origen = 497, 98) */}
           <div data-piece="conjunto" style={at("conjunto")}>
@@ -221,14 +251,14 @@ export function RenewReceptionShowcase() {
             />
           </div>
 
-          {/* TITULAR + WhatsApp (un solo bloque). Su tamaño sigue al de la pantalla (no al del lienzo).
+          {/* TITULAR: «La Recepción Digital que responde cada mensaje». Su tamaño sigue al de la pantalla (no al del lienzo).
               Anclado abajo a la izquierda. */}
           <div
             data-piece="titular"
             style={{
               ...at("titular"),
               fontSize: "min(3.3vw, 5.8cqw)",
-              lineHeight: 1.02,
+              lineHeight: 1.06,
               letterSpacing: "-0.025em",
               whiteSpace: "nowrap",
             }}
@@ -237,39 +267,11 @@ export function RenewReceptionShowcase() {
               La Recepción
               <br />
               Digital
-              <svg
-                aria-hidden
-                viewBox="0 0 70 70"
-                style={{
-                  display: "inline-block",
-                  width: "0.92em",
-                  height: "0.92em",
-                  marginLeft: "0.3em",
-                  marginBlock: "-0.2em",
-                  verticalAlign: "-0.1em",
-                  filter: "drop-shadow(0 8px 14px rgba(37,196,63,0.30))",
-                }}
-              >
-                <defs>
-                  <linearGradient id="wa-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#5fe77b" />
-                    <stop offset="1" stopColor="#22bd44" />
-                  </linearGradient>
-                </defs>
-                <rect width="70" height="70" rx="17" fill="url(#wa-grad)" />
-                <path d="M26.1 54.0A21 21 0 1 0 15.3 42.2L13 57Z" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinejoin="round" />
-                <path
-                  transform="translate(23 23)"
-                  fill="#fff"
-                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
-                />
-              </svg>
               <br />
-              <span style={{ color: "#ee6320" }}>de Renew</span>
+              <span style={{ color: "#ee6320", fontWeight: 500 }}>que responde</span>
+              <br />
+              <span style={{ fontWeight: 400 }}>cada mensaje</span>
             </h2>
-            <p style={{ margin: "0.18em 0 0", fontSize: "0.71em", fontWeight: 500, letterSpacing: "-0.01em", lineHeight: 1.1 }}>
-              respondiendo por ti.
-            </p>
           </div>
         </div>
       </section>
