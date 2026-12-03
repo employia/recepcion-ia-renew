@@ -73,7 +73,7 @@ export function CookieDataControls() {
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium press hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-transparent bg-signout px-3 py-2 text-sm font-semibold text-white press hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Eliminar cookies y datos locales
           </button>
