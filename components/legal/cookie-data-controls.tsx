@@ -2,14 +2,13 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Trash2 } from "lucide-react"
-import { useApp } from "@/lib/store"
+import { supabase } from "@/lib/supabase"
 
 /**
  * Clears this application's browser-side session and preferences.
  * Server-side Renew records and configuration are intentionally untouched.
  */
 export function CookieDataControls() {
-  const { signOut } = useApp()
   const [confirming, setConfirming] = useState(false)
   const [clearing, setClearing] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -26,7 +25,7 @@ export function CookieDataControls() {
     setClearing(true)
 
     try {
-      await signOut()
+      await supabase.auth.signOut()
     } catch {
       // Continue clearing browser-side data if the remote sign-out is unavailable.
     } finally {
