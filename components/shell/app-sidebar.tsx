@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react"
+import { Menu } from "lucide-react"
 import { useApp } from "@/lib/store"
 import { useShellUi } from "@/lib/shell-ui"
 import { useEscalations } from "@/lib/hooks"
@@ -139,7 +139,7 @@ export function AppSidebar() {
             : "w-[min(86vw,320px)] max-md:invisible max-md:-translate-x-full md:w-16"
         }`}
       >
-        <div className="flex h-16 shrink-0 items-center gap-1 px-2.5">
+        <div className="flex h-16 shrink-0 items-center gap-1 px-2.5 md:gap-0">
           <button
             onClick={() => (expanded ? collapse() : setNavOpen(true))}
             aria-expanded={expanded}
@@ -149,13 +149,20 @@ export function AppSidebar() {
             <span className="md:hidden">
               <Menu className="h-5 w-5" />
             </span>
-            <span className="hidden md:inline">
-              {expanded ? <PanelLeftClose className="h-5 w-5" /> : <PanelLeftOpen className="h-5 w-5" />}
+            {/* PC: el isotipo de Renew es el botón. Claro = isotipo normal; oscuro = isotipo blanco. */}
+            <span className="hidden md:flex">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/renew-symbol.svg" alt="" aria-hidden draggable={false} className="h-9 w-auto dark:hidden" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/renew-symbol-white.svg" alt="" aria-hidden draggable={false} className="hidden h-9 w-auto dark:block" />
             </span>
           </button>
           {expanded && (
-            <div className="flex min-w-0 items-center gap-3 pl-2">
-              <img src="/brand/renew-symbol.svg" alt="" aria-hidden className="h-9 w-auto shrink-0" />
+            <div className="flex min-w-0 items-center gap-3 pl-2 md:-ml-0.5 md:gap-0 md:pl-0">
+              {/* Móvil: isotipo + logotipo. En PC el isotipo ya es el botón de arriba. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/renew-symbol.svg" alt="" aria-hidden className="h-9 w-auto shrink-0 md:hidden" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/brand/renew-logotipo.webp"
                 alt="Renew"
