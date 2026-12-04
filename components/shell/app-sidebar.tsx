@@ -149,12 +149,12 @@ export function AppSidebar() {
             <span className="md:hidden">
               <Menu className="h-5 w-5" />
             </span>
-            {/* PC: el isotipo de Renew es el botón. Claro = isotipo normal; oscuro = isotipo blanco. */}
+            {/* PC: el isotipo de Renew es el botón. Claro = isotipo normal; oscuro = isotipo naranja Renew. */}
             <span className="hidden md:flex">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/renew-symbol.svg" alt="" aria-hidden draggable={false} className="h-9 w-auto dark:hidden" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/renew-symbol-white.svg" alt="" aria-hidden draggable={false} className="hidden h-9 w-auto dark:block" />
+              <img src="/brand/renew-symbol-orange.svg" alt="" aria-hidden draggable={false} className="hidden h-9 w-auto dark:block" />
             </span>
           </button>
           {expanded && (
