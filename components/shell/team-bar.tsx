@@ -118,7 +118,7 @@ export function TeamBar({
         </ul>
         {/* La escena 3D es siempre clara (#f2efe9) en ambos temas: el texto fija los tokens claros de
             .office-surface en vez de heredar los del tema, que en oscuro dan gris claro sobre beige. */}
-        <p className="pointer-events-none max-w-full text-pretty text-center text-xs leading-snug text-muted-foreground [--foreground:#1f1e1c] [--muted-foreground:#5f5b53]">
+        <p className="pointer-events-none max-w-full text-pretty text-center text-xs leading-snug text-muted-foreground md:font-semibold md:text-[#3a3731] [--foreground:#1f1e1c] [--muted-foreground:#5f5b53]">
           {/* PC */}
           <span className="hidden md:inline">
             Operando bajo las políticas y el proceso oficial de{" "}
@@ -145,7 +145,7 @@ function MetaDocLink({ href, children }: { href: string; children: ReactNode }) 
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="pointer-events-auto touch-manipulation rounded-sm underline decoration-muted-foreground/60 underline-offset-2 transition-colors duration-200 hover:text-foreground hover:decoration-foreground focus-visible:text-foreground focus-visible:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#203070] motion-reduce:transition-none"
+      className="pointer-events-auto touch-manipulation rounded-sm underline decoration-muted-foreground/60 underline-offset-2 transition-colors duration-200 hover:text-foreground hover:decoration-foreground focus-visible:text-foreground focus-visible:decoration-foreground md:hover:text-[#0f0e0d] md:hover:decoration-[#0f0e0d] md:focus-visible:text-[#0f0e0d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#203070] motion-reduce:transition-none"
     >
       {children}
       <span className="sr-only"> (se abre en una pestaña nueva)</span>
