@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react"
 import { useApp } from "@/lib/store"
 import { EMPLOYEES } from "@/lib/employees"
+import { COOKIE_POLICY_PATH } from "@/lib/legal"
 import { Thumb } from "@/components/shell/employee-avatar"
 import { RenewReceptionShowcase } from "@/components/auth/renew-reception-showcase"
 import { LayoutEditorProvider, useLayoutEditor } from "@/components/auth/layout-editor"
@@ -333,12 +334,28 @@ function LoginScreenInner() {
               </>
             ) : (
               <>
-                Entrar a la oficina
+                <span className="lg:hidden">Entrar a la oficina</span>
+                <span className="hidden lg:inline">Entrar a la recepción</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </>
             )}
           </button>
 
+          {/* Aviso de cookies. El enlace va a una página pública y estática (/cookies) en una pestaña nueva:
+              no abre sesión, no recibe parámetros y no pierde lo que la persona ya escribió en el formulario. */}
+          <p className="text-balance text-center text-[11.5px] leading-snug text-muted-foreground lg:text-xs lg:leading-relaxed">
+            Al continuar, confirmas conocer nuestra{" "}
+            <a
+              href={COOKIE_POLICY_PATH}
+              target="_blank"
+              rel="noopener"
+              className="rounded-sm underline underline-offset-4 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              política de cookies
+              <span className="sr-only"> (se abre en una pestaña nueva)</span>
+            </a>
+            .
+          </p>
         </form>
         </div>
 
