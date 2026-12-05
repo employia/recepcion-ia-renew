@@ -140,23 +140,33 @@ export function AppSidebar() {
         }`}
       >
         <div className="flex h-16 shrink-0 items-center gap-1 px-2.5 md:gap-0">
-          <button
-            onClick={() => (expanded ? collapse() : setNavOpen(true))}
-            aria-expanded={expanded}
-            aria-label={expanded ? "Contraer el menú" : "Expandir el menú"}
-            className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            <span className="md:hidden">
-              <Menu className="h-5 w-5" />
+          <div className="group relative shrink-0">
+            <button
+              // Fijada → ocultar. Abierta solo por hover (o cerrada) → fijarla.
+              onClick={() => (navOpen ? collapse() : setNavOpen(true))}
+              aria-expanded={navOpen}
+              aria-label={navOpen ? "Ocultar barra lateral" : "Mostrar barra lateral"}
+              className="press flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-secondary hover:text-foreground"
+            >
+              <span className="md:hidden">
+                <Menu className="h-5 w-5" />
+              </span>
+              {/* PC: el isotipo de Renew es el botón. Claro = isotipo normal; oscuro = parte superior blanca + inferior naranja. */}
+              <span className="hidden md:flex">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/renew-symbol.svg" alt="" aria-hidden draggable={false} className="h-9 w-auto dark:hidden" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/renew-symbol-dark.svg" alt="" aria-hidden draggable={false} className="hidden h-9 w-auto dark:block" />
+              </span>
+            </button>
+            {/* Tooltip (solo PC): bajo el isotipo para no moverse con el ancho del menú. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute left-0 top-full z-10 mt-1 hidden whitespace-nowrap rounded-xl border border-border bg-popover px-3 py-2 text-sm font-semibold leading-tight opacity-0 shadow-float transition-opacity duration-250 motion-reduce:transition-none group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 md:block"
+            >
+              {navOpen ? "Ocultar barra lateral" : "Mostrar barra lateral"}
             </span>
-            {/* PC: el isotipo de Renew es el botón. Claro = isotipo normal; oscuro = isotipo naranja Renew. */}
-            <span className="hidden md:flex">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/renew-symbol.svg" alt="" aria-hidden draggable={false} className="h-9 w-auto dark:hidden" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/renew-symbol-orange.svg" alt="" aria-hidden draggable={false} className="hidden h-9 w-auto dark:block" />
-            </span>
-          </button>
+          </div>
           {expanded && (
             <div className="flex min-w-0 items-center gap-3 pl-2 md:-ml-0.5 md:gap-0 md:pl-0">
               {/* Móvil: isotipo + logotipo. En PC el isotipo ya es el botón de arriba. */}
