@@ -118,11 +118,11 @@ export function TeamBar({
         </ul>
         {/* La escena 3D es siempre clara (#f2efe9) en ambos temas: el texto fija los tokens claros de
             .office-surface en vez de heredar los del tema, que en oscuro dan gris claro sobre beige. */}
-        <p className="pointer-events-none max-w-full text-pretty text-center text-xs leading-snug text-muted-foreground md:font-semibold md:text-[#3a3731] [--foreground:#1f1e1c] [--muted-foreground:#5f5b53]">
+        <p className="pointer-events-none max-w-full text-pretty text-center text-xs leading-snug text-muted-foreground md:text-[#3a3731] [--foreground:#1f1e1c] [--muted-foreground:#5f5b53]">
           {/* PC */}
           <span className="hidden md:inline">
-            Operando bajo las políticas y el proceso oficial de{" "}
-            <MetaDocLink href={META_DOC_URL}>Meta&nbsp;Business</MetaDocLink>.
+            Operando bajo el proceso oficial de{" "}
+            <MetaDocLink href={META_DOC_URL}>WhatsApp&nbsp;Business</MetaDocLink>
           </span>
           {/* Móvil */}
           <span className="md:hidden">
