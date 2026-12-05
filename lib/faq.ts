@@ -31,9 +31,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: "claro-oscuro-predeterminado",
     category: "Apariencia",
-    question: "¿Cuál es la diferencia entre Claro, Oscuro y Predeterminado?",
+    question: "¿Cuál es la diferencia entre Claro, Oscuro y Sistema?",
     answer:
-      "Claro usa fondos blancos con acento verde azulado y Oscuro usa fondos de carbón cálido con acento terracota. Predeterminado sigue la apariencia de tu sistema operativo y cambia cuando el sistema cambia.",
+      "Claro usa fondos blancos con acento verde azulado y Oscuro usa fondos de carbón cálido con acento terracota. Sistema sigue la apariencia de tu sistema operativo y cambia cuando el sistema cambia.",
     keywords: ["modo", "sistema", "operativo", "apariencia"],
   },
   {
@@ -41,7 +41,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Apariencia",
     question: "¿Cómo recuperar el tema predeterminado?",
     answer:
-      "Abre Configuración, ve a Apariencia y elige Predeterminado para volver a seguir la apariencia del sistema. El botón rápido de la Oficina alterna entre Claro y Oscuro.",
+      "Abre Configuración, ve a Apariencia y elige Sistema para volver a seguir la apariencia del sistema. El botón rápido de la Oficina alterna entre Claro y Oscuro.",
     keywords: ["restablecer", "volver", "tema", "apariencia"],
   },
   {

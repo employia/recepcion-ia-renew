@@ -155,7 +155,7 @@ export function AccountModule() {
 const THEME_OPTIONS: { id: ThemePreference; label: string; icon: LucideIcon }[] = [
   { id: "light", label: "Claro", icon: Sun },
   { id: "dark", label: "Oscuro", icon: Moon },
-  { id: "default", label: "Predeterminado", icon: Palette },
+  { id: "default", label: "Sistema", icon: Palette },
 ]
 
 function Appearance() {
