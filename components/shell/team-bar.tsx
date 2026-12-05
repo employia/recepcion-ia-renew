@@ -134,10 +134,10 @@ export function TeamBar({
   )
 }
 
-// Ambos enlaces (PC y móvil) llevan a la misma página: la Plataforma de WhatsApp Business de Meta
-// (versión es-la), donde Meta explica cómo conectar la API a sistemas que automatizan mensajes,
-// por integración directa o mediante un socio. Se abre en pestaña nueva.
-const META_DOC_URL = "https://whatsappbusiness.com/es-la/products/business-platform/"
+// Ambos enlaces (PC y móvil) llevan a la misma página: «Acerca de la plataforma de WhatsApp
+// Business» (documentación para desarrolladores de Meta), donde se explica cómo los sistemas
+// envían y reciben mensajes mediante la API. Se abre en pestaña nueva.
+const META_DOC_URL = "https://developers.facebook.com/documentation/business-messaging/whatsapp/about-the-platform"
 
 function MetaDocLink({ href, children }: { href: string; children: ReactNode }) {
   return (
