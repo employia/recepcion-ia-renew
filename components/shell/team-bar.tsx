@@ -122,7 +122,7 @@ export function TeamBar({
           {/* PC */}
           <span className="hidden md:inline">
             Operando bajo las políticas y el proceso oficial de{" "}
-            <MetaDocLink href={META_PROCESS_URL}>Meta&nbsp;Business</MetaDocLink>.
+            <MetaDocLink href={META_POLICY_URL}>Meta&nbsp;Business</MetaDocLink>.
           </span>
           {/* Móvil */}
           <span className="md:hidden">
@@ -134,9 +134,8 @@ export function TeamBar({
   )
 }
 
-// Documentación oficial de Meta (WhatsApp Business Platform): conexión de la API y proceso
-// (PC) y política de mensajería para empresas (móvil). Se abren en pestaña nueva.
-const META_PROCESS_URL = "https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started"
+// Ambos enlaces (PC y móvil) llevan a la misma página: la Política de Mensajería de WhatsApp
+// Business de Meta. Se abre en pestaña nueva.
 const META_POLICY_URL = "https://business.whatsapp.com/policy"
 
 function MetaDocLink({ href, children }: { href: string; children: ReactNode }) {
