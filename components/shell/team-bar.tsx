@@ -122,11 +122,11 @@ export function TeamBar({
           {/* PC */}
           <span className="hidden md:inline">
             Operando bajo las políticas y el proceso oficial de{" "}
-            <MetaDocLink href={META_POLICY_URL}>Meta&nbsp;Business</MetaDocLink>.
+            <MetaDocLink href={META_DOC_URL}>Meta&nbsp;Business</MetaDocLink>.
           </span>
           {/* Móvil */}
           <span className="md:hidden">
-            Operando bajo <MetaDocLink href={META_POLICY_URL}>políticas oficiales de Meta</MetaDocLink>
+            Operando bajo <MetaDocLink href={META_DOC_URL}>políticas oficiales de Meta</MetaDocLink>
           </span>
         </p>
       </div>
@@ -134,9 +134,10 @@ export function TeamBar({
   )
 }
 
-// Ambos enlaces (PC y móvil) llevan a la misma página: la Política de Mensajería de WhatsApp
-// Business de Meta. Se abre en pestaña nueva.
-const META_POLICY_URL = "https://business.whatsapp.com/policy"
+// Ambos enlaces (PC y móvil) llevan a la misma página: la Plataforma de WhatsApp Business de Meta
+// (versión es-la), donde Meta explica cómo conectar la API a sistemas que automatizan mensajes,
+// por integración directa o mediante un socio. Se abre en pestaña nueva.
+const META_DOC_URL = "https://whatsappbusiness.com/es-la/products/business-platform/"
 
 function MetaDocLink({ href, children }: { href: string; children: ReactNode }) {
   return (
