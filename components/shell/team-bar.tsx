@@ -37,11 +37,11 @@ export function TeamBar({
     <div
       inert={hidden}
       style={{ paddingLeft: insetLeft + 12, paddingRight: insetRight + 12 }}
-      className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))] transition-[padding,opacity] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none md:pb-6 ${
+      className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))] transition-[padding,opacity] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none md:pb-4 ${
         hidden ? "opacity-0" : ""
       }`}
     >
-      <div className="relative flex items-center">
+      <div className="relative flex flex-col items-center gap-2">
         {children}
         <ul
           aria-label="Equipo de la oficina"
@@ -116,7 +116,37 @@ export function TeamBar({
             </span>
           </li>
         </ul>
+        <p className="pointer-events-none max-w-full text-center text-xs leading-snug text-muted-foreground [text-shadow:0_0_8px_var(--background),0_0_2px_var(--background)]">
+          {/* PC */}
+          <span className="hidden md:inline">
+            Operando bajo las políticas y el proceso oficial de{" "}
+            <MetaDocLink href={META_PROCESS_URL}>Meta Business</MetaDocLink>.
+          </span>
+          {/* Móvil */}
+          <span className="md:hidden">
+            Operando bajo <MetaDocLink href={META_POLICY_URL}>políticas oficiales de Meta</MetaDocLink>
+          </span>
+        </p>
       </div>
     </div>
+  )
+}
+
+// Documentación oficial de Meta (WhatsApp Business Platform): conexión de la API y proceso
+// (PC) y política de mensajería para empresas (móvil). Se abren en pestaña nueva.
+const META_PROCESS_URL = "https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started"
+const META_POLICY_URL = "https://business.whatsapp.com/policy"
+
+function MetaDocLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="pointer-events-auto rounded-sm underline decoration-muted-foreground/50 underline-offset-2 transition-colors duration-200 hover:text-foreground hover:decoration-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+    >
+      {children}
+      <span className="sr-only"> (se abre en una pestaña nueva)</span>
+    </a>
   )
 }
