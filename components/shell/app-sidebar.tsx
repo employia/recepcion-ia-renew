@@ -154,9 +154,9 @@ export function AppSidebar() {
               {/* PC: el isotipo de Renew es el botón. Claro = isotipo normal; oscuro = parte superior blanca + inferior naranja. */}
               <span className="hidden md:flex">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/renew-symbol.svg" alt="" aria-hidden draggable={false} className="h-9 w-auto dark:hidden" />
+                <img src="/brand/renew-symbol.svg" alt="" aria-hidden draggable={false} width={18} height={36} className="aspect-[99/193] h-9 w-auto shrink-0 dark:hidden" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/renew-symbol-dark.svg" alt="" aria-hidden draggable={false} className="hidden h-9 w-auto dark:block" />
+                <img src="/brand/renew-symbol-dark.svg" alt="" aria-hidden draggable={false} width={18} height={36} className="hidden aspect-[99/193] h-9 w-auto shrink-0 dark:block" />
               </span>
             </button>
             {/* Tooltip (solo PC): bajo el isotipo para no moverse con el ancho del menú. */}
