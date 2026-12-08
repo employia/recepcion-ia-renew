@@ -73,7 +73,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Oficina IA",
     question: "¿Qué hace cada empleado IA?",
     answer:
-      "Valentina, la recepcionista, atiende las consultas que llegan por WhatsApp. Carlos analiza el rendimiento de la recepción digital. Elena gestiona la información corporativa que usa el equipo. Steven supervisa a los demás y gestiona los escalamientos.",
+      "Valentina, la recepcionista, atiende las consultas que llegan por WhatsApp. Carlos analiza el rendimiento de la recepción digital. Elena gestiona las citas: busca horarios libres, agenda, cambia y cancela. Steven supervisa a los demás y gestiona los escalamientos.",
     keywords: ["valentina", "carlos", "elena", "steven", "roles", "equipo"],
   },
   {
