@@ -53,6 +53,14 @@ export type ConversationStatus =
   | "resolved" // Conversación resuelta
   | "waiting-human" // Esperando humano
 
+export interface ConversationMessage {
+  id: string
+  actor: "patient" | "valentina" | "human"
+  direction: "inbound" | "outbound"
+  body: string
+  time: string
+}
+
 export interface Conversation {
   id: string
   branchId: string
@@ -61,6 +69,8 @@ export interface Conversation {
   status: ConversationStatus
   time: string
   intent: string
+  /** Recent messages shown in the read-only conversation preview. */
+  recentMessages?: ConversationMessage[]
 }
 
 /** A conversation handed off to a person. The digital reception is paused on it
