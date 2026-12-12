@@ -65,6 +65,43 @@ export function getConversations(branchId: string): Conversation[] {
     status: pick(statuses, rand()),
     time: timeString(9 + Math.floor(rand() * 4), Math.floor(rand() * 60)),
     intent: pick(INTENTS, rand()),
+    recentMessages: [
+      {
+        id: `${branchId}-conv-${i}-m1`,
+        actor: "patient",
+        direction: "inbound",
+        body: "Hola, quisiera recibir información, por favor.",
+        time: "10:12 AM",
+      },
+      {
+        id: `${branchId}-conv-${i}-m2`,
+        actor: "valentina",
+        direction: "outbound",
+        body: "¡Hola! Con gusto le ayudo. ¿Qué información necesita?",
+        time: "10:13 AM",
+      },
+      {
+        id: `${branchId}-conv-${i}-m3`,
+        actor: "patient",
+        direction: "inbound",
+        body: pick(INTENTS, rand()),
+        time: "10:14 AM",
+      },
+      {
+        id: `${branchId}-conv-${i}-m4`,
+        actor: "valentina",
+        direction: "outbound",
+        body: "Claro. Permítame orientarle con la información disponible.",
+        time: "10:14 AM",
+      },
+      {
+        id: `${branchId}-conv-${i}-m5`,
+        actor: "patient",
+        direction: "inbound",
+        body: "Muchas gracias.",
+        time: "10:15 AM",
+      },
+    ],
   }))
 }
 
