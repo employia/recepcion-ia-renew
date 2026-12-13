@@ -6,6 +6,7 @@ import {
   Archive,
   ArrowLeft,
   CircleAlert,
+  ExternalLink,
   Lock,
   MessageCircle,
   MessagesSquare,
@@ -26,6 +27,12 @@ const FILTERS = [
   { id: "waiting-human", label: "Esperando" },
   { id: "resolved", label: "Resueltas" },
 ] as const
+
+// The module is a window onto the inbox, not the inbox: it shows the conversations that
+// matter most and sends people to WhatsApp to read the full history or to reply.
+const PREVIEW_LIMIT = 8
+const WHATSAPP_INBOX_URL = process.env.NEXT_PUBLIC_WHATSAPP_INBOX_URL ?? "https://web.whatsapp.com"
+const FADE_MASK = "linear-gradient(to bottom, #000 calc(100% - 7rem), transparent)"
 
 /**
  * Layout is decided by the room the module has, not by the device: the panel is
@@ -193,6 +200,29 @@ function ListSkeleton() {
   )
 }
 
+/* ---------- WhatsApp hand-off ---------- */
+
+function WhatsAppHandoff({ faded }: { faded: boolean }) {
+  return (
+    <div className={`flex flex-col items-center px-4 pb-2 text-center ${faded ? "-mt-3" : "mt-4"}`}>
+      <p className="text-[15px] font-semibold leading-5">¿Necesitas consultar el historial completo?</p>
+      <p className="mt-1 max-w-[19rem] text-[13px] leading-5 text-muted-foreground">
+        Para ver todos los mensajes o atender una conversación, continúa en WhatsApp.
+      </p>
+      <a
+        href={WHATSAPP_INBOX_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="press mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-brand-foreground transition-colors duration-150 hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+      >
+        Abrir WhatsApp
+        <ExternalLink aria-hidden className="size-4" />
+        <span className="sr-only">(se abre en una pestaña nueva)</span>
+      </a>
+    </div>
+  )
+}
+
 /* ---------- Conversation ---------- */
 
 const ACTOR = {
@@ -339,7 +369,14 @@ export function ConversationsModule() {
     )
   }, [visibleData, query, filter])
 
-  const selected = filtered.find((c) => c.id === selectedId) ?? null
+  // People waiting for a human come first (order is otherwise untouched), then cap the preview.
+  const preview = useMemo(
+    () => [...filtered.filter((c) => c.status === "waiting-human"), ...filtered.filter((c) => c.status !== "waiting-human")].slice(0, PREVIEW_LIMIT),
+    [filtered],
+  )
+  const hasMore = filtered.length > PREVIEW_LIMIT
+
+  const selected = preview.find((c) => c.id === selectedId) ?? null
 
   // Back to the list: keyboard focus returns to the row that was open.
   function closeConversation() {
@@ -403,10 +440,13 @@ export function ConversationsModule() {
               ) : (
                 <>
                   <p role="status" className="sr-only">
-                    {filtered.length} {filtered.length === 1 ? "conversación" : "conversaciones"}
+                    {preview.length} {preview.length === 1 ? "conversación" : "conversaciones"}
                   </p>
-                  <div className="-mx-2">
-                    {filtered.map((conversation, index) => (
+                  <div
+                    className="-mx-2"
+                    style={hasMore ? { maskImage: FADE_MASK, WebkitMaskImage: FADE_MASK } : undefined}
+                  >
+                    {preview.map((conversation, index) => (
                       <SwipeRow
                         key={conversation.id}
                         actions={[
@@ -417,12 +457,13 @@ export function ConversationsModule() {
                         <ConversationRow
                           conversation={conversation}
                           selected={selectedId === conversation.id}
-                          divider={index < filtered.length - 1}
+                          divider={index < preview.length - 1}
                           onSelect={() => setSelectedId(conversation.id)}
                         />
                       </SwipeRow>
                     ))}
                   </div>
+                  <WhatsAppHandoff faded={hasMore} />
                 </>
               )}
             </div>
