@@ -23,14 +23,19 @@ import type { Conversation, ConversationMessage, ConversationStatus } from "@/li
 
 const FILTERS = [
   { id: "all", label: "Todas" },
-  { id: "attending", label: "Atendiendo" },
-  { id: "waiting-human", label: "Esperando" },
-  { id: "resolved", label: "Resueltas" },
+  { id: "valentina", label: "Valentina" },
+  { id: "waiting-human", label: "Esperando a Renew" },
 ] as const
+
+// Two modes only: Valentina is handling it, or it is waiting for someone at Renew.
+// Conversations marked "resolved" in the data are shown under Valentina.
+const isWaiting = (c: Conversation) => c.status === "waiting-human"
+const matchesFilter = (c: Conversation, filter: string) =>
+  filter === "all" || (filter === "waiting-human" ? isWaiting(c) : !isWaiting(c))
 
 // The module is a window onto the inbox, not the inbox: it shows the conversations that
 // matter most and sends people to WhatsApp to read the full history or to reply.
-const PREVIEW_LIMIT = 8
+const PREVIEW_LIMIT = 5
 const WHATSAPP_INBOX_URL = process.env.NEXT_PUBLIC_WHATSAPP_INBOX_URL ?? "https://web.whatsapp.com"
 const FADE_MASK = "linear-gradient(to bottom, #000 calc(100% - 7rem), transparent)"
 
@@ -45,9 +50,9 @@ const FADE_MASK = "linear-gradient(to bottom, #000 calc(100% - 7rem), transparen
 
 // Colour only draws the eye where a person has to act ("Esperando").
 const STATUS_META: Record<ConversationStatus, { label: string; dot: string; text: string }> = {
-  attending: { label: "Atendiendo", dot: "bg-brand", text: "text-muted-foreground" },
-  "waiting-human": { label: "Esperando", dot: "bg-warning", text: "font-medium text-warning-ink" },
-  resolved: { label: "Resuelta", dot: "bg-success", text: "text-muted-foreground" },
+  attending: { label: "Valentina", dot: "bg-brand", text: "text-muted-foreground" },
+  "waiting-human": { label: "Esperando a Renew", dot: "bg-warning", text: "font-medium text-warning-ink" },
+  resolved: { label: "Valentina", dot: "bg-brand", text: "text-muted-foreground" },
 }
 
 function StatusLabel({ status }: { status: ConversationStatus }) {
@@ -93,7 +98,7 @@ function FilterTabs({
         role="tablist"
         aria-label="Filtrar conversaciones"
         onKeyDown={onKeyDown}
-        className="grid grid-cols-4 gap-0.5 rounded-xl bg-secondary p-0.5"
+        className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)] gap-0.5 rounded-xl bg-secondary p-0.5"
       >
         {options.map((o) => {
           const active = o.id === value
@@ -354,7 +359,7 @@ export function ConversationsModule() {
     () =>
       FILTERS.map((f) => ({
         ...f,
-        count: !visibleData ? 0 : f.id === "all" ? visibleData.length : visibleData.filter((c) => c.status === f.id).length,
+        count: !visibleData ? 0 : visibleData.filter((c) => matchesFilter(c, f.id)).length,
       })),
     [visibleData],
   )
@@ -364,14 +369,14 @@ export function ConversationsModule() {
     const q = query.trim().toLowerCase()
     return visibleData.filter(
       (c) =>
-        (filter === "all" || c.status === filter) &&
+        matchesFilter(c, filter) &&
         (!q || c.patientName.toLowerCase().includes(q) || c.intent.toLowerCase().includes(q)),
     )
   }, [visibleData, query, filter])
 
   // People waiting for a human come first (order is otherwise untouched), then cap the preview.
   const preview = useMemo(
-    () => [...filtered.filter((c) => c.status === "waiting-human"), ...filtered.filter((c) => c.status !== "waiting-human")].slice(0, PREVIEW_LIMIT),
+    () => [...filtered.filter(isWaiting), ...filtered.filter((c) => !isWaiting(c))].slice(0, PREVIEW_LIMIT),
     [filtered],
   )
   const hasMore = filtered.length > PREVIEW_LIMIT
