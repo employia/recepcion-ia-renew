@@ -1,42 +1,78 @@
 "use client"
 
-import { BarChart3, ChartNoAxesColumn, CircleAlert, RefreshCw } from "lucide-react"
 import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-} from "recharts"
+  BarChart3,
+  Building2,
+  ChartNoAxesColumn,
+  CircleAlert,
+  CircleCheck,
+  Clock,
+  Hand,
+  MessageCircle,
+  MessagesSquare,
+  RefreshCw,
+  TriangleAlert,
+  type LucideIcon,
+} from "lucide-react"
+import { MotionConfig, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react"
+import { useEffect, useRef, type ReactNode } from "react"
+import { Area, AreaChart, Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis } from "recharts"
 import { useMetrics } from "@/lib/hooks"
+import { fadeUp, tween } from "@/lib/motion"
 import { useTheme } from "@/lib/theme"
 import type { MetricPoint } from "@/lib/types"
+import { cn } from "@/lib/utils"
 import { EmptyState, Skeleton } from "./shared"
 
 // Recharts renders these as SVG presentation attributes, where CSS custom
 // properties (var(--x)) do NOT resolve, so each theme has explicit colors that
 // mirror the chart tokens in globals.css.
 const PALETTE = {
-  light: { accent: "#203070", chart2: "#8f98c4", axis: "#66666c", grid: "#e3e3e8", cursor: "#efeff2" },
-  dark: { accent: "#F06020", chart2: "#F7A47C", axis: "#b3aea3", grid: "#3f3d39", cursor: "#353330" },
+  light: {
+    green: "#2f9e62",
+    greenSoft: "#cdeadb",
+    axis: "#66666c",
+    grid: "#e3e3e8",
+    cursor: "#efeff2",
+    track: "#e3e3e8",
+  },
+  dark: {
+    green: "#5cc98a",
+    greenSoft: "#35574a",
+    axis: "#b3aea3",
+    grid: "#3f3d39",
+    cursor: "#353330",
+    track: "#3f3d39",
+  },
 }
 type Palette = (typeof PALETTE)["light"]
 
-const NO_DATA = "Sin datos"
+const EASE_OUT = [0.32, 0.72, 0, 1] as const
+const NBSP = "\u00a0"
+
+// ---------------------------------------------------------------- formatting
 
 function formatCount(n: number | null) {
   return n === null ? "—" : n.toLocaleString("es")
 }
 
-function formatSeconds(n: number | null) {
-  return n === null ? "—" : `${n.toLocaleString("es")} s`
+/** "45 s", "2 min 5 s", "1 h 10 min": plain words instead of raw seconds. */
+function formatDuration(n: number | null) {
+  if (n === null) return "—"
+  if (n < 60) return `${n}${NBSP}s`
+  const minutes = Math.floor(n / 60)
+  const seconds = n % 60
+  if (minutes < 60) return seconds ? `${minutes}${NBSP}min ${seconds}${NBSP}s` : `${minutes}${NBSP}min`
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return rest ? `${hours}${NBSP}h ${rest}${NBSP}min` : `${hours}${NBSP}h`
 }
 
 function formatPercent(n: number | null) {
   return n === null ? "—" : `${Math.round(n * 100)}%`
 }
+
+// -------------------------------------------------------------------- module
 
 export function MetricsModule() {
   const { data, isLoading, error, mutate } = useMetrics()
@@ -59,8 +95,8 @@ export function MetricsModule() {
     return (
       <EmptyState
         icon={BarChart3}
-        title="Aún no hay métricas conectadas"
-        description="Cuando se conecte una fuente de datos, aquí verás la actividad del equipo."
+        title="Todavía no hay actividad"
+        description="Cuando los pacientes escriban por WhatsApp, aquí verás cómo va todo."
         action={{ label: "Actualizar", icon: RefreshCw, onClick: () => void mutate() }}
       />
     )
@@ -69,102 +105,278 @@ export function MetricsModule() {
   const { activity, attention, performance, queries, branches, trends } = data
 
   return (
-    <div className="space-y-6">
-      <Section title="Actividad">
-        <div className="grid grid-cols-2 gap-2.5">
-          <Kpi label="Interacciones" value={formatCount(activity.interactions)} />
-          <Kpi label="Consultas" value={formatCount(activity.queries)} />
-          <Kpi label="Conversaciones" value={formatCount(activity.conversations)} />
-        </div>
-        <ChartCard label="Interacciones por hora">
-          {activity.hourly.length > 0 ? (
-            <ResponsiveContainer width="100%" height={120}>
-              <AreaChart data={activity.hourly} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="activityFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={C.accent} stopOpacity={0.35} />
-                    <stop offset="100%" stopColor={C.accent} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <XAxis
-                  dataKey="label"
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{ fontSize: 10, fill: C.axis }}
-                />
-                <Tooltip animationDuration={250} content={<MiniTooltip suffix="" />} cursor={{ stroke: C.grid }} />
-                <Area
-                  animationDuration={300}
-                  type="monotone"
-                  dataKey="value"
-                  stroke={C.accent}
-                  strokeWidth={2}
-                  fill="url(#activityFill)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          ) : (
-            <NoData />
-          )}
-        </ChartCard>
-      </Section>
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        className="space-y-7"
+        initial="hidden"
+        animate="visible"
+        variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.04 } } }}
+      >
+        <Block>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold">Resumen</h3>
+            <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+              Últimos 30 días
+            </span>
+          </div>
+          <Hero chats={activity.conversations} attended={performance.attended} resolutionRate={attention.resolutionRate} colors={C} />
+        </Block>
 
-      <Section title="Atención">
-        <div className="grid grid-cols-2 gap-2.5">
-          <Kpi label="Tiempo prom. respuesta" value={formatSeconds(attention.avgResponseSeconds)} />
-          <Kpi label="Tasa de resolución" value={formatPercent(attention.resolutionRate)} />
-        </div>
-      </Section>
+        <Block title="Mensajes">
+          <div className="grid grid-cols-2 gap-2.5">
+            <Kpi icon={MessagesSquare} tone="brand" label="Mensajes en total" value={activity.interactions} format={formatCount} />
+            <Kpi icon={MessageCircle} tone="brand" label="Mensajes de pacientes" value={activity.queries} format={formatCount} />
+          </div>
+          <ChartCard label="Mensajes de pacientes hoy, por hora">
+            {activity.hourly.length > 0 ? (
+              <ResponsiveContainer width="100%" height={130}>
+                <AreaChart data={activity.hourly} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="activityFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={C.green} stopOpacity={0.35} />
+                      <stop offset="100%" stopColor={C.green} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: C.axis }} />
+                  <Tooltip
+                    animationDuration={250}
+                    content={<MiniTooltip unit="mensajes" />}
+                    cursor={{ stroke: C.grid }}
+                  />
+                  <Area
+                    animationDuration={300}
+                    type="monotone"
+                    dataKey="value"
+                    stroke={C.green}
+                    strokeWidth={2}
+                    fill="url(#activityFill)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <NoData message="Hoy todavía no han escrito pacientes" />
+            )}
+          </ChartCard>
+        </Block>
 
-      <Section title="Rendimiento">
-        <div className="grid grid-cols-2 gap-2.5">
-          <Kpi label="Atendidas" value={formatCount(performance.attended)} />
-          <Kpi label="Escalaciones" value={formatCount(performance.escalations)} />
-          <Kpi label="Errores" value={formatCount(performance.errors)} />
-        </div>
-      </Section>
+        <Block title="Cómo atiende Valentina">
+          <div className="grid grid-cols-2 gap-2.5">
+            <Kpi
+              icon={Clock}
+              tone="green"
+              label="Tiempo en responder"
+              value={attention.avgResponseSeconds}
+              format={formatDuration}
+              hint="En promedio"
+            />
+            <Kpi
+              icon={CircleCheck}
+              tone="green"
+              label="Chats atendidos por Valentina"
+              value={performance.attended}
+              format={formatCount}
+            />
+            <Kpi
+              icon={Hand}
+              tone="warning"
+              label="Pasados a una persona"
+              value={performance.escalations}
+              format={formatCount}
+              hint="Pidieron hablar con alguien del equipo"
+            />
+            <Kpi
+              icon={TriangleAlert}
+              tone="muted"
+              label="Fallos"
+              value={performance.errors}
+              format={formatCount}
+              hint={performance.errors === null ? "Aún no se registran" : undefined}
+            />
+          </div>
+        </Block>
 
-      <Section title="Consultas">
-        <RankedList label="Por categoría" points={queries.categories} />
-        <RankedList label="Más frecuentes" points={queries.frequent} />
-        <div className="grid grid-cols-2 gap-2.5">
-          <Kpi label="Sin resolver" value={formatCount(queries.unresolved)} />
-        </div>
-      </Section>
+        <Block title="Lo que piden los pacientes">
+          <RankedList
+            label="Por tema"
+            points={queries.categories}
+            empty="Aún no se clasifican los temas de los chats"
+            colors={C}
+          />
+          <RankedList
+            label="Lo que más preguntan"
+            points={queries.frequent}
+            empty="Aún no hay preguntas frecuentes"
+            colors={C}
+          />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Kpi
+              icon={CircleAlert}
+              tone="muted"
+              label="Chats sin resolver"
+              value={queries.unresolved}
+              format={formatCount}
+              hint={queries.unresolved === null ? "Aún no se calcula" : undefined}
+            />
+          </div>
+        </Block>
 
-      <Section title="Sucursales">
-        <RankedList label="Actividad por sucursal" points={branches} />
-      </Section>
+        <Block title="Por sucursal">
+          <RankedList
+            label="Chats por sucursal"
+            icon={Building2}
+            points={branches}
+            empty="Aún no hay chats con sucursal"
+            colors={C}
+          />
+        </Block>
 
-      <Section title="Tendencias">
-        <TrendChart label="Semanal" points={trends.weekly} colors={C} />
-        <TrendChart label="Mensual" points={trends.monthly} colors={C} />
-      </Section>
-    </div>
+        <Block title="Evolución">
+          <TrendChart label="Mensajes de pacientes · últimos 7 días" points={trends.weekly} colors={C} highlightLast unit="mensajes" />
+          <TrendChart
+            label="Mensajes de pacientes · últimas 4 semanas"
+            points={trends.monthly}
+            colors={C}
+            highlightLast
+            unit="mensajes"
+            labelPrefix="Semana del "
+          />
+        </Block>
+      </motion.div>
+    </MotionConfig>
   )
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+// ---------------------------------------------------------------- structure
+
+/** A titled group that fades in with its siblings (a short stagger, once). */
+function Block({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="space-y-3">
-      <h3 className="text-sm font-semibold text-foreground">
-        {title}
-      </h3>
+    <motion.section variants={fadeUp} className="space-y-3">
+      {title && <h3 className="text-sm font-semibold text-foreground">{title}</h3>}
       {children}
-    </section>
+    </motion.section>
   )
 }
 
-function Kpi({ label, value }: { label: string; value: string | number }) {
+const TONES = {
+  brand: "bg-brand/10 text-brand-ink",
+  green: "bg-green/15 text-green-ink",
+  warning: "bg-warning/15 text-warning-ink",
+  muted: "bg-secondary text-muted-foreground",
+} as const
+
+function Kpi({
+  icon: Icon,
+  tone,
+  label,
+  value,
+  format,
+  hint,
+}: {
+  icon: LucideIcon
+  tone: keyof typeof TONES
+  label: string
+  value: number | null
+  format: (n: number | null) => string
+  hint?: string
+}) {
   return (
-    <div className="rounded-xl border border-border/60 bg-card p-3">
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className="mt-1 font-serif text-3xl font-medium tabular-nums tracking-tight">{value}</p>
+    <div className="flex min-w-0 flex-col rounded-xl border border-border/60 bg-card p-3.5">
+      <div className="flex items-center gap-2">
+        <span aria-hidden className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", TONES[tone])}>
+          <Icon className="h-3.5 w-3.5" />
+        </span>
+        <p className="min-w-0 text-xs font-medium leading-4 text-muted-foreground">{label}</p>
+      </div>
+      <p className="mt-2.5 font-serif text-3xl font-medium tracking-tight">
+        <AnimatedNumber value={value} format={format} />
+      </p>
+      {hint && <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">{hint}</p>}
     </div>
   )
 }
 
-function ChartCard({ label, children }: { label: string; children: React.ReactNode }) {
+/**
+ * Counts up once when the dashboard opens. Later refreshes swap the number
+ * without animating, and Reduce Motion shows the final value straight away.
+ */
+function AnimatedNumber({ value, format }: { value: number | null; format: (n: number | null) => string }) {
+  const reduce = useReducedMotion()
+  const mv = useMotionValue(0)
+  const text = useTransform(mv, (v) => format(Math.round(v)))
+  const played = useRef(false)
+
+  useEffect(() => {
+    if (value === null) return
+    if (reduce || played.current) {
+      mv.set(value)
+      return
+    }
+    played.current = true
+    const controls = animate(mv, value, { duration: 0.7, ease: EASE_OUT })
+    return () => controls.stop()
+  }, [value, reduce, mv])
+
+  if (value === null) return <span className="tabular-nums">—</span>
+  return <motion.span className="tabular-nums">{text}</motion.span>
+}
+
+/** The headline: how many chats came in and how many ended resolved. */
+function Hero({
+  chats,
+  attended,
+  resolutionRate,
+  colors: C,
+}: {
+  chats: number | null
+  attended: number | null
+  resolutionRate: number | null
+  colors: Palette
+}) {
+  const reduce = useReducedMotion()
+  const rate = resolutionRate === null ? 0 : Math.min(1, Math.max(0, resolutionRate))
+  const label = resolutionRate === null ? "Chats resueltos: sin datos" : `Chats resueltos: ${formatPercent(resolutionRate)}`
+
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-2xl border border-green/25 bg-gradient-to-br from-green/10 via-card to-card p-4">
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-muted-foreground">Chats</p>
+        <p className="mt-1 font-serif text-5xl font-medium tracking-tight">
+          <AnimatedNumber value={chats} format={formatCount} />
+        </p>
+        <p className="mt-1.5 text-xs leading-4 text-muted-foreground">
+          {attended === null ? "Pacientes que escribieron" : `Valentina atendió ${attended.toLocaleString("es")}`}
+        </p>
+      </div>
+
+      <div className="flex shrink-0 flex-col items-center gap-1.5">
+        <div role="img" aria-label={label} className="relative h-[88px] w-[88px]">
+          <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden>
+            <circle cx="50" cy="50" r="42" fill="none" stroke={C.track} strokeWidth="9" />
+            <motion.circle
+              cx="50"
+              cy="50"
+              r="42"
+              fill="none"
+              stroke={C.green}
+              strokeWidth="9"
+              strokeLinecap="round"
+              initial={reduce ? false : { pathLength: 0 }}
+              animate={{ pathLength: rate }}
+              transition={{ duration: 0.7, ease: EASE_OUT }}
+            />
+          </svg>
+          <span className="absolute inset-0 flex items-center justify-center text-lg font-semibold tabular-nums">
+            {formatPercent(resolutionRate)}
+          </span>
+        </div>
+        <p className="text-[11px] font-medium text-muted-foreground">Resueltos</p>
+      </div>
+    </div>
+  )
+}
+
+function ChartCard({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="rounded-2xl border border-border/60 bg-card p-4">
       <p className="mb-1 text-xs font-medium text-muted-foreground">{label}</p>
@@ -174,30 +386,41 @@ function ChartCard({ label, children }: { label: string; children: React.ReactNo
 }
 
 /** Same height as a chart, so a chart without data does not collapse the card. */
-function NoData() {
+function NoData({ message }: { message: string }) {
   return (
-    <div className="flex h-[96px] flex-col items-center justify-center gap-1.5 text-xs text-muted-foreground">
+    <div className="flex h-[96px] flex-col items-center justify-center gap-1.5 px-4 text-center text-xs text-muted-foreground">
       <ChartNoAxesColumn aria-hidden className="h-4 w-4 opacity-60" />
-      {NO_DATA}
+      {message}
     </div>
   )
 }
 
-/** Mirrors the dashboard's sections (KPIs, chart cards, ranked lists) while data loads. */
+/** Mirrors the dashboard (summary card, KPIs, chart cards) while data loads. */
 function MetricsSkeleton() {
   return (
-    <div aria-busy="true" className="space-y-6">
+    <div aria-busy="true" className="space-y-7">
       <p role="status" className="sr-only">
         Cargando métricas…
       </p>
+      <div aria-hidden className="space-y-3">
+        <Skeleton className="h-3.5 w-24" />
+        <div className="flex items-center justify-between rounded-2xl border border-border/60 bg-card p-4">
+          <div className="space-y-2.5">
+            <Skeleton className="h-2.5 w-12" />
+            <Skeleton className="h-11 w-24" />
+            <Skeleton className="h-2.5 w-32" />
+          </div>
+          <Skeleton className="h-[88px] w-[88px] rounded-full" />
+        </div>
+      </div>
       {[0, 1].map((section) => (
         <div key={section} aria-hidden className="space-y-3">
-          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-3.5 w-28" />
           <div className="grid grid-cols-2 gap-2.5">
-            {[0, 1, 2, 3].slice(0, section === 0 ? 3 : 2).map((i) => (
-              <div key={i} className="rounded-xl border border-border/60 bg-card p-3">
-                <Skeleton className="h-2.5 w-16" />
-                <Skeleton className="mt-2.5 h-7 w-14" />
+            {[0, 1].map((i) => (
+              <div key={i} className="rounded-xl border border-border/60 bg-card p-3.5">
+                <Skeleton className="h-2.5 w-20" />
+                <Skeleton className="mt-3 h-7 w-14" />
               </div>
             ))}
           </div>
@@ -211,27 +434,47 @@ function MetricsSkeleton() {
   )
 }
 
-function RankedList({ label, points }: { label: string; points: MetricPoint[] }) {
+function RankedList({
+  label,
+  icon: Icon,
+  points,
+  empty,
+  colors: C,
+}: {
+  label: string
+  icon?: LucideIcon
+  points: MetricPoint[]
+  empty: string
+  colors: Palette
+}) {
   const max = points.reduce((m, p) => Math.max(m, p.value), 0)
+  const total = points.reduce((sum, p) => sum + p.value, 0)
   return (
     <div className="rounded-2xl border border-border/60 bg-card p-4">
-      <p className="mb-3 text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="mb-3 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        {Icon && <Icon aria-hidden className="h-3.5 w-3.5" />}
+        {label}
+      </p>
       {points.length === 0 ? (
-        <NoData />
+        <NoData message={empty} />
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="space-y-3">
           {points.map((p) => (
             <li key={p.label}>
-              <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="min-w-0 truncate">{p.label}</span>
+              <div className="flex items-baseline justify-between gap-3 text-xs">
+                <span className="min-w-0 truncate font-medium">{p.label}</span>
                 <span className="shrink-0 tabular-nums text-muted-foreground">
-                  {p.value.toLocaleString("es")}
+                  <span className="font-semibold text-foreground">{p.value.toLocaleString("es")}</span>
+                  {total > 0 && ` · ${Math.round((p.value / total) * 100)}%`}
                 </span>
               </div>
-              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                <div
-                  className="h-full rounded-full bg-brand/70"
-                  style={{ width: `${max > 0 ? (p.value / max) * 100 : 0}%` }}
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                <motion.div
+                  className="h-full origin-left rounded-full"
+                  style={{ width: `${max > 0 ? (p.value / max) * 100 : 0}%`, backgroundColor: C.green }}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={tween.base}
                 />
               </div>
             </li>
@@ -242,24 +485,41 @@ function RankedList({ label, points }: { label: string; points: MetricPoint[] })
   )
 }
 
-function TrendChart({ label, points, colors: C }: { label: string; points: MetricPoint[]; colors: Palette }) {
+function TrendChart({
+  label,
+  points,
+  colors: C,
+  highlightLast,
+  unit,
+  labelPrefix,
+}: {
+  label: string
+  points: MetricPoint[]
+  colors: Palette
+  highlightLast?: boolean
+  unit: string
+  labelPrefix?: string
+}) {
   return (
     <ChartCard label={label}>
       {points.length > 0 ? (
-        <ResponsiveContainer width="100%" height={110}>
+        <ResponsiveContainer width="100%" height={120}>
           <BarChart data={points} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
-            <XAxis
-              dataKey="label"
-              tickLine={false}
-              axisLine={false}
-              tick={{ fontSize: 10, fill: C.axis }}
+            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: C.axis }} />
+            <Tooltip
+              animationDuration={250}
+              content={<MiniTooltip unit={unit} labelPrefix={labelPrefix} />}
+              cursor={{ fill: C.cursor }}
             />
-            <Tooltip animationDuration={250} content={<MiniTooltip suffix="" />} cursor={{ fill: C.cursor }} />
-            <Bar dataKey="value" animationDuration={300} radius={[4, 4, 0, 0]} fill={C.chart2} />
+            <Bar dataKey="value" animationDuration={300} radius={[5, 5, 0, 0]}>
+              {points.map((p, i) => (
+                <Cell key={`${p.label}-${i}`} fill={highlightLast && i === points.length - 1 ? C.green : C.greenSoft} />
+              ))}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       ) : (
-        <NoData />
+        <NoData message="Aún no hay mensajes en este período" />
       )}
     </ChartCard>
   )
@@ -269,17 +529,22 @@ interface MiniTooltipProps {
   active?: boolean
   payload?: { value: number }[]
   label?: string
-  suffix: string
+  unit: string
+  labelPrefix?: string
 }
 
-function MiniTooltip({ active, payload, label, suffix }: MiniTooltipProps) {
+function MiniTooltip({ active, payload, label, unit, labelPrefix }: MiniTooltipProps) {
   if (!active || !payload?.length) return null
   return (
     <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs shadow-soft">
-      <span className="font-mono text-[10px] text-muted-foreground">{label}</span>
+      <span className="text-[11px] text-muted-foreground">
+        {labelPrefix}
+        {label}
+      </span>
       <div className="font-semibold tabular-nums">
-        {payload[0].value}
-        {suffix}
+        {payload[0].value.toLocaleString("es")}
+        {NBSP}
+        {unit}
       </div>
     </div>
   )

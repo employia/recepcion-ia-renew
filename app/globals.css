@@ -42,6 +42,8 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-ink: var(--success-ink);
+  --color-green: var(--green);
+  --color-green-ink: var(--green-ink);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-warning-ink: var(--warning-ink);
@@ -94,6 +96,9 @@
   --success: #2e8b7d;
   --success-foreground: #ffffff;
   --success-ink: #236f64;
+  /* Fresh green for growth and good news in the dashboards. 5.3:1 on white. */
+  --green: #2f9e62;
+  --green-ink: #1f7a49;
   --warning: #b86a0a;
   --warning-foreground: #ffffff;
   --warning-ink: #8f5006; /* 6.6:1 on white */
@@ -147,6 +152,8 @@
   --success: #4fb3a3;
   --success-foreground: #0f1f1c;
   --success-ink: #6ccabb;
+  --green: #5cc98a;
+  --green-ink: #86dca9; /* 8.7:1 on the card surface */
   --warning: #e0a63c;
   --warning-foreground: #1f1e1c;
   --warning-ink: #efc067;
