@@ -172,7 +172,7 @@ export function MetricsModule() {
             <Kpi
               icon={CircleCheck}
               tone="green"
-              label="Chats atendidos por Valentina"
+              label="Conversaciones atendidas por Valentina"
               value={performance.attended}
               format={formatCount}
             />
@@ -199,7 +199,7 @@ export function MetricsModule() {
           <RankedList
             label="Por tema"
             points={queries.categories}
-            empty="Aún no se clasifican los temas de los chats"
+            empty="Aún no se clasifican los temas de las conversaciones"
             colors={C}
           />
           <RankedList
@@ -212,7 +212,7 @@ export function MetricsModule() {
             <Kpi
               icon={CircleAlert}
               tone="muted"
-              label="Chats sin resolver"
+              label="Conversaciones sin resolver"
               value={queries.unresolved}
               format={formatCount}
               hint={queries.unresolved === null ? "Aún no se calcula" : undefined}
@@ -222,10 +222,10 @@ export function MetricsModule() {
 
         <Block title="Por sucursal">
           <RankedList
-            label="Chats por sucursal"
+            label="Conversaciones por sucursal"
             icon={Building2}
             points={branches}
-            empty="Aún no hay chats con sucursal"
+            empty="Aún no hay conversaciones con sucursal"
             colors={C}
           />
         </Block>
@@ -321,7 +321,7 @@ function AnimatedNumber({ value, format }: { value: number | null; format: (n: n
   return <motion.span className="tabular-nums">{text}</motion.span>
 }
 
-/** The headline: how many chats came in and how many ended resolved. */
+/** The headline: how many conversations came in and how many ended resolved. */
 function Hero({
   chats,
   attended,
@@ -335,12 +335,12 @@ function Hero({
 }) {
   const reduce = useReducedMotion()
   const rate = resolutionRate === null ? 0 : Math.min(1, Math.max(0, resolutionRate))
-  const label = resolutionRate === null ? "Chats resueltos: sin datos" : `Chats resueltos: ${formatPercent(resolutionRate)}`
+  const label = resolutionRate === null ? "Conversaciones resueltas: sin datos" : `Conversaciones resueltas: ${formatPercent(resolutionRate)}`
 
   return (
     <div className="flex items-center justify-between gap-4 rounded-2xl border border-green/25 bg-gradient-to-br from-green/10 via-card to-card p-4">
       <div className="min-w-0">
-        <p className="text-xs font-medium text-muted-foreground">Chats</p>
+        <p className="text-xs font-medium text-muted-foreground">Conversaciones</p>
         <p className="mt-1 font-serif text-5xl font-medium tracking-tight">
           <AnimatedNumber value={chats} format={formatCount} />
         </p>
@@ -370,7 +370,7 @@ function Hero({
             {formatPercent(resolutionRate)}
           </span>
         </div>
-        <p className="text-[11px] font-medium text-muted-foreground">Resueltos</p>
+        <p className="text-[11px] font-medium text-muted-foreground">Resueltas</p>
       </div>
     </div>
   )
