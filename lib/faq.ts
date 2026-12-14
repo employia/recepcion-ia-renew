@@ -81,7 +81,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Oficina IA",
     question: "¿Cómo funciona la supervisión de los empleados?",
     answer:
-      "Steven supervisa a los empleados IA y recibe los informes de Carlos. Los casos que necesitan a una persona aparecen en Escalamientos, con el motivo, la sucursal y un resumen. Por ahora esa lista muestra datos de demostración.",
+      "Steven supervisa a los empleados IA y recibe los informes de Carlos. Los casos que necesitan a una persona aparecen en Escalamientos, con el motivo, la sucursal y un resumen.",
     keywords: ["steven", "supervisor", "escalamientos", "casos"],
   },
   {

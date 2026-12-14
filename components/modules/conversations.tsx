@@ -407,11 +407,6 @@ export function ConversationsModule() {
               />
             </div>
 
-            <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
-              <span aria-hidden className="mt-[7px] size-1.5 shrink-0 rounded-full bg-warning" />
-              Vista preliminar · Datos de demostración. La conexión con YCloud aún no está activa.
-            </p>
-
             <div className="mt-2">
               {(isLoading && !data) || recordsLoading ? (
                 <ListSkeleton />

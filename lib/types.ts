@@ -63,7 +63,8 @@ export interface ConversationMessage {
 
 export interface Conversation {
   id: string
-  branchId: string
+  /** null until the digital receptionist identifies the branch during the chat. */
+  branchId: string | null
   patientName: string
   messages: number
   status: ConversationStatus
@@ -81,7 +82,8 @@ export type EscalationTrigger = "explicit-request" | "complaint" | "failed-attem
 
 export interface Escalation {
   id: string
-  branchId: string
+  branchId: string | null
+  /** "Sin sucursal identificada" while the branch is unknown. */
   branchName: string
   patientName: string
   phone: string

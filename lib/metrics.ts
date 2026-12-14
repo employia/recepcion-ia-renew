@@ -1,15 +1,49 @@
-import type { MetricsData } from "./types"
+import { BRANCHES, NO_BRANCH_LABEL } from "./employees"
+import { supabase } from "./supabase"
+import type { MetricPoint, MetricsData } from "./types"
 
 /**
  * Single entry point for MÉTRICAS data.
  *
- * No metrics source has been specified for this project yet, and the metrics
- * layer must stay independent of Renew's internal databases and programs.
- * Until a source exists this resolves to `null`, which the dashboard renders as
- * explanatory empty states. To connect real data, return a `MetricsData` here
- * (and throw on failure so the dashboard shows its error state); no UI
- * component needs to change.
+ * Calls the metrics_summary() function of the "recepcion-digital-app" project,
+ * which aggregates the last 30 days of conversations, messages and escalations
+ * (read-only, under the signed-in user's Row Level Security). A missing value
+ * is `null` ("no data"), never zero. Throws on failure so the dashboard shows
+ * its error state. Resolves to `null` while there is no activity at all, so the
+ * dashboard keeps its explanatory empty state.
  */
+
+const TIME_ZONE = "America/Santo_Domingo"
+
+function dayLabel(iso: string) {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString("es", { weekday: "short", timeZone: TIME_ZONE })
+}
+
+function weekLabel(iso: string) {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString("es", { day: "numeric", month: "short", timeZone: TIME_ZONE })
+}
+
+function relabel(points: MetricPoint[] | null | undefined, label: (value: string) => string): MetricPoint[] {
+  return (points ?? []).map((p) => ({ ...p, label: label(p.label) }))
+}
+
 export async function fetchMetrics(): Promise<MetricsData | null> {
-  return null
+  const { data, error } = await supabase.rpc("metrics_summary")
+  if (error) throw error
+  const raw = data as MetricsData | null
+  if (!raw) return null
+  if (raw.activity.interactions === null && raw.activity.conversations === null) return null
+
+  return {
+    ...raw,
+    // A null label comes from conversations whose branch is not identified yet.
+    branches: (raw.branches ?? []).map((p) => {
+      const id = p.label as string | null
+      return { ...p, label: id ? (BRANCHES.find((b) => b.id === id)?.name ?? id) : NO_BRANCH_LABEL }
+    }),
+    trends: {
+      weekly: relabel(raw.trends.weekly, dayLabel),
+      monthly: relabel(raw.trends.monthly, weekLabel),
+    },
+  }
 }

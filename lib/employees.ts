@@ -119,3 +119,6 @@ export const EMPLOYEES: Employee[] = [
     status: "working",
   },
 ]
+
+/** Shown while a conversation has no branch yet (the receptionist identifies it during the chat). */
+export const NO_BRANCH_LABEL = "Sin sucursal identificada"
