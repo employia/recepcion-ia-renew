@@ -8,7 +8,6 @@ import { COOKIE_POLICY_PATH } from "@/lib/legal"
 import { Thumb } from "@/components/shell/employee-avatar"
 import { RenewReceptionShowcase } from "@/components/auth/renew-reception-showcase"
 import { LayoutEditorProvider, useLayoutEditor } from "@/components/auth/layout-editor"
-import "./login-autofill.css"
 
 interface FieldErrors {
   email?: string
@@ -46,29 +45,6 @@ function StatusLed({ label, className = "", size = 12 }: { label?: string; class
         }}
       />
     </span>
-  )
-}
-
-/**
- * Aviso de cookies. El enlace va a una página pública y estática (/cookies) en una pestaña nueva:
- * no abre sesión, no recibe parámetros y no pierde lo que la persona ya escribió en el formulario.
- * En móvil vive dentro de la tarjeta; en escritorio, debajo de ella (es microtexto legal, no parte de la acción).
- */
-function CookieNotice({ className = "" }: { className?: string }) {
-  return (
-    <p className={`text-balance text-center text-[11.5px] leading-snug text-muted-foreground lg:text-xs lg:leading-relaxed ${className}`}>
-      Al continuar, confirmas conocer nuestra{" "}
-      <a
-        href={COOKIE_POLICY_PATH}
-        target="_blank"
-        rel="noopener"
-        className="rounded-sm underline underline-offset-4 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        política de cookies
-        <span className="sr-only"> (se abre en una pestaña nueva)</span>
-      </a>
-      .
-    </p>
   )
 }
 
@@ -114,8 +90,7 @@ function LoginScreenInner() {
       const region = artH * (1 - 0.047 - 0.109) // franja vertical del diseño de la izquierda
       const colW = vw - (artW + 40)
       // el formulario ocupa como máximo ~72% de su columna: siempre queda aire a los lados
-      // 510 = alto aproximado del bloque (caras + frase + tarjeta con título + aviso de cookies debajo)
-      const k = Math.min(region / 510, (colW * 0.72) / 400, 1.6)
+      const k = Math.min(region / 470, (colW * 0.72) / 400, 1.6)
       setScale(Math.max(0.65, Math.min(1.6, Math.round(k * 100) / 100)))
     }
     update()
@@ -158,10 +133,8 @@ function LoginScreenInner() {
     }
   }
 
-  // En escritorio el icono vive dentro del campo (a la izquierda), por eso lg:pl-10.
-  // `trailing` reserva espacio a la derecha para el botón de mostrar contraseña.
-  const inputClass = (invalid: boolean, trailing = false) =>
-    `w-full rounded-full border bg-secondary/60 py-[var(--lm-field-py)] pl-5 ${trailing ? "pr-12" : "pr-5"} text-sm outline-none transition disabled:opacity-60 focus:ring-4 lg:rounded-xl lg:bg-background lg:py-2.5 lg:pl-10 ${trailing ? "lg:pr-11" : "lg:pr-3.5"} ${
+  const inputClass = (invalid: boolean) =>
+    `w-full rounded-full border bg-secondary/60 px-5 py-[var(--lm-field-py)] text-sm outline-none transition disabled:opacity-60 focus:ring-4 lg:rounded-xl lg:bg-background lg:px-3.5 lg:py-2.5 ${
       invalid
         ? "border-destructive focus:border-destructive focus:ring-destructive/10"
         : "border-input focus:border-ring focus:ring-ring/10"
@@ -228,7 +201,7 @@ function LoginScreenInner() {
           className="contents lg:flex lg:w-full lg:flex-col lg:items-center"
           style={{ transform: `scale(${scale})`, transformOrigin: "center", zIndex: 4, "--login-k": scale } as React.CSSProperties}
         >
-        {/* Escritorio: caras del equipo + estado. Es contexto, no la acción: la frase es secundaria y el verde queda en el LED y una píldora suave. */}
+        {/* Escritorio: caras del equipo + estado como etiqueta */}
         <div className="hidden w-full flex-col items-center text-center lg:flex">
           <h1 className="sr-only">Recepción digital de Renew</h1>
           <div data-piece="caras" style={at("caras")} className="relative">
@@ -241,9 +214,14 @@ function LoginScreenInner() {
               ))}
             </ul>
           </div>
-          <p data-piece="frase" style={at("frase")} className="mt-3 whitespace-nowrap text-xl text-muted-foreground xl:text-[22px]">
+          <p data-piece="frase" style={at("frase")} className="mt-4 whitespace-nowrap text-2xl text-foreground xl:text-[27px]">
             tu equipo ya está{" "}
-            <span className="rounded-full bg-green/10 px-2.5 py-0.5 font-medium text-green-ink">trabajando</span>
+            <span
+              className="rounded-lg px-2.5 py-0.5 font-medium text-white"
+              style={{ background: "linear-gradient(180deg, #5fe77b, #22bd44)" }}
+            >
+              trabajando
+            </span>
           </p>
         </div>
 
@@ -252,42 +230,34 @@ function LoginScreenInner() {
           noValidate
           data-piece="formulario"
           style={at("formulario")}
-          className="login-form-m mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-3xl border border-border/60 bg-card p-[var(--lm-card-p)] shadow-float max-lg:max-w-[348px] lg:mt-8 lg:flex lg:flex-col lg:gap-5 lg:space-y-0 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:lg:mt-4"
+          className="login-form-m mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-3xl border border-border/60 bg-card p-[var(--lm-card-p)] shadow-float max-lg:max-w-[348px] lg:mt-8 lg:space-y-5 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:lg:mt-4"
         >
-          {/* Solo escritorio: dice qué hacer. En móvil el título ya está sobre la tarjeta. */}
-          <h2 className="hidden text-center font-sans text-lg font-semibold tracking-tight text-foreground lg:block">
-            Acceda a su recepción
-          </h2>
-
           <div className="space-y-1.5">
             <label htmlFor="email" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:pl-0 lg:text-sm">
-              <Mail aria-hidden className="h-4 w-4 text-primary/70 lg:hidden" />
+              <Mail aria-hidden className="h-4 w-4 text-primary/70" />
               Correo electrónico
             </label>
-            <div className="relative">
-              <Mail aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-muted-foreground lg:block" />
-              <input
-                ref={emailRef}
-                id="email"
-                name="email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                autoCapitalize="none"
-                spellCheck={false}
-                enterKeyHint="next"
-                value={email}
-                disabled={loading}
-                onChange={(e) => {
-                  setEmail(e.target.value)
-                  if (errors.email) setErrors((p) => ({ ...p, email: undefined }))
-                }}
-                aria-invalid={!!errors.email}
-                aria-describedby={errors.email ? "email-error" : undefined}
-                className={inputClass(!!errors.email)}
-                placeholder="nombre@renew.do"
-              />
-            </div>
+            <input
+              ref={emailRef}
+              id="email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="next"
+              value={email}
+              disabled={loading}
+              onChange={(e) => {
+                setEmail(e.target.value)
+                if (errors.email) setErrors((p) => ({ ...p, email: undefined }))
+              }}
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? "email-error" : undefined}
+              className={inputClass(!!errors.email)}
+              placeholder="nombre@renew.do"
+            />
             {errors.email && (
               <p id="email-error" role="alert" className="text-xs text-destructive">
                 {errors.email}
@@ -297,11 +267,10 @@ function LoginScreenInner() {
 
           <div className="space-y-1.5">
             <label htmlFor="password" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:pl-0 lg:text-sm">
-              <Lock aria-hidden className="h-4 w-4 text-primary/70 lg:hidden" />
+              <Lock aria-hidden className="h-4 w-4 text-primary/70" />
               Contraseña
             </label>
             <div className="relative">
-              <Lock aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-muted-foreground lg:block" />
               <input
                 ref={passwordRef}
                 id="password"
@@ -320,7 +289,7 @@ function LoginScreenInner() {
                 onBlur={() => setCapsLock(false)}
                 aria-invalid={!!errors.password}
                 aria-describedby={errors.password ? "password-error" : capsLock ? "password-caps" : undefined}
-                className={inputClass(!!errors.password, true)}
+                className={`${inputClass(!!errors.password)} pr-12 lg:pr-11`}
                 placeholder="••••••••"
               />
               <button
@@ -372,12 +341,22 @@ function LoginScreenInner() {
             )}
           </button>
 
-          {/* Móvil: el aviso queda dentro de la tarjeta (diseño móvil sin cambios). */}
-          <CookieNotice className="lg:hidden" />
+          {/* Aviso de cookies. El enlace va a una página pública y estática (/cookies) en una pestaña nueva:
+              no abre sesión, no recibe parámetros y no pierde lo que la persona ya escribió en el formulario. */}
+          <p className="text-balance text-center text-[11.5px] leading-snug text-muted-foreground lg:text-xs lg:leading-relaxed">
+            Al continuar, confirmas conocer nuestra{" "}
+            <a
+              href={COOKIE_POLICY_PATH}
+              target="_blank"
+              rel="noopener"
+              className="rounded-sm underline underline-offset-4 transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              política de cookies
+              <span className="sr-only"> (se abre en una pestaña nueva)</span>
+            </a>
+            .
+          </p>
         </form>
-
-        {/* Escritorio: el aviso legal va debajo de la tarjeta, fuera del bloque de acción. */}
-        <CookieNotice className="hidden w-full px-4 lg:mt-5 lg:block" />
         </div>
 
         {BRAND_FOOTER}
