@@ -150,6 +150,7 @@ export function MetricsModule() {
               hint="En promedio"
             />
           </div>
+          <TrendChart label="Mensajes de pacientes · últimos 7 días" points={trends.weekly} colors={C} highlightLast unit="mensajes" />
         </Block>
 
         <Block title="Citas">
@@ -160,13 +161,34 @@ export function MetricsModule() {
           ) : (
             <>
               <div className="grid grid-cols-2 gap-2.5">
-                <Kpi icon={CalendarCheck} tone="green" label="Citas generadas" value={appointments.total} format={formatCount} />
+                <Kpi
+                  icon={CalendarCheck}
+                  tone="green"
+                  label="Citas totales"
+                  value={appointments.total}
+                  format={formatCount}
+                  hint="Todas las que agendó Valentina"
+                />
                 <AppointmentsKpi active={appointments.active} done={appointments.expired ?? null} />
-                <Kpi icon={RefreshCw} tone="muted" label="Reprogramadas" value={appointments.rescheduled} format={formatCount} />
-                <Kpi icon={CalendarX} tone="warning" label="Canceladas" value={appointments.cancelled} format={formatCount} />
+                <Kpi
+                  icon={RefreshCw}
+                  tone="muted"
+                  label="Citas reprogramadas"
+                  value={appointments.rescheduled}
+                  format={formatCount}
+                  hint="Cambiaron de fecha u hora"
+                />
+                <Kpi
+                  icon={CalendarX}
+                  tone="warning"
+                  label="Citas canceladas"
+                  value={appointments.cancelled}
+                  format={formatCount}
+                  hint="Ya no se van a realizar"
+                />
               </div>
               <RankedList label="Por servicio" points={appointments.byService} empty="Aún no hay servicios" colors={C} />
-              <TrendChart label="Citas generadas · últimos 7 días" points={appointments.weekly} colors={C} highlightLast unit="citas" />
+              <TrendChart label="Citas creadas · últimos 7 días" points={appointments.weekly} colors={C} highlightLast unit="citas" />
             </>
           )}
         </Block>
@@ -212,13 +234,10 @@ export function MetricsModule() {
               label="Retomados por Valentina"
               value={escalations.resumed}
               format={formatCount}
+              hint="Volvió a atender la conversación tras pasarla al equipo"
             />
           </div>
           <RankedList label="Por motivo" points={triggers} empty="Aún no hay escalamientos" colors={C} />
-        </Block>
-
-        <Block>
-          <TrendChart label="Mensajes de pacientes · últimos 7 días" points={trends.weekly} colors={C} highlightLast unit="mensajes" />
         </Block>
 
         <Block title="Por sucursal">
