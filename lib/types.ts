@@ -151,7 +151,10 @@ export interface MetricsData {
   }
   appointments: {
     total: number | null
+    /** Scheduled and not cancelled, and their date and time have not passed yet. */
     active: number | null
+    /** Scheduled and not cancelled, but their date and time already passed. */
+    expired: number | null
     rescheduled: number | null
     cancelled: number | null
     byService: MetricPoint[]

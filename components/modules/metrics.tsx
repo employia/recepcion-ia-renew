@@ -161,7 +161,7 @@ export function MetricsModule() {
             <>
               <div className="grid grid-cols-2 gap-2.5">
                 <Kpi icon={CalendarCheck} tone="green" label="Citas generadas" value={appointments.total} format={formatCount} />
-                <Kpi icon={CalendarClock} tone="brand" label="Citas vigentes" value={appointments.active} format={formatCount} />
+                <AppointmentsKpi active={appointments.active} done={appointments.expired ?? null} />
                 <Kpi icon={RefreshCw} tone="muted" label="Reprogramadas" value={appointments.rescheduled} format={formatCount} />
                 <Kpi icon={CalendarX} tone="warning" label="Canceladas" value={appointments.cancelled} format={formatCount} />
               </div>
@@ -256,6 +256,7 @@ function Kpi({
   value,
   format,
   hint,
+  bare,
 }: {
   icon: LucideIcon
   tone: keyof typeof TONES
@@ -263,9 +264,11 @@ function Kpi({
   value: number | null
   format: (n: number | null) => string
   hint?: string
+  /** No border or background: the content sits inside a card that someone else draws. */
+  bare?: boolean
 }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-xl border border-border/60 bg-card p-3.5">
+    <div className={cn("flex min-w-0 flex-col p-3.5", !bare && "rounded-xl border border-border/60 bg-card")}>
       <div className="flex items-center gap-2">
         <span aria-hidden className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", TONES[tone])}>
           <Icon className="h-3.5 w-3.5" />
@@ -276,6 +279,67 @@ function Kpi({
         <AnimatedNumber value={value} format={format} />
       </p>
       {hint && <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">{hint}</p>}
+    </div>
+  )
+}
+
+/**
+ * "Citas vigentes" with a second slide to its right: "Citas cumplidas", the
+ * scheduled appointments (not cancelled) whose date and time already passed.
+ * Swipe on touch; the arrow and dots do the same for mouse users.
+ */
+function AppointmentsKpi({ active, done }: { active: number | null; done: number | null }) {
+  const scroller = useRef<HTMLDivElement>(null)
+  const [index, setIndex] = useState(0)
+  const reduce = useReducedMotion()
+
+  const slides = [
+    { key: "active", icon: CalendarClock, tone: "brand", label: "Citas vigentes", value: active, hint: "Todavía por llegar" },
+    { key: "done", icon: CircleCheck, tone: "green", label: "Citas cumplidas", value: done, hint: "Su horario ya pasó" },
+  ] as const
+
+  function goTo(i: number) {
+    const el = scroller.current
+    if (!el) return
+    const next = Math.max(0, Math.min(slides.length - 1, i))
+    el.scrollTo({ left: next * el.clientWidth, behavior: reduce ? "auto" : "smooth" })
+  }
+
+  return (
+    <div className="relative flex min-w-0 flex-col rounded-xl border border-border/60 bg-card">
+      <button
+        type="button"
+        aria-label={index === 0 ? "Ver citas cumplidas" : "Ver citas vigentes"}
+        onClick={() => goTo(index === 0 ? 1 : 0)}
+        className="absolute right-1.5 top-2.5 z-10 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary"
+      >
+        {index === 0 ? <ChevronRight aria-hidden className="h-4 w-4" /> : <ChevronLeft aria-hidden className="h-4 w-4" />}
+      </button>
+      <div
+        ref={scroller}
+        role="group"
+        aria-roledescription="carrusel"
+        aria-label="Citas vigentes y cumplidas"
+        onScroll={(e) => {
+          const el = e.currentTarget
+          setIndex(Math.round(el.scrollLeft / el.clientWidth))
+        }}
+        className="flex flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {slides.map((s, i) => (
+          <div key={s.key} aria-label={`${s.label}, ${i + 1} de ${slides.length}`} className="w-full shrink-0 snap-center snap-always pr-5">
+            <Kpi bare icon={s.icon} tone={s.tone} label={s.label} value={s.value} format={formatCount} hint={s.hint} />
+          </div>
+        ))}
+      </div>
+      <div className="flex justify-center gap-1.5 pb-2.5" aria-hidden>
+        {slides.map((s, i) => (
+          <span
+            key={s.key}
+            className={cn("h-1.5 rounded-full transition-all duration-300", i === index ? "w-4 bg-foreground/70" : "w-1.5 bg-border")}
+          />
+        ))}
+      </div>
     </div>
   )
 }
