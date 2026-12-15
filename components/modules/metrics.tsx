@@ -5,13 +5,18 @@ import {
   Building2,
   ChartNoAxesColumn,
   CircleAlert,
+  CalendarCheck,
+  CalendarClock,
+  CalendarX,
   CircleCheck,
   Clock,
   Hand,
   MessageCircle,
-  MessagesSquare,
+  Percent,
   RefreshCw,
+  Send,
   TriangleAlert,
+  UserRoundCheck,
   type LucideIcon,
 } from "lucide-react"
 import { MotionConfig, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react"
@@ -20,7 +25,7 @@ import { Area, AreaChart, Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAx
 import { useMetrics } from "@/lib/hooks"
 import { fadeUp, tween } from "@/lib/motion"
 import { useTheme } from "@/lib/theme"
-import type { MetricPoint } from "@/lib/types"
+import type { BranchMetric, EscalationTrigger, MetricPoint } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { EmptyState, Skeleton } from "./shared"
 
@@ -46,6 +51,12 @@ const PALETTE = {
   },
 }
 type Palette = (typeof PALETTE)["light"]
+
+const TRIGGER_LABEL: Record<EscalationTrigger, string> = {
+  "explicit-request": "Petición del paciente",
+  complaint: "Queja",
+  "failed-attempts": "Dos intentos fallidos",
+}
 
 const EASE_OUT = [0.32, 0.72, 0, 1] as const
 const NBSP = "\u00a0"
@@ -102,7 +113,8 @@ export function MetricsModule() {
     )
   }
 
-  const { activity, attention, performance, queries, branches, trends } = data
+  const { activity, valentina, attention, performance, escalations, appointments, branches, trends } = data
+  const triggers = escalations.byTrigger.map((p) => ({ ...p, label: TRIGGER_LABEL[p.label as EscalationTrigger] ?? p.label }))
 
   return (
     <MotionConfig reducedMotion="user">
@@ -119,13 +131,19 @@ export function MetricsModule() {
               Últimos 30 días
             </span>
           </div>
-          <Hero chats={activity.conversations} attended={performance.attended} resolutionRate={attention.resolutionRate} colors={C} />
+          <Hero chats={activity.conversations} attended={performance.attended} />
         </Block>
 
-        <Block title="Mensajes">
+        <Block title="Mensajes de pacientes">
           <div className="grid grid-cols-2 gap-2.5">
-            <Kpi icon={MessagesSquare} tone="brand" label="Mensajes en total" value={activity.interactions} format={formatCount} />
-            <Kpi icon={MessageCircle} tone="brand" label="Mensajes de pacientes" value={activity.queries} format={formatCount} />
+            <Kpi
+              icon={MessageCircle}
+              tone="brand"
+              label="Mensajes recibidos"
+              value={activity.received}
+              format={formatCount}
+              hint="Solo lo que escriben los pacientes"
+            />
           </div>
           <ChartCard label="Mensajes de pacientes hoy, por hora">
             {activity.hourly.length > 0 ? (
@@ -159,6 +177,20 @@ export function MetricsModule() {
           </ChartCard>
         </Block>
 
+        <Block title="Mensajes de Valentina">
+          <div className="grid grid-cols-2 gap-2.5">
+            <Kpi
+              icon={Send}
+              tone="green"
+              label="Mensajes enviados"
+              value={valentina.sent}
+              format={formatCount}
+              hint="Respuestas de Valentina, aparte"
+            />
+          </div>
+          <TrendChart label="Enviados por Valentina · últimos 7 días" points={valentina.weekly} colors={C} highlightLast unit="mensajes" />
+        </Block>
+
         <Block title="Cómo atiende Valentina">
           <div className="grid grid-cols-2 gap-2.5">
             <Kpi
@@ -177,14 +209,6 @@ export function MetricsModule() {
               format={formatCount}
             />
             <Kpi
-              icon={Hand}
-              tone="warning"
-              label="Pasados a una persona"
-              value={performance.escalations}
-              format={formatCount}
-              hint="Pidieron hablar con alguien del equipo"
-            />
-            <Kpi
               icon={TriangleAlert}
               tone="muted"
               label="Fallos"
@@ -195,39 +219,62 @@ export function MetricsModule() {
           </div>
         </Block>
 
-        <Block title="Lo que piden los pacientes">
-          <RankedList
-            label="Por tema"
-            points={queries.categories}
-            empty="Aún no se clasifican los temas de las conversaciones"
-            colors={C}
-          />
-          <RankedList
-            label="Lo que más preguntan"
-            points={queries.frequent}
-            empty="Aún no hay preguntas frecuentes"
-            colors={C}
-          />
+        <Block title="Escalamientos">
           <div className="grid grid-cols-2 gap-2.5">
             <Kpi
-              icon={CircleAlert}
-              tone="muted"
-              label="Conversaciones sin resolver"
-              value={queries.unresolved}
+              icon={Hand}
+              tone="warning"
+              label="Pasados a una persona"
+              value={escalations.total}
               format={formatCount}
-              hint={queries.unresolved === null ? "Aún no se calcula" : undefined}
+              hint="Pidieron hablar con alguien del equipo"
+            />
+            <Kpi
+              icon={UserRoundCheck}
+              tone="warning"
+              label="Esperando al equipo ahora"
+              value={escalations.waiting}
+              format={formatCount}
+            />
+            <Kpi
+              icon={RefreshCw}
+              tone="green"
+              label="Retomados por Valentina"
+              value={escalations.resumed}
+              format={formatCount}
+            />
+            <Kpi
+              icon={Percent}
+              tone="muted"
+              label="De todas las conversaciones"
+              value={escalations.rate}
+              format={formatPercent}
             />
           </div>
+          <RankedList label="Por motivo" points={triggers} empty="Aún no hay escalamientos" colors={C} />
+        </Block>
+
+        <Block title="Citas">
+          {appointments.total === null ? (
+            <div className="rounded-2xl border border-border/60 bg-card p-4">
+              <NoData message="Aún no se registran citas agendadas por Valentina" />
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Kpi icon={CalendarCheck} tone="green" label="Citas generadas" value={appointments.total} format={formatCount} />
+                <Kpi icon={CalendarClock} tone="brand" label="Citas vigentes" value={appointments.active} format={formatCount} />
+                <Kpi icon={RefreshCw} tone="muted" label="Reprogramadas" value={appointments.rescheduled} format={formatCount} />
+                <Kpi icon={CalendarX} tone="warning" label="Canceladas" value={appointments.cancelled} format={formatCount} />
+              </div>
+              <RankedList label="Por servicio" points={appointments.byService} empty="Aún no hay servicios" colors={C} />
+              <TrendChart label="Citas generadas · últimos 7 días" points={appointments.weekly} colors={C} highlightLast unit="citas" />
+            </>
+          )}
         </Block>
 
         <Block title="Por sucursal">
-          <RankedList
-            label="Conversaciones por sucursal"
-            icon={Building2}
-            points={branches}
-            empty="Aún no hay conversaciones con sucursal"
-            colors={C}
-          />
+          <BranchList branches={branches} colors={C} />
         </Block>
 
         <Block title="Evolución">
@@ -321,22 +368,8 @@ function AnimatedNumber({ value, format }: { value: number | null; format: (n: n
   return <motion.span className="tabular-nums">{text}</motion.span>
 }
 
-/** The headline: how many conversations came in and how many ended resolved. */
-function Hero({
-  chats,
-  attended,
-  resolutionRate,
-  colors: C,
-}: {
-  chats: number | null
-  attended: number | null
-  resolutionRate: number | null
-  colors: Palette
-}) {
-  const reduce = useReducedMotion()
-  const rate = resolutionRate === null ? 0 : Math.min(1, Math.max(0, resolutionRate))
-  const label = resolutionRate === null ? "Conversaciones resueltas: sin datos" : `Conversaciones resueltas: ${formatPercent(resolutionRate)}`
-
+/** The headline: how many conversations came in, with the WhatsApp mark. */
+function Hero({ chats, attended }: { chats: number | null; attended: number | null }) {
   return (
     <div className="flex items-center justify-between gap-4 rounded-2xl border border-green/25 bg-gradient-to-br from-green/10 via-card to-card p-4">
       <div className="min-w-0">
@@ -348,30 +381,45 @@ function Hero({
           {attended === null ? "Pacientes que escribieron" : `Valentina atendió ${attended.toLocaleString("es")}`}
         </p>
       </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/whatsapp-icon.webp" alt="WhatsApp" width={72} height={72} className="h-[72px] w-[72px] shrink-0 rounded-[18px]" />
+    </div>
+  )
+}
 
-      <div className="flex shrink-0 flex-col items-center gap-1.5">
-        <div role="img" aria-label={label} className="relative h-[88px] w-[88px]">
-          <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden>
-            <circle cx="50" cy="50" r="42" fill="none" stroke={C.track} strokeWidth="9" />
-            <motion.circle
-              cx="50"
-              cy="50"
-              r="42"
-              fill="none"
-              stroke={C.green}
-              strokeWidth="9"
-              strokeLinecap="round"
-              initial={reduce ? false : { pathLength: 0 }}
-              animate={{ pathLength: rate }}
-              transition={{ duration: 0.7, ease: EASE_OUT }}
-            />
-          </svg>
-          <span className="absolute inset-0 flex items-center justify-center text-lg font-semibold tabular-nums">
-            {formatPercent(resolutionRate)}
-          </span>
-        </div>
-        <p className="text-[11px] font-medium text-muted-foreground">Resueltas</p>
+/** One card per branch with its four counts; the unidentified group only appears when it has activity. */
+function BranchList({ branches, colors: C }: { branches: BranchMetric[]; colors: Palette }) {
+  const rows = [
+    { key: "conversations", label: "Conversaciones" },
+    { key: "messages", label: "Mensajes" },
+    { key: "escalations", label: "Escalamientos" },
+    { key: "appointments", label: "Citas" },
+  ] as const
+  if (branches.length === 0) {
+    return (
+      <div className="rounded-2xl border border-border/60 bg-card p-4">
+        <NoData message="Aún no hay conversaciones con sucursal" />
       </div>
+    )
+  }
+  return (
+    <div className="space-y-2.5">
+      {branches.map((b) => (
+        <div key={b.label} className="rounded-2xl border border-border/60 bg-card p-4">
+          <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold">
+            <Building2 aria-hidden className="h-3.5 w-3.5" style={{ color: C.green }} />
+            {b.label}
+          </p>
+          <dl className="grid grid-cols-4 gap-2 text-center">
+            {rows.map((r) => (
+              <div key={r.key} className="min-w-0">
+                <dd className="font-serif text-xl font-medium tabular-nums">{b[r.key].toLocaleString("es")}</dd>
+                <dt className="mt-0.5 truncate text-[10px] leading-3 text-muted-foreground">{r.label}</dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
     </div>
   )
 }

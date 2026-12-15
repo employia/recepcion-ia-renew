@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Check, X } from "lucide-react"
 import { useApp } from "@/lib/store"
-import { EMPLOYEES } from "@/lib/employees"
+import { useLiveEmployees } from "@/lib/escalation-alerts"
 import { navItem } from "@/lib/nav"
 import { PROFILE_WIDTH, useViewportWidth } from "@/lib/layout"
 import type { Employee } from "@/lib/types"
@@ -22,10 +22,11 @@ export function EmployeePanel() {
   const { activeEmployee, employeeOrigin, closeEmployee, openModule } = useApp()
   const viewport = useViewportWidth()
   const open = activeEmployee !== null
+  const employees = useLiveEmployees()
 
   // Keep the last employee rendered while the panel leaves.
   const lastRef = useRef<Employee | null>(null)
-  const current = activeEmployee ? (EMPLOYEES.find((e) => e.id === activeEmployee) ?? null) : null
+  const current = activeEmployee ? (employees.find((e) => e.id === activeEmployee) ?? null) : null
   if (current) lastRef.current = current
   const shown = current ?? lastRef.current
   const tool = shown?.tool ?? null

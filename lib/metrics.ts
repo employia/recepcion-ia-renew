@@ -1,6 +1,6 @@
 import { BRANCHES, NO_BRANCH_LABEL } from "./employees"
 import { supabase } from "./supabase"
-import type { MetricPoint, MetricsData } from "./types"
+import type { BranchMetric, MetricPoint, MetricsData } from "./types"
 
 /**
  * Single entry point for MÉTRICAS data.
@@ -32,15 +32,18 @@ export async function fetchMetrics(): Promise<MetricsData | null> {
   if (error) throw error
   const raw = data as MetricsData | null
   if (!raw) return null
-  if (raw.activity.interactions === null && raw.activity.conversations === null) return null
+  if (raw.activity.received === null && raw.activity.conversations === null) return null
 
   return {
     ...raw,
     // A null label comes from conversations whose branch is not identified yet.
-    branches: (raw.branches ?? []).map((p) => {
+    // A null label comes from conversations whose branch is not identified yet.
+    branches: (raw.branches ?? []).map((p): BranchMetric => {
       const id = p.label as string | null
       return { ...p, label: id ? (BRANCHES.find((b) => b.id === id)?.name ?? id) : NO_BRANCH_LABEL }
     }),
+    valentina: { ...raw.valentina, weekly: relabel(raw.valentina?.weekly, dayLabel) },
+    appointments: { ...raw.appointments, weekly: relabel(raw.appointments?.weekly, dayLabel) },
     trends: {
       weekly: relabel(raw.trends.weekly, dayLabel),
       monthly: relabel(raw.trends.monthly, weekLabel),

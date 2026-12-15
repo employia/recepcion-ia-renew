@@ -4,7 +4,7 @@ import { Moon, Sun } from "lucide-react"
 import type { ReactNode } from "react"
 import { useApp } from "@/lib/store"
 import { useTheme } from "@/lib/theme"
-import { EMPLOYEES } from "@/lib/employees"
+import { useLiveEmployees } from "@/lib/escalation-alerts"
 import { STATUS_LABEL, StatusDot, Thumb } from "./employee-avatar"
 import { RenewMark } from "./renew-mark"
 
@@ -28,6 +28,7 @@ export function TeamBar({
   children?: ReactNode
 }) {
   const { activeEmployee, openEmployee } = useApp()
+  const employees = useLiveEmployees()
   const { resolved, setPreference } = useTheme()
   const nextTheme = resolved === "dark" ? "light" : "dark"
   const ThemeIcon = nextTheme === "dark" ? Moon : Sun
@@ -53,7 +54,7 @@ export function TeamBar({
               <li aria-hidden className="mx-1 hidden h-7 w-px self-center bg-border md:block" />
             </>
           ) : null}
-          {EMPLOYEES.map((e) => {
+          {employees.map((e) => {
             const active = activeEmployee === e.id
             return (
               <li key={e.id} className="group relative">

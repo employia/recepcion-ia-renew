@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { OfficeLoading } from "@/components/office/office-loading"
+import { EscalationAlerts } from "@/lib/escalation-alerts"
 import { useApp } from "@/lib/store"
 import { ShellUiProvider } from "@/lib/shell-ui"
 import { PROFILE_WIDTH, RAIL_MIN, RAIL_WIDTH, SPLIT_MIN, dashboardWidth, useViewportWidth } from "@/lib/layout"
@@ -64,6 +65,7 @@ function Shell() {
       <DashboardPanel />
       <EmployeePanel />
       <AppSidebar />
+      <EscalationAlerts />
     </main>
   )
 }

@@ -108,6 +108,15 @@ export interface MetricPoint {
   value: number
 }
 
+/** One branch row of the MÉTRICAS "Por sucursal" block. `label` is the branch name once mapped. */
+export interface BranchMetric {
+  label: string
+  conversations: number
+  messages: number
+  escalations: number
+  appointments: number
+}
+
 /**
  * Everything the MÉTRICAS dashboard can show. Every field is nullable or
  * empty: a missing value means "no data", never zero. The shape is independent
@@ -115,26 +124,40 @@ export interface MetricPoint {
  */
 export interface MetricsData {
   activity: {
-    interactions: number | null
-    queries: number | null
+    /** Messages Renew received from patients (never Valentina's replies). */
+    received: number | null
     conversations: number | null
     hourly: MetricPoint[]
   }
+  valentina: {
+    /** Messages Valentina sent, counted apart from the ones patients send. */
+    sent: number | null
+    weekly: MetricPoint[]
+  }
   attention: {
     avgResponseSeconds: number | null
-    resolutionRate: number | null
   }
   performance: {
     attended: number | null
-    escalations: number | null
     errors: number | null
   }
-  queries: {
-    categories: MetricPoint[]
-    frequent: MetricPoint[]
-    unresolved: number | null
+  escalations: {
+    total: number | null
+    waiting: number | null
+    resumed: number | null
+    /** Share of conversations that needed a person (0 to 1). */
+    rate: number | null
+    byTrigger: MetricPoint[]
   }
-  branches: MetricPoint[]
+  appointments: {
+    total: number | null
+    active: number | null
+    rescheduled: number | null
+    cancelled: number | null
+    byService: MetricPoint[]
+    weekly: MetricPoint[]
+  }
+  branches: BranchMetric[]
   trends: {
     weekly: MetricPoint[]
     monthly: MetricPoint[]
