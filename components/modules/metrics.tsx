@@ -197,27 +197,6 @@ export function MetricsModule() {
           <TrendChart label="Enviados por Valentina · últimos 7 días" points={valentina.weekly} colors={C} highlightLast unit="mensajes" />
         </Block>
 
-        <Block title="Cómo atiende Valentina">
-          <div className="grid grid-cols-2 gap-2.5">
-            <Kpi
-              icon={Send}
-              tone="green"
-              label="Mensajes enviados"
-              value={valentina.sent}
-              format={formatCount}
-              hint="Respuestas de Valentina, aparte"
-            />
-            <Kpi
-              icon={TriangleAlert}
-              tone="muted"
-              label="Fallos"
-              value={performance.errors}
-              format={formatCount}
-              hint={performance.errors === null ? "Aún no se registran" : undefined}
-            />
-          </div>
-        </Block>
-
         <Block title="Escalamientos">
           <div className="grid grid-cols-2 gap-2.5">
             <Kpi
@@ -238,6 +217,27 @@ export function MetricsModule() {
             />
           </div>
           <RankedList label="Por motivo" points={triggers} empty="Aún no hay escalamientos" colors={C} />
+        </Block>
+
+        <Block title="Cómo atiende Valentina">
+          <div className="grid grid-cols-2 gap-2.5">
+            <Kpi
+              icon={Send}
+              tone="green"
+              label="Mensajes enviados"
+              value={valentina.sent}
+              format={formatCount}
+              hint="Respuestas de Valentina, aparte"
+            />
+            <Kpi
+              icon={TriangleAlert}
+              tone="muted"
+              label="Fallos"
+              value={performance.errors}
+              format={formatCount}
+              hint={performance.errors === null ? "Aún no se registran" : undefined}
+            />
+          </div>
         </Block>
 
         <Block title="Por sucursal">
