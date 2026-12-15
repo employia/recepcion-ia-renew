@@ -1,6 +1,6 @@
 "use client"
 
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import { UserRoundCheck, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSWRConfig } from "swr"
@@ -11,28 +11,23 @@ import { tween } from "./motion"
 import { useRecordManagement } from "./record-management"
 import { supabase } from "./supabase"
 import { useApp } from "./store"
+import {
+  dismissInStore,
+  pickRestorable,
+  pruneStore,
+  registerReplacement,
+  remainingMs,
+  type ActiveAlert,
+  type StoredAlerts,
+} from "./escalation-alert-logic"
 import type { Employee, Escalation } from "./types"
 
-/** El aviso se quita solo a los 15 s de haber aparecido (o antes, con la X). */
-const VISIBLE_MS = 15_000
-const MAX_STACK = 2
-
 /**
- * El aviso sobrevive a un refresco de la página: se guarda cuándo apareció cada uno y cuáles se
- * cerraron con la X; al recargar se vuelve a mostrar solo el tiempo que le quedaba.
+ * Solo hay un aviso a la vez: el que llega reemplaza al que estuviera visible. Se quita solo a los
+ * 15 s o antes con la X. Sobrevive a un refresco: se guarda cuándo apareció cada uno y cuáles se
+ * cerraron o fueron reemplazados; al recargar vuelve solo el más reciente, con el tiempo que le queda.
  */
 const STORAGE_KEY = "renew:escalation-alerts:v1"
-const STORAGE_KEEP_MS = 60 * 60 * 1000
-
-interface StoredAlerts {
-  shown: Record<string, number>
-  dismissed: string[]
-}
-
-interface ActiveAlert {
-  escalation: Escalation
-  shownAt: number
-}
 
 function readStore(): StoredAlerts {
   try {
@@ -50,14 +45,14 @@ function readStore(): StoredAlerts {
 
 function writeStore(store: StoredAlerts) {
   try {
-    const now = Date.now()
-    const shown = Object.fromEntries(Object.entries(store.shown).filter(([, at]) => now - at < STORAGE_KEEP_MS))
-    const dismissed = store.dismissed.filter((id) => id in shown)
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ shown, dismissed }))
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(pruneStore(store, Date.now())))
   } catch {
     // Sin almacenamiento disponible: el aviso funciona igual, solo que no sobrevive a un refresco.
   }
 }
+
+// Movimiento: la salida acelera (ease-in, corta) y la entrada desacelera (ease-out) — ver lib/motion.ts.
+const EXIT_EASE = [0.4, 0, 1, 1] as const
 
 /** Escalations that still wait for a person and have not been archived or trashed. */
 export function useWaitingEscalations(): Escalation[] {
@@ -87,7 +82,9 @@ export function EscalationAlerts() {
   const { session, openModule } = useApp()
   const { mutate } = useSWRConfig()
   const { data } = useEscalations()
-  const [alerts, setAlerts] = useState<ActiveAlert[]>([])
+  const [alert, setAlert] = useState<ActiveAlert | null>(null)
+  const alertRef = useRef<ActiveAlert | null>(null)
+  alertRef.current = alert
   const seen = useRef<Set<string> | null>(null)
   const steven = EMPLOYEES.find((e) => e.id === "steven") as Employee
 
@@ -105,70 +102,56 @@ export function EscalationAlerts() {
     }
   }, [session, mutate])
 
-  // La primera carga fija la línea base: solo vuelven a mostrarse los avisos guardados que aún
-  // están dentro de sus 15 s y no se cerraron. Después, cada fila en espera que no estaba levanta un aviso.
+  // La primera carga fija la línea base y solo repone el aviso guardado que siga vigente. Después,
+  // cada fila en espera que no estaba levanta un aviso; si llegan varias a la vez, gana la más reciente.
   useEffect(() => {
     if (!data) return
     const now = Date.now()
     if (seen.current === null) {
       seen.current = new Set(data.map((e) => e.id))
-      const store = readStore()
-      const restored = data
-        .filter(
-          (e) =>
-            e.status === "waiting-person" &&
-            store.shown[e.id] !== undefined &&
-            now - store.shown[e.id] < VISIBLE_MS &&
-            !store.dismissed.includes(e.id),
-        )
-        .map((e) => ({ escalation: e, shownAt: store.shown[e.id] }))
-        .sort((a, b) => b.shownAt - a.shownAt)
-        .slice(0, MAX_STACK)
-      if (restored.length > 0) setAlerts(restored)
+      const restored = pickRestorable(data, readStore(), now)
+      if (restored) setAlert(restored)
       return
     }
     const fresh = data.filter((e) => e.status === "waiting-person" && !seen.current!.has(e.id))
     data.forEach((e) => seen.current!.add(e.id))
     if (fresh.length > 0) {
-      const store = readStore()
-      fresh.forEach((e) => {
-        store.shown[e.id] = now
-      })
-      writeStore(store)
-      setAlerts((prev) => [...fresh.map((e) => ({ escalation: e, shownAt: now })), ...prev].slice(0, MAX_STACK))
+      const next = fresh[0] // `data` viene ordenada de más nueva a más vieja
+      writeStore(registerReplacement(readStore(), next.id, alertRef.current?.escalation.id ?? null, now))
+      setAlert({ escalation: next, shownAt: now })
       void mutate(SWR_KEYS.metrics)
     }
   }, [data, mutate])
 
   const dismiss = useCallback((id: string) => {
-    setAlerts((prev) => prev.filter((a) => a.escalation.id !== id))
-    const store = readStore()
-    if (!store.dismissed.includes(id)) {
-      store.dismissed.push(id)
-      writeStore(store)
-    }
+    setAlert((prev) => (prev?.escalation.id === id ? null : prev))
+    writeStore(dismissInStore(readStore(), id))
   }, [])
 
   // Móvil: el aviso ocupa el hueco entre el botón de menú (izquierda) y el «?» de FAQs (derecha).
-  // PC: pila arriba a la derecha.
+  // PC: arriba a la derecha.
   return (
-    <div className="pointer-events-none fixed left-[4.25rem] right-[4.25rem] top-3 z-[80] mt-[env(safe-area-inset-top,0px)] flex flex-col items-center gap-2 md:inset-x-3 md:top-[max(0.75rem,env(safe-area-inset-top))] md:mt-0 md:items-end md:pr-4">
-      <AnimatePresence initial={false}>
-        {alerts.map((a) => (
-          <AlertCard
-            key={a.escalation.id}
-            alert={a.escalation}
-            shownAt={a.shownAt}
-            steven={steven}
-            onOpen={() => {
-              dismiss(a.escalation.id)
-              openModule("escalations")
-            }}
-            onClose={() => dismiss(a.escalation.id)}
-          />
-        ))}
-      </AnimatePresence>
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="pointer-events-none fixed left-[4.25rem] right-[4.25rem] top-3 z-[80] mt-[env(safe-area-inset-top,0px)] flex flex-col items-center md:inset-x-3 md:top-[max(0.75rem,env(safe-area-inset-top))] md:mt-0 md:items-end md:pr-4">
+        {/* mode="wait": el aviso anterior sale por completo antes de que entre el nuevo, sin dos
+            movimientos compitiendo en un espacio tan pequeño. */}
+        <AnimatePresence initial={false} mode="wait">
+          {alert ? (
+            <AlertCard
+              key={alert.escalation.id}
+              alert={alert.escalation}
+              shownAt={alert.shownAt}
+              steven={steven}
+              onOpen={() => {
+                dismiss(alert.escalation.id)
+                openModule("escalations")
+              }}
+              onClose={() => dismiss(alert.escalation.id)}
+            />
+          ) : null}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   )
 }
 
@@ -188,17 +171,16 @@ function AlertCard({
   // El tiempo se calcula contra el instante en que apareció, no contra el montaje: un refresco
   // o un re-render no lo reinicia.
   useEffect(() => {
-    const t = window.setTimeout(onClose, Math.max(0, shownAt + VISIBLE_MS - Date.now()))
+    const t = window.setTimeout(onClose, remainingMs(shownAt, Date.now()))
     return () => window.clearTimeout(t)
   }, [onClose, shownAt])
 
   return (
     <motion.div
-      layout
       role="alert"
       initial={{ opacity: 0, y: -12, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1, transition: tween.base }}
-      exit={{ opacity: 0, y: -8, transition: tween.quick }}
+      exit={{ opacity: 0, y: -8, scale: 0.98, transition: { duration: 0.16, ease: EXIT_EASE } }}
       className="pointer-events-auto flex w-full items-center gap-2 rounded-2xl border border-warning/40 bg-card py-1.5 pl-2.5 pr-1 text-foreground shadow-float md:max-w-sm md:items-start md:gap-3 md:p-3.5"
     >
       {/* Miniatura: más pequeña en móvil y oculta en pantallas muy angostas para dejar sitio al texto. */}
