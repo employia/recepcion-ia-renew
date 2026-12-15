@@ -166,7 +166,7 @@ export function EmployeePanel() {
             {tool && ToolIcon && (
               <footer className="pb-safe shrink-0 border-t border-border px-5 py-3">
                 <button
-                  onClick={() => openModule(tool.module)}
+                  onClick={() => openModule(tool.module, tool.section)}
                   className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
                 >
                   <ToolIcon className="h-4 w-4" />

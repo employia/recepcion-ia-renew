@@ -12,7 +12,7 @@ import {
 } from "react"
 import type { Session as SupabaseSession } from "@supabase/supabase-js"
 import { authErrorMessage, supabase, supabaseConfigured } from "./supabase"
-import type { EmployeeId, ModuleId } from "./types"
+import type { EmployeeId, ModuleId, ModuleSection } from "./types"
 
 // --- Browser history -------------------------------------------------------
 // The app is a single page, so the browser (and the Android/iOS back gesture)
@@ -52,7 +52,11 @@ interface AppState {
   signOut: () => Promise<void>
   // active module panel (null = office view, no panel)
   activeModule: ModuleId | null
-  openModule: (m: ModuleId) => void
+  /** Opens a dashboard, optionally asking it to scroll to one of its sections. */
+  openModule: (m: ModuleId, section?: ModuleSection) => void
+  /** Section the open dashboard should scroll to, until it has done so. */
+  moduleSection: ModuleSection | null
+  clearModuleSection: () => void
   closeModule: () => void
   // employee presentation panel (opened by clicking a 3D employee)
   activeEmployee: EmployeeId | null
@@ -70,6 +74,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true)
   const [activeModule, setActiveModule] = useState<ModuleId | null>(null)
   const [activeEmployee, setActiveEmployee] = useState<EmployeeId | null>(null)
+  const [moduleSection, setModuleSection] = useState<ModuleSection | null>(null)
   const [employeeOrigin, setEmployeeOrigin] = useState<{ x: number; y: number } | null>(null)
   // Mirror of the current view for callbacks that must not re-create on every change.
   const viewRef = useRef<ViewState>(EMPTY_VIEW)
@@ -180,12 +185,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Opening either panel replaces the other one.
   const openModule = useCallback(
-    (m: ModuleId) => {
+    (m: ModuleId, section?: ModuleSection) => {
+      setModuleSection(section ?? null)
       if (m === "office") closePanels()
       else goTo({ module: m, employee: null })
     },
     [goTo, closePanels],
   )
+  const clearModuleSection = useCallback(() => setModuleSection(null), [])
 
   const openEmployee = useCallback(
     (id: EmployeeId, origin?: { x: number; y: number }) => {
@@ -207,6 +214,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signOut,
       activeModule,
       openModule,
+      moduleSection,
+      clearModuleSection,
       closeModule,
       activeEmployee,
       employeeOrigin,
@@ -220,6 +229,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signOut,
       activeModule,
       openModule,
+      moduleSection,
+      clearModuleSection,
       closeModule,
       activeEmployee,
       employeeOrigin,

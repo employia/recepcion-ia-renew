@@ -86,6 +86,7 @@ export const EMPLOYEES: Employee[] = [
       "Cancela las citas",
       "Respeta los horarios de cada sede y los cupos de cada profesional",
     ],
+    tool: { module: "metrics", section: "metrics-appointments", label: "Ver métricas de citas" },
     portrait: "/avatars/elena.webp",
     portraitFace: [0.62, 0.17],
     station: [-2.4, 2.4],

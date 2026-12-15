@@ -2,6 +2,9 @@
 // Read-only visualization layer. No mutations anywhere in the app.
 
 /** Sections reachable from the App Sidebar. "office" means no dashboard is open. */
+/** Sections of a dashboard that can be opened directly. */
+export type ModuleSection = "metrics-appointments"
+
 export type ModuleId = "office" | "conversations" | "escalations" | "metrics" | "archived" | "trash" | "account"
 
 export type EmployeeId = "valentina" | "carlos" | "elena" | "steven"
@@ -26,7 +29,12 @@ export interface Employee {
   /** Responsibilities listed in the profile. */
   duties: string[]
   /** Dashboard that is this employee's main tool, when there is one. */
-  tool?: { module: Exclude<ModuleId, "office" | "account">; label: string }
+  tool?: {
+    module: Exclude<ModuleId, "office" | "account">
+    label: string
+    /** Section of the dashboard to scroll to when it opens (see ModuleSection). */
+    section?: ModuleSection
+  }
   /** Static frame of the avatar shown in the profile. */
   portrait: string
   /** Where the face sits in the portrait, as [x, y] fractions — used to crop round thumbnails. */

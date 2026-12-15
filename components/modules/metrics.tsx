@@ -24,6 +24,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis } from "recharts"
 import { NO_BRANCH_LABEL } from "@/lib/employees"
 import { useMetrics } from "@/lib/hooks"
+import { useApp } from "@/lib/store"
 import { fadeUp, tween } from "@/lib/motion"
 import { useTheme } from "@/lib/theme"
 import type { BranchMetric, EscalationTrigger, MetricPoint } from "@/lib/types"
@@ -85,6 +86,19 @@ function formatDuration(n: number | null) {
 export function MetricsModule() {
   const { data, isLoading, error, mutate } = useMetrics()
   const C = PALETTE[useTheme().resolved]
+  const { moduleSection, clearModuleSection } = useApp()
+  const reduceMotion = useReducedMotion()
+
+  // Opened from an employee's profile (e.g. Elena → Citas): scroll to that
+  // section once the data, and so the section, is on screen.
+  useEffect(() => {
+    if (!moduleSection || !data) return
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(moduleSection)?.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" })
+      clearModuleSection()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [moduleSection, data, reduceMotion, clearModuleSection])
 
   if (isLoading && data === undefined) return <MetricsSkeleton />
 
@@ -153,7 +167,7 @@ export function MetricsModule() {
           <TrendChart label="Mensajes de pacientes · últimos 7 días" points={trends.weekly} colors={C} highlightLast unit="mensajes" />
         </Block>
 
-        <Block title="Citas">
+        <Block title="Citas" id="metrics-appointments">
           {appointments.total === null ? (
             <div className="rounded-2xl border border-border/60 bg-card p-4">
               <NoData message="Aún no se registran citas agendadas por Valentina" />
@@ -252,9 +266,9 @@ export function MetricsModule() {
 // ---------------------------------------------------------------- structure
 
 /** A titled group that fades in with its siblings (a short stagger, once). */
-function Block({ title, children }: { title?: string; children: ReactNode }) {
+function Block({ title, id, children }: { title?: string; id?: string; children: ReactNode }) {
   return (
-    <motion.section variants={fadeUp} className="space-y-3">
+    <motion.section id={id} variants={fadeUp} className="scroll-mt-2 space-y-3">
       {title && <h3 className="text-sm font-semibold text-foreground">{title}</h3>}
       {children}
     </motion.section>
