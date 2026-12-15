@@ -14,16 +14,14 @@ import {
   Clock,
   Hand,
   MessageCircle,
-  Percent,
   RefreshCw,
   Send,
   TriangleAlert,
-  UserRoundCheck,
   type LucideIcon,
 } from "lucide-react"
 import { MotionConfig, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { Area, AreaChart, Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis } from "recharts"
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis } from "recharts"
 import { NO_BRANCH_LABEL } from "@/lib/employees"
 import { useMetrics } from "@/lib/hooks"
 import { fadeUp, tween } from "@/lib/motion"
@@ -80,10 +78,6 @@ function formatDuration(n: number | null) {
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
   return rest ? `${hours}${NBSP}h ${rest}${NBSP}min` : `${hours}${NBSP}h`
-}
-
-function formatPercent(n: number | null) {
-  return n === null ? "—" : `${Math.round(n * 100)}%`
 }
 
 // -------------------------------------------------------------------- module
@@ -156,39 +150,32 @@ export function MetricsModule() {
               hint="En promedio"
             />
           </div>
-          <ChartCard label="Mensajes de pacientes hoy, por hora">
-            {activity.hourly.length > 0 ? (
-              <ResponsiveContainer width="100%" height={130}>
-                <AreaChart data={activity.hourly} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="activityFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={C.green} stopOpacity={0.35} />
-                      <stop offset="100%" stopColor={C.green} stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: C.axis }} />
-                  <Tooltip
-                    animationDuration={250}
-                    content={<MiniTooltip unit="mensajes" />}
-                    cursor={{ stroke: C.grid }}
-                  />
-                  <Area
-                    animationDuration={300}
-                    type="monotone"
-                    dataKey="value"
-                    stroke={C.green}
-                    strokeWidth={2}
-                    fill="url(#activityFill)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <NoData message="Hoy todavía no han escrito pacientes" />
-            )}
-          </ChartCard>
+        </Block>
+
+        <Block title="Citas">
+          {appointments.total === null ? (
+            <div className="rounded-2xl border border-border/60 bg-card p-4">
+              <NoData message="Aún no se registran citas agendadas por Valentina" />
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Kpi icon={CalendarCheck} tone="green" label="Citas generadas" value={appointments.total} format={formatCount} />
+                <Kpi icon={CalendarClock} tone="brand" label="Citas vigentes" value={appointments.active} format={formatCount} />
+                <Kpi icon={RefreshCw} tone="muted" label="Reprogramadas" value={appointments.rescheduled} format={formatCount} />
+                <Kpi icon={CalendarX} tone="warning" label="Canceladas" value={appointments.cancelled} format={formatCount} />
+              </div>
+              <RankedList label="Por servicio" points={appointments.byService} empty="Aún no hay servicios" colors={C} />
+              <TrendChart label="Citas generadas · últimos 7 días" points={appointments.weekly} colors={C} highlightLast unit="citas" />
+            </>
+          )}
         </Block>
 
         <Block title="Mensajes de Valentina">
+          <TrendChart label="Enviados por Valentina · últimos 7 días" points={valentina.weekly} colors={C} highlightLast unit="mensajes" />
+        </Block>
+
+        <Block title="Cómo atiende Valentina">
           <div className="grid grid-cols-2 gap-2.5">
             <Kpi
               icon={Send}
@@ -197,19 +184,6 @@ export function MetricsModule() {
               value={valentina.sent}
               format={formatCount}
               hint="Respuestas de Valentina, aparte"
-            />
-          </div>
-          <TrendChart label="Enviados por Valentina · últimos 7 días" points={valentina.weekly} colors={C} highlightLast unit="mensajes" />
-        </Block>
-
-        <Block title="Cómo atiende Valentina">
-          <div className="grid grid-cols-2 gap-2.5">
-            <Kpi
-              icon={CircleCheck}
-              tone="green"
-              label="Conversaciones atendidas por Valentina"
-              value={performance.attended}
-              format={formatCount}
             />
             <Kpi
               icon={TriangleAlert}
@@ -233,64 +207,24 @@ export function MetricsModule() {
               hint="Pidieron hablar con alguien del equipo"
             />
             <Kpi
-              icon={UserRoundCheck}
-              tone="warning"
-              label="Esperando al equipo ahora"
-              value={escalations.waiting}
-              format={formatCount}
-            />
-            <Kpi
               icon={RefreshCw}
               tone="green"
               label="Retomados por Valentina"
               value={escalations.resumed}
               format={formatCount}
             />
-            <Kpi
-              icon={Percent}
-              tone="muted"
-              label="De todas las conversaciones"
-              value={escalations.rate}
-              format={formatPercent}
-            />
           </div>
           <RankedList label="Por motivo" points={triggers} empty="Aún no hay escalamientos" colors={C} />
         </Block>
 
-        <Block title="Citas">
-          {appointments.total === null ? (
-            <div className="rounded-2xl border border-border/60 bg-card p-4">
-              <NoData message="Aún no se registran citas agendadas por Valentina" />
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-2 gap-2.5">
-                <Kpi icon={CalendarCheck} tone="green" label="Citas generadas" value={appointments.total} format={formatCount} />
-                <Kpi icon={CalendarClock} tone="brand" label="Citas vigentes" value={appointments.active} format={formatCount} />
-                <Kpi icon={RefreshCw} tone="muted" label="Reprogramadas" value={appointments.rescheduled} format={formatCount} />
-                <Kpi icon={CalendarX} tone="warning" label="Canceladas" value={appointments.cancelled} format={formatCount} />
-              </div>
-              <RankedList label="Por servicio" points={appointments.byService} empty="Aún no hay servicios" colors={C} />
-              <TrendChart label="Citas generadas · últimos 7 días" points={appointments.weekly} colors={C} highlightLast unit="citas" />
-            </>
-          )}
+        <Block>
+          <TrendChart label="Mensajes de pacientes · últimos 7 días" points={trends.weekly} colors={C} highlightLast unit="mensajes" />
         </Block>
 
         <Block title="Por sucursal">
           <BranchList branches={branches} colors={C} />
         </Block>
 
-        <Block title="Evolución">
-          <TrendChart label="Mensajes de pacientes · últimos 7 días" points={trends.weekly} colors={C} highlightLast unit="mensajes" />
-          <TrendChart
-            label="Mensajes de pacientes · últimas 4 semanas"
-            points={trends.monthly}
-            colors={C}
-            highlightLast
-            unit="mensajes"
-            labelPrefix="Semana del "
-          />
-        </Block>
       </motion.div>
     </MotionConfig>
   )
