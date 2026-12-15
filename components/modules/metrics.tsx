@@ -8,6 +8,8 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarX,
+  ChevronLeft,
+  ChevronRight,
   CircleCheck,
   Clock,
   Hand,
@@ -20,8 +22,9 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { MotionConfig, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react"
-import { useEffect, useRef, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Area, AreaChart, Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis } from "recharts"
+import { NO_BRANCH_LABEL } from "@/lib/employees"
 import { useMetrics } from "@/lib/hooks"
 import { fadeUp, tween } from "@/lib/motion"
 import { useTheme } from "@/lib/theme"
@@ -144,6 +147,14 @@ export function MetricsModule() {
               format={formatCount}
               hint="Solo lo que escriben los pacientes"
             />
+            <Kpi
+              icon={Clock}
+              tone="green"
+              label="Tiempo en responder"
+              value={attention.avgResponseSeconds}
+              format={formatDuration}
+              hint="En promedio"
+            />
           </div>
           <ChartCard label="Mensajes de pacientes hoy, por hora">
             {activity.hourly.length > 0 ? (
@@ -193,14 +204,6 @@ export function MetricsModule() {
 
         <Block title="Cómo atiende Valentina">
           <div className="grid grid-cols-2 gap-2.5">
-            <Kpi
-              icon={Clock}
-              tone="green"
-              label="Tiempo en responder"
-              value={attention.avgResponseSeconds}
-              format={formatDuration}
-              hint="En promedio"
-            />
             <Kpi
               icon={CircleCheck}
               tone="green"
@@ -387,14 +390,15 @@ function Hero({ chats, attended }: { chats: number | null; attended: number | nu
   )
 }
 
-/** One card per branch with its four counts; the unidentified group only appears when it has activity. */
+/**
+ * Branches live in one swipeable card (one branch per slide, with arrows and dots for mouse users).
+ * The unidentified group, when it has activity, sits below as its own card.
+ */
 function BranchList({ branches, colors: C }: { branches: BranchMetric[]; colors: Palette }) {
-  const rows = [
-    { key: "conversations", label: "Conversaciones" },
-    { key: "messages", label: "Mensajes" },
-    { key: "escalations", label: "Escalamientos" },
-    { key: "appointments", label: "Citas" },
-  ] as const
+  const scroller = useRef<HTMLDivElement>(null)
+  const [index, setIndex] = useState(0)
+  const reduce = useReducedMotion()
+
   if (branches.length === 0) {
     return (
       <div className="rounded-2xl border border-border/60 bg-card p-4">
@@ -402,25 +406,116 @@ function BranchList({ branches, colors: C }: { branches: BranchMetric[]; colors:
       </div>
     )
   }
+
+  const named = branches.filter((b) => b.label !== NO_BRANCH_LABEL)
+  const unassigned = branches.find((b) => b.label === NO_BRANCH_LABEL)
+  const current = Math.min(index, Math.max(named.length - 1, 0))
+
+  function goTo(i: number) {
+    const el = scroller.current
+    if (!el) return
+    const next = Math.max(0, Math.min(named.length - 1, i))
+    el.scrollTo({ left: next * el.clientWidth, behavior: reduce ? "auto" : "smooth" })
+  }
+
   return (
     <div className="space-y-2.5">
-      {branches.map((b) => (
-        <div key={b.label} className="rounded-2xl border border-border/60 bg-card p-4">
-          <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold">
-            <Building2 aria-hidden className="h-3.5 w-3.5" style={{ color: C.green }} />
-            {b.label}
-          </p>
-          <dl className="grid grid-cols-4 gap-2 text-center">
-            {rows.map((r) => (
-              <div key={r.key} className="min-w-0">
-                <dd className="font-serif text-xl font-medium tabular-nums">{b[r.key].toLocaleString("es")}</dd>
-                <dt className="mt-0.5 truncate text-[10px] leading-3 text-muted-foreground">{r.label}</dt>
+      {named.length > 0 && (
+        <div className="rounded-2xl border border-border/60 bg-card pb-3 pt-4">
+          <div className="mb-3 flex items-center justify-between gap-2 px-4">
+            <p className="flex min-w-0 items-center gap-1.5 text-xs font-semibold">
+              <Building2 aria-hidden className="h-3.5 w-3.5 shrink-0" style={{ color: C.green }} />
+              <span className="truncate">{named[current]?.label}</span>
+            </p>
+            {named.length > 1 && (
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Sucursal anterior"
+                  disabled={current === 0}
+                  onClick={() => goTo(current - 1)}
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-30"
+                >
+                  <ChevronLeft aria-hidden className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Sucursal siguiente"
+                  disabled={current === named.length - 1}
+                  onClick={() => goTo(current + 1)}
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-30"
+                >
+                  <ChevronRight aria-hidden className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+          <div
+            ref={scroller}
+            role="group"
+            aria-roledescription="carrusel"
+            aria-label="Métricas por sucursal"
+            onScroll={(e) => {
+              const el = e.currentTarget
+              setIndex(Math.round(el.scrollLeft / el.clientWidth))
+            }}
+            className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {named.map((b, i) => (
+              <div
+                key={b.label}
+                aria-label={`${b.label}, ${i + 1} de ${named.length}`}
+                className="w-full shrink-0 snap-center snap-always px-4"
+              >
+                <BranchStats branch={b} />
               </div>
             ))}
-          </dl>
+          </div>
+          {named.length > 1 && (
+            <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
+              {named.map((b, i) => (
+                <span
+                  key={b.label}
+                  className={cn(
+                    "h-1.5 rounded-full transition-all duration-300",
+                    i === current ? "w-4 bg-foreground/70" : "w-1.5 bg-border",
+                  )}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {unassigned && (
+        <div className="rounded-2xl border border-border/60 bg-card p-4">
+          <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold">
+            <Building2 aria-hidden className="h-3.5 w-3.5 text-muted-foreground" />
+            {unassigned.label}
+          </p>
+          <BranchStats branch={unassigned} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+const BRANCH_ROWS = [
+  { key: "conversations", label: "Conversaciones" },
+  { key: "messages", label: "Mensajes" },
+  { key: "escalations", label: "Escalamientos" },
+  { key: "appointments", label: "Citas" },
+] as const
+
+function BranchStats({ branch }: { branch: BranchMetric }) {
+  return (
+    <dl className="grid grid-cols-4 gap-2 text-center">
+      {BRANCH_ROWS.map((r) => (
+        <div key={r.key} className="min-w-0">
+          <dd className="font-serif text-xl font-medium tabular-nums">{branch[r.key].toLocaleString("es")}</dd>
+          <dt className="mt-0.5 truncate text-[10px] leading-3 text-muted-foreground">{r.label}</dt>
         </div>
       ))}
-    </div>
+    </dl>
   )
 }
 
