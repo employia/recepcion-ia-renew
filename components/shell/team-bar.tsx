@@ -1,10 +1,10 @@
 "use client"
 
-import { Moon, Sun } from "lucide-react"
+import { Moon, Sun, UserRoundCheck } from "lucide-react"
 import type { ReactNode } from "react"
 import { useApp } from "@/lib/store"
 import { useTheme } from "@/lib/theme"
-import { useLiveEmployees } from "@/lib/escalation-alerts"
+import { useLiveEmployees, useWaitingEscalations } from "@/lib/escalation-alerts"
 import { STATUS_LABEL, StatusDot, Thumb } from "./employee-avatar"
 import { RenewMark } from "./renew-mark"
 
@@ -29,6 +29,9 @@ export function TeamBar({
 }) {
   const { activeEmployee, openEmployee } = useApp()
   const employees = useLiveEmployees()
+  // Escalamientos que aún esperan a una persona; el más reciente se muestra en el tooltip de Steven.
+  const waiting = useWaitingEscalations()
+  const latestWaiting = waiting.length > 0 ? waiting.reduce((a, b) => (b.minutesAgo < a.minutesAgo ? b : a)) : null
   const { resolved, setPreference } = useTheme()
   const nextTheme = resolved === "dark" ? "light" : "dark"
   const ThemeIcon = nextTheme === "dark" ? Moon : Sun
@@ -56,6 +59,9 @@ export function TeamBar({
           ) : null}
           {employees.map((e) => {
             const active = activeEmployee === e.id
+            // Solo Steven, y solo mientras alguien espera a una persona. Al retomarse el escalamiento
+            // (deja de estar "waiting-person") el tooltip vuelve solo a su contenido de origen.
+            const notice = e.id === "steven" ? latestWaiting : null
             return (
               <li key={e.id} className="group relative">
                 <button
@@ -64,7 +70,11 @@ export function TeamBar({
                     openEmployee(e.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 })
                   }}
                   aria-pressed={active}
-                  aria-label={`${e.name}, ${e.role}. ${STATUS_LABEL[e.status]}. Ver ficha`}
+                  aria-label={`${e.name}, ${e.role}. ${STATUS_LABEL[e.status]}.${
+                    notice
+                      ? ` ${waiting.length > 1 ? `${waiting.length} escalamientos esperan a una persona` : "Nuevo escalamiento"}: ${notice.patientName}, ${notice.branchName}. ${notice.reason}.`
+                      : ""
+                  } Ver ficha`}
                   className={`press flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 md:h-12 md:w-12 ${
                     active ? "ring-2 ring-brand ring-offset-2 ring-offset-card" : ""
                   }`}
@@ -81,6 +91,18 @@ export function TeamBar({
                     <StatusDot status={e.status} presence />
                     {STATUS_LABEL[e.status]}
                   </span>
+                  {notice ? (
+                    <span className="mt-2 block w-60 whitespace-normal border-t border-border pt-2">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold">
+                        <UserRoundCheck aria-hidden className="h-3.5 w-3.5 text-warning-ink" />
+                        {waiting.length > 1 ? `${waiting.length} escalamientos esperan a una persona` : "Nuevo escalamiento"}
+                      </span>
+                      <span className="mt-0.5 block text-xs leading-4 text-muted-foreground">
+                        {notice.patientName} · {notice.branchName}
+                      </span>
+                      <span className="mt-1 line-clamp-2 block text-xs leading-4">{notice.reason}</span>
+                    </span>
+                  ) : null}
                 </span>
               </li>
             )
