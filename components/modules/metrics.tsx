@@ -193,10 +193,6 @@ export function MetricsModule() {
           )}
         </Block>
 
-        <Block title="Mensajes de Valentina">
-          <TrendChart label="Enviados por Valentina · últimos 7 días" points={valentina.weekly} colors={C} highlightLast unit="mensajes" />
-        </Block>
-
         <Block title="Escalamientos">
           <div className="grid grid-cols-2 gap-2.5">
             <Kpi
@@ -217,6 +213,10 @@ export function MetricsModule() {
             />
           </div>
           <RankedList label="Por motivo" points={triggers} empty="Aún no hay escalamientos" colors={C} />
+        </Block>
+
+        <Block title="Por sucursal">
+          <BranchList branches={branches} colors={C} />
         </Block>
 
         <Block title="Cómo atiende Valentina">
@@ -240,8 +240,8 @@ export function MetricsModule() {
           </div>
         </Block>
 
-        <Block title="Por sucursal">
-          <BranchList branches={branches} colors={C} />
+        <Block title="Mensajes de Valentina">
+          <TrendChart label="Enviados por Valentina · últimos 7 días" points={valentina.weekly} colors={C} highlightLast unit="mensajes" />
         </Block>
 
       </motion.div>
