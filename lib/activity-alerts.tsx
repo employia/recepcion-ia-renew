@@ -25,6 +25,9 @@ import { useApp } from "./store"
  *   Aviso «Valentina se encargó de X conversaciones con éxito». No cuenta las conversaciones
  *   que terminaron escaladas; si todas terminaron escaladas, no hay aviso.
  * Un solo mensaje también espera la ventana.
+ *
+ * El lote abierto se guarda en localStorage (como los avisos de escalamiento): al recargar la página
+ * se retoman sus plazos. Si el plazo venció hace más de STALE_MS, el lote se descarta sin aviso.
  */
 
 const TIME_ZONE = "America/Santo_Domingo"
@@ -32,7 +35,9 @@ const LIFETIME_MS = 12_000
 const MAX_VISIBLE = 3
 const WINDOW_MS = 60_000
 const CAP_MS = 5 * 60_000
+const STALE_MS = 10 * 60_000
 const NAMES_SHOWN = 3
+const STORAGE_KEY = "renew:activity-batch:v1"
 const EXIT_EASE = [0.4, 0, 1, 1] as const
 
 type ActivityKind = "window" | "cap" | "booked" | "rescheduled" | "cancelled"
@@ -81,8 +86,20 @@ interface Batch {
   replies: number
   /** Conversaciones con respuesta en el lote; el nombre se resuelve al enviar el aviso. */
   conversations: Set<string>
+  /** Plazos absolutos (epoch ms), para poder retomarlos tras un refresco. */
+  windowDeadline: number
+  capDeadline: number
   windowTimer: number | null
   capTimer: number | null
+}
+
+interface StoredBatch {
+  startedAt: string
+  lastReplyAt: string | null
+  replies: number
+  conversations: string[]
+  windowDeadline: number
+  capDeadline: number
 }
 
 const ICON: Record<ActivityKind, LucideIcon> = {
@@ -100,6 +117,52 @@ const APPOINTMENT_TITLE = {
 } as const
 
 const UNKNOWN_PATIENT = "Contacto sin identificar"
+
+function readBatch(): StoredBatch | null {
+  try {
+    const p = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null")
+    if (
+      !p ||
+      typeof p.startedAt !== "string" ||
+      typeof p.replies !== "number" ||
+      typeof p.windowDeadline !== "number" ||
+      typeof p.capDeadline !== "number" ||
+      !Array.isArray(p.conversations)
+    ) {
+      return null
+    }
+    return {
+      startedAt: p.startedAt,
+      lastReplyAt: typeof p.lastReplyAt === "string" ? p.lastReplyAt : null,
+      replies: p.replies,
+      conversations: p.conversations.filter((c: unknown): c is string => typeof c === "string"),
+      windowDeadline: p.windowDeadline,
+      capDeadline: p.capDeadline,
+    }
+  } catch {
+    return null
+  }
+}
+
+function writeBatch(stored: StoredBatch | null) {
+  try {
+    if (stored) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored))
+    else window.localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Sin almacenamiento disponible: el aviso funciona igual, solo que no sobrevive a un refresco.
+  }
+}
+
+function toStored(b: Batch): StoredBatch {
+  return {
+    startedAt: b.startedAt,
+    lastReplyAt: b.lastReplyAt,
+    replies: b.replies,
+    conversations: [...b.conversations],
+    windowDeadline: b.windowDeadline,
+    capDeadline: b.capDeadline,
+  }
+}
 
 function branchLabel(id: string | null): string {
   if (!id) return NO_BRANCH_LABEL
@@ -195,7 +258,11 @@ export function ActivityAlerts() {
   }, [])
 
   useEffect(() => {
-    if (!session) return
+    // Sin sesión no se guarda nada: así un lote no pasa de una cuenta a otra en el mismo navegador.
+    if (!session) {
+      writeBatch(null)
+      return
+    }
     let active = true
     let batch: Batch | null = null
 
@@ -207,30 +274,48 @@ export function ActivityAlerts() {
       void mutate(SWR_KEYS.metrics)
     }
 
-    const armWindow = (b: Batch) => {
+    // Guarda el lote abierto (o borra lo guardado si no hay ninguno).
+    const persist = () => writeBatch(batch ? toStored(batch) : null)
+
+    // Programa los temporizadores según los plazos absolutos del lote.
+    const schedule = (b: Batch) => {
       if (b.windowTimer !== null) window.clearTimeout(b.windowTimer)
-      b.windowTimer = window.setTimeout(() => flush(b, "window"), WINDOW_MS)
+      if (b.capTimer !== null) window.clearTimeout(b.capTimer)
+      const now = Date.now()
+      b.windowTimer = window.setTimeout(() => flush(b, "window"), Math.max(0, b.windowDeadline - now))
+      b.capTimer = window.setTimeout(() => flush(b, "cap"), Math.max(0, b.capDeadline - now))
+    }
+
+    const armWindow = (b: Batch) => {
+      b.windowDeadline = Date.now() + WINDOW_MS
+      schedule(b)
+      persist()
     }
 
     const openBatch = (startedAt: string): Batch => {
+      const now = Date.now()
       const b: Batch = {
         startedAt,
         lastReplyAt: null,
         replies: 0,
         conversations: new Set(),
+        windowDeadline: now + WINDOW_MS,
+        capDeadline: now + CAP_MS,
         windowTimer: null,
-        capTimer: window.setTimeout(() => flush(b, "cap"), CAP_MS),
+        capTimer: null,
       }
       batch = b
+      schedule(b)
       return b
     }
 
-    // Cierra el lote: limpia sus temporizadores y, si tuvo respuestas, envía el aviso.
+    // Cierra el lote: limpia sus temporizadores, borra lo guardado y, si tuvo respuestas, envía el aviso.
     const flush = (b: Batch, kind: "window" | "cap") => {
       if (batch !== b) return
       batch = null
       if (b.windowTimer !== null) window.clearTimeout(b.windowTimer)
       if (b.capTimer !== null) window.clearTimeout(b.capTimer)
+      writeBatch(null)
       if (b.replies === 0) return
       void batchDraft(kind, b).then((draft) => {
         if (draft && active) show(draft)
@@ -251,6 +336,28 @@ export function ActivityAlerts() {
       b.replies += 1
       b.lastReplyAt = row.created_at
       b.conversations.add(row.conversation_id)
+      persist()
+    }
+
+    // Retoma el lote guardado antes del refresco. Si su plazo venció hace demasiado, se descarta.
+    const stored = readBatch()
+    if (stored) {
+      if (Date.now() > stored.capDeadline + STALE_MS) {
+        writeBatch(null)
+      } else {
+        const b: Batch = {
+          startedAt: stored.startedAt,
+          lastReplyAt: stored.lastReplyAt,
+          replies: stored.replies,
+          conversations: new Set(stored.conversations),
+          windowDeadline: stored.windowDeadline,
+          capDeadline: stored.capDeadline,
+          windowTimer: null,
+          capTimer: null,
+        }
+        batch = b
+        schedule(b)
+      }
     }
 
     // Línea base de las citas existentes; no pisa lo que llegue por realtime mientras tanto.
@@ -304,6 +411,7 @@ export function ActivityAlerts() {
       .subscribe()
 
     return () => {
+      // Al desmontar se paran los temporizadores, pero el lote queda guardado para retomarlo.
       active = false
       if (batch) {
         if (batch.windowTimer !== null) window.clearTimeout(batch.windowTimer)
