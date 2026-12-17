@@ -1,0 +1,274 @@
+"use client"
+
+import { AnimatePresence, MotionConfig, motion } from "motion/react"
+import { CalendarClock, CalendarPlus, CalendarX, MessageSquareReply, X } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useSWRConfig } from "swr"
+import { clock } from "./data-service"
+import { BRANCHES, NO_BRANCH_LABEL } from "./employees"
+import { SWR_KEYS } from "./hooks"
+import { tween } from "./motion"
+import { supabase } from "./supabase"
+import { useApp } from "./store"
+
+/**
+ * Avisos de Actividad: mensajes de pacientes ya respondidos por Valentina, citas agendadas,
+ * reprogramadas y canceladas. Son informativos: viven en la esquina inferior, con menor prioridad
+ * que los avisos de escalamiento (lib/escalation-alerts.tsx), a los que nunca reemplazan ni tapan.
+ * Se quitan solos a los 12 s o con la X. Solo leen la base; no modifican datos.
+ */
+
+const TIME_ZONE = "America/Santo_Domingo"
+const LIFETIME_MS = 12_000
+const MAX_VISIBLE = 3
+const EXIT_EASE = [0.4, 0, 1, 1] as const
+
+type ActivityKind = "reply" | "booked" | "rescheduled" | "cancelled"
+
+interface ActivityItem {
+  key: string
+  kind: ActivityKind
+  title: string
+  patientName: string
+  detail: string
+  time: string
+}
+
+type ActivityDraft = Omit<ActivityItem, "key">
+
+interface MessageRow {
+  conversation_id: string
+  actor: string
+  direction: string
+  created_at: string
+}
+
+interface AppointmentRow {
+  id: string
+  conversation_id: string | null
+  branch_id: string | null
+  service: string | null
+  status: string
+  reschedules: number
+  appointment_date: string | null
+  appointment_time: string | null
+  created_at: string
+  updated_at: string
+}
+
+interface KnownAppointment {
+  status: string
+  reschedules: number
+}
+
+const ICON: Record<ActivityKind, LucideIcon> = {
+  reply: MessageSquareReply,
+  booked: CalendarPlus,
+  rescheduled: CalendarClock,
+  cancelled: CalendarX,
+}
+
+const APPOINTMENT_TITLE = {
+  booked: "Cita agendada",
+  rescheduled: "Cita reprogramada",
+  cancelled: "Cita cancelada",
+} as const
+
+const UNKNOWN_PATIENT = "Contacto sin identificar"
+
+function branchLabel(id: string | null): string {
+  if (!id) return NO_BRANCH_LABEL
+  return BRANCHES.find((b) => b.id === id)?.name ?? id
+}
+
+function dateLabel(iso: string | null): string {
+  if (!iso) return ""
+  return new Date(`${iso}T12:00:00`).toLocaleDateString("es", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: TIME_ZONE,
+  })
+}
+
+async function patientName(conversationId: string | null): Promise<string> {
+  if (!conversationId) return UNKNOWN_PATIENT
+  const { data } = await supabase.from("conversations").select("display_title").eq("id", conversationId).maybeSingle()
+  return (data as { display_title: string | null } | null)?.display_title ?? UNKNOWN_PATIENT
+}
+
+/** Mensaje de Valentina: busca cuándo llegó el mensaje del paciente al que responde. */
+async function replyDraft(row: MessageRow): Promise<ActivityDraft> {
+  const [name, inbound] = await Promise.all([
+    patientName(row.conversation_id),
+    supabase
+      .from("messages")
+      .select("created_at")
+      .eq("conversation_id", row.conversation_id)
+      .eq("actor", "patient")
+      .eq("direction", "inbound")
+      .lte("created_at", row.created_at)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ])
+  const received = (inbound.data as { created_at: string } | null)?.created_at
+  return {
+    kind: "reply",
+    title: "Mensaje nuevo · respondido por Valentina",
+    patientName: name,
+    detail: received
+      ? `Recibido ${clock(received)} · respondido ${clock(row.created_at)}`
+      : `Respondido ${clock(row.created_at)}`,
+    time: clock(row.created_at),
+  }
+}
+
+async function appointmentDraft(kind: "booked" | "rescheduled" | "cancelled", row: AppointmentRow): Promise<ActivityDraft> {
+  const name = await patientName(row.conversation_id)
+  const place = [row.service, branchLabel(row.branch_id)].filter(Boolean).join(" · ")
+  const when = [dateLabel(row.appointment_date), row.appointment_time].filter(Boolean).join(" ")
+  const schedule = kind === "rescheduled" ? `nueva fecha ${when}` : when
+  return {
+    kind,
+    title: APPOINTMENT_TITLE[kind],
+    patientName: name,
+    detail: [place, schedule].filter(Boolean).join(" · "),
+    time: clock(kind === "booked" ? row.created_at : row.updated_at),
+  }
+}
+
+export function ActivityAlerts() {
+  const { session } = useApp()
+  const { mutate } = useSWRConfig()
+  const [items, setItems] = useState<ActivityItem[]>([])
+  // Último estado conocido de cada cita: realtime no envía el valor anterior en un UPDATE.
+  const known = useRef(new Map<string, KnownAppointment>())
+
+  const dismiss = useCallback((key: string) => {
+    setItems((prev) => prev.filter((i) => i.key !== key))
+  }, [])
+
+  const show = useCallback((draft: ActivityDraft) => {
+    const key = `${draft.kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    setItems((prev) => [{ ...draft, key }, ...prev].slice(0, MAX_VISIBLE))
+  }, [])
+
+  useEffect(() => {
+    if (!session) return
+    let active = true
+    const refreshReply = () => {
+      void mutate(SWR_KEYS.metrics)
+      void mutate(SWR_KEYS.conversations)
+    }
+    const refreshAppointment = () => {
+      void mutate(SWR_KEYS.metrics)
+    }
+
+    // Línea base de las citas existentes; no pisa lo que llegue por realtime mientras tanto.
+    supabase
+      .from("appointments")
+      .select("id, status, reschedules")
+      .limit(5000)
+      .then(({ data }) => {
+        if (!active) return
+        for (const r of (data ?? []) as { id: string; status: string; reschedules: number }[]) {
+          if (!known.current.has(r.id)) known.current.set(r.id, { status: r.status, reschedules: r.reschedules })
+        }
+      })
+
+    const channel = supabase
+      .channel("activity-live")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
+        const row = payload.new as unknown as MessageRow
+        if (row.actor !== "valentina" || row.direction !== "outbound") return
+        refreshReply()
+        void replyDraft(row).then((draft) => {
+          if (active) show(draft)
+        })
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "appointments" }, (payload) => {
+        const row = payload.new as unknown as AppointmentRow
+        known.current.set(row.id, { status: row.status, reschedules: row.reschedules })
+        refreshAppointment()
+        if (row.status === "cancelled") return
+        void appointmentDraft("booked", row).then((draft) => {
+          if (active) show(draft)
+        })
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "appointments" }, (payload) => {
+        const row = payload.new as unknown as AppointmentRow
+        const prev = known.current.get(row.id)
+        known.current.set(row.id, { status: row.status, reschedules: row.reschedules })
+        refreshAppointment()
+        if (row.status === "cancelled") {
+          if (prev?.status === "cancelled") return
+          void appointmentDraft("cancelled", row).then((draft) => {
+            if (active) show(draft)
+          })
+          return
+        }
+        if (prev && row.reschedules > prev.reschedules) {
+          void appointmentDraft("rescheduled", row).then((draft) => {
+            if (active) show(draft)
+          })
+        }
+      })
+      .subscribe()
+
+    return () => {
+      active = false
+      void supabase.removeChannel(channel)
+    }
+  }, [session, mutate, show])
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[70] flex flex-col items-center gap-2 md:left-auto md:right-4 md:items-end">
+        <AnimatePresence initial={false}>
+          {items.map((item) => (
+            <ActivityCard key={item.key} item={item} onClose={dismiss} />
+          ))}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
+  )
+}
+
+function ActivityCard({ item, onClose }: { item: ActivityItem; onClose: (key: string) => void }) {
+  const close = useCallback(() => onClose(item.key), [onClose, item.key])
+
+  useEffect(() => {
+    const t = window.setTimeout(close, LIFETIME_MS)
+    return () => window.clearTimeout(t)
+  }, [close])
+
+  const Icon = ICON[item.kind]
+  return (
+    <motion.div
+      role="status"
+      aria-live="polite"
+      layout
+      initial={{ opacity: 0, y: 12, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1, transition: tween.base }}
+      exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.16, ease: EXIT_EASE } }}
+      className="pointer-events-auto flex w-full items-start gap-2.5 rounded-2xl border border-border bg-card p-3 text-foreground shadow-float md:max-w-sm"
+    >
+      <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[13px] font-semibold leading-4 md:text-sm">{item.title}</p>
+        <p className="mt-0.5 truncate text-xs leading-4 text-muted-foreground">{item.patientName}</p>
+        <p className="mt-1 text-xs leading-4">{item.detail}</p>
+        <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{item.time}</p>
+      </div>
+      <button
+        onClick={close}
+        aria-label="Cerrar aviso"
+        className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <X aria-hidden className="h-4 w-4" />
+      </button>
+    </motion.div>
+  )
+}
