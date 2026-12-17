@@ -1,4 +1,4 @@
-import { Archive, BarChart3, Building2, MessagesSquare, Settings, Trash2, UserRoundCheck, type LucideIcon } from "lucide-react"
+import { BarChart3, Building2, MessagesSquare, Settings, UserRoundCheck, type LucideIcon } from "lucide-react"
 import type { EmployeeId, ModuleId } from "./types"
 
 export interface NavItem {
@@ -38,8 +38,6 @@ export const NAV_ITEMS: NavItem[] = [
     owner: "carlos",
     subtitle: "Cifras de la recepción",
   },
-  { id: "archived", label: "Archivados", description: "Elementos guardados", icon: Archive, subtitle: "Chats y casos guardados" },
-  { id: "trash", label: "Papelera", description: "Elementos eliminados", icon: Trash2, subtitle: "Pendientes de eliminar" },
 ]
 
 export const SETTINGS_ITEM: NavItem = {

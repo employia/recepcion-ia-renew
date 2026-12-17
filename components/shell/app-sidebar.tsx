@@ -76,11 +76,7 @@ export function AppSidebar() {
   function renderItem(item: NavItem) {
     const active = item.id === "office" ? activeModule === null : activeModule === item.id
     const Icon = item.icon
-    const badge = item.id === "escalations"
-      ? waiting
-      : item.id === "archived" || item.id === "trash"
-        ? records.filter((record) => record.status === item.id).length
-        : 0
+    const badge = item.id === "escalations" ? waiting : 0
     return (
       <li key={item.id}>
         <button

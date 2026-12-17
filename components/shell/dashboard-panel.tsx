@@ -15,7 +15,6 @@ import { ConversationsModule } from "@/components/modules/conversations"
 import { EscalationsModule } from "@/components/modules/escalations"
 import { MetricsModule } from "@/components/modules/metrics"
 import { AccountModule } from "@/components/modules/account"
-import { ManagedRecordsModule } from "@/components/modules/managed-records"
 
 function ModuleBody({ id }: { id: ModuleId }) {
   switch (id) {
@@ -27,9 +26,6 @@ function ModuleBody({ id }: { id: ModuleId }) {
       return <MetricsModule />
     case "account":
       return <AccountModule />
-    case "archived":
-    case "trash":
-      return <ManagedRecordsModule status={id} />
     default:
       return null
   }

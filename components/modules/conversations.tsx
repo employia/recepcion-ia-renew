@@ -12,10 +12,10 @@ import {
   MessagesSquare,
   RefreshCw,
   SearchX,
-  Trash2,
 } from "lucide-react"
 import { useConversations } from "@/lib/hooks"
 import { useRecordManagement } from "@/lib/record-management"
+import { ArchivedButton, ArchivedList } from "./managed-records"
 import { fadeUp, spring } from "@/lib/motion"
 import { SwipeRow } from "./swipe-row"
 import { EmptyState, Initials, SearchBox, Skeleton, type ChipOption } from "./shared"
@@ -274,7 +274,7 @@ function MessageGroup({ run }: { run: MessageRun }) {
   )
 }
 
-function ConversationDetail({ conversation, onBack }: { conversation: Conversation; onBack: () => void }) {
+function ConversationDetail({ conversation, onBack, onArchive }: { conversation: Conversation; onBack: () => void; onArchive: () => void }) {
   const messages = conversation.recentMessages ?? []
   const runs = useMemo(() => groupMessages(messages), [messages])
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -311,6 +311,14 @@ function ConversationDetail({ conversation, onBack }: { conversation: Conversati
           <p className="truncate text-[13px] leading-[18px] text-muted-foreground">{conversation.intent}</p>
         </div>
         <StatusLabel status={conversation.status} />
+        {/* Mouse / trackpad: button. Touch: the same action lives in SwipeRow. */}
+        <button
+          type="button"
+          onClick={onArchive}
+          className="press inline-flex min-h-10 items-center gap-2 rounded-xl bg-signout px-3 text-xs font-semibold text-white hover:opacity-90 pointer-coarse:sr-only"
+        >
+          <Archive aria-hidden className="size-3.5" /> Archivar
+        </button>
       </header>
 
       <div className="scroll-slim flex-1 bg-background px-5 py-4 @[640px]/conv:min-h-0 @[640px]/conv:overflow-y-auto @[640px]/conv:overscroll-y-contain @[640px]/conv:px-4">
@@ -345,7 +353,8 @@ function ConversationDetail({ conversation, onBack }: { conversation: Conversati
 
 export function ConversationsModule() {
   const { data, isLoading, error, mutate } = useConversations()
-  const { isManaged, archive, moveToTrash, isLoading: recordsLoading } = useRecordManagement()
+  const { isManaged, archive, isLoading: recordsLoading } = useRecordManagement()
+  const [showArchived, setShowArchived] = useState(false)
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<string>("all")
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -364,7 +373,7 @@ export function ConversationsModule() {
     [visibleData],
   )
 
-  // Archived or trashed ones are still counted in Métricas; say so to reconcile both totals.
+  // Archived ones are still counted in Métricas; say so to reconcile both totals.
   const hiddenCount = (data?.length ?? 0) - (visibleData?.length ?? 0)
 
   const filtered = useMemo(() => {
@@ -399,24 +408,39 @@ export function ConversationsModule() {
         <div className="grid gap-4 @[640px]/conv:grid-cols-[minmax(17rem,19rem)_minmax(0,1fr)]">
           <div id="conversation-list" className={`min-w-0 ${selected ? "hidden @[640px]/conv:block" : "block"}`}>
             <div className="sticky -top-4 z-10 -mx-5 -mt-4 space-y-3 border-b border-border/60 bg-card px-5 pb-3 pt-4 @[640px]/conv:mx-0 @[640px]/conv:px-0">
-              <SearchBox value={query} onChange={setQuery} placeholder="Buscar paciente o motivo…" />
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <SearchBox value={query} onChange={setQuery} placeholder="Buscar paciente o motivo…" />
+                </div>
+                <ArchivedButton
+                  kind="conversation"
+                  active={showArchived}
+                  onClick={() => {
+                    setShowArchived((v) => !v)
+                    setSelectedId(null)
+                  }}
+                />
+              </div>
               <FilterTabs
                 options={options}
-                value={filter}
+                value={showArchived ? "" : filter}
                 onChange={(value) => {
+                  setShowArchived(false)
                   setFilter(value)
                   setSelectedId(null)
                 }}
               />
               {hiddenCount > 0 && !recordsLoading && (
                 <p className="text-center text-xs text-muted-foreground">
-                  Más {hiddenCount} en Archivados o Papelera ({data?.length} en total)
+                  Más {hiddenCount} archivadas ({data?.length} en total)
                 </p>
               )}
             </div>
 
             <div className="mt-2">
-              {(isLoading && !data) || recordsLoading ? (
+              {showArchived ? (
+                <ArchivedList kind="conversation" />
+              ) : (isLoading && !data) || recordsLoading ? (
                 <ListSkeleton />
               ) : error && !data ? (
                 <EmptyState
@@ -458,8 +482,7 @@ export function ConversationsModule() {
                       <SwipeRow
                         key={conversation.id}
                         actions={[
-                          { id: "archive", label: "Archivar", icon: Archive, onSelect: () => void archive("conversation", conversation), tone: "brand" },
-                          { id: "trash", label: "Eliminar", icon: Trash2, onSelect: () => void moveToTrash("conversation", conversation), tone: "danger" },
+                          { id: "archive", label: "Archivar", icon: Archive, onSelect: () => void archive("conversation", conversation), tone: "danger" },
                         ]}
                       >
                         <ConversationRow
@@ -479,7 +502,7 @@ export function ConversationsModule() {
 
           <div className={selected ? "block" : "hidden @[640px]/conv:block"}>
             {selected ? (
-              <ConversationDetail key={selected.id} conversation={selected} onBack={closeConversation} />
+              <ConversationDetail key={selected.id} conversation={selected} onBack={closeConversation} onArchive={() => void archive("conversation", selected)} />
             ) : (
               <div className="sticky top-0 h-[max(26rem,calc(100dvh_-_8rem))] flex-col items-center justify-center rounded-2xl bg-secondary/50 px-6 text-center @[640px]/conv:flex">
                 <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-card text-muted-foreground shadow-soft">

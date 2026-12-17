@@ -12,11 +12,11 @@ import {
   RefreshCw,
   RotateCcw,
   SearchX,
-  Trash2,
   UserRoundCheck,
 } from "lucide-react"
 import { useEscalations } from "@/lib/hooks"
 import { useRecordManagement } from "@/lib/record-management"
+import { ArchivedButton, ArchivedList } from "./managed-records"
 import type { Escalation, EscalationTrigger } from "@/lib/types"
 import {
   EmptyState,
@@ -53,7 +53,8 @@ function ago(minutes: number) {
  */
 export function EscalationsModule() {
   const { data, isLoading, error, mutate } = useEscalations()
-  const { isManaged, archive, moveToTrash, isLoading: recordsLoading } = useRecordManagement()
+  const { isManaged, archive, isLoading: recordsLoading } = useRecordManagement()
+  const [showArchived, setShowArchived] = useState(false)
   const visibleData = useMemo(() => data?.filter((item) => !isManaged("escalation", item.id)), [data, isManaged])
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<string>("all")
@@ -93,11 +94,25 @@ export function EscalationsModule() {
   return (
     <div>
       <Toolbar>
-        <SearchBox value={query} onChange={setQuery} placeholder="Buscar paciente o motivo..." />
-        <FilterChips options={options} value={filter} onChange={setFilter} />
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <SearchBox value={query} onChange={setQuery} placeholder="Buscar paciente o motivo..." />
+          </div>
+          <ArchivedButton kind="escalation" active={showArchived} onClick={() => setShowArchived((v) => !v)} />
+        </div>
+        <FilterChips
+          options={options}
+          value={showArchived ? "" : filter}
+          onChange={(value) => {
+            setShowArchived(false)
+            setFilter(value)
+          }}
+        />
       </Toolbar>
 
-      {(isLoading && !data) || recordsLoading ? (
+      {showArchived ? (
+        <ArchivedList kind="escalation" />
+      ) : (isLoading && !data) || recordsLoading ? (
         <SkeletonList rows={4} />
       ) : error && !data ? (
         <EmptyState
@@ -132,8 +147,7 @@ export function EscalationsModule() {
             <SwipeRow
               key={e.id}
               actions={[
-                { id: "archive", label: "Archivar", icon: Archive, onSelect: () => void archive("escalation", e), tone: "brand" },
-                { id: "trash", label: "Eliminar", icon: Trash2, onSelect: () => void moveToTrash("escalation", e), tone: "danger" },
+                { id: "archive", label: "Archivar", icon: Archive, onSelect: () => void archive("escalation", e), tone: "danger" },
               ]}
             >
               <EscalationRow
@@ -141,7 +155,6 @@ export function EscalationsModule() {
                 open={openId === e.id}
                 onToggle={() => setOpenId(openId === e.id ? null : e.id)}
                 onArchive={() => void archive("escalation", e)}
-                onTrash={() => void moveToTrash("escalation", e)}
               />
             </SwipeRow>
           ))}
@@ -156,13 +169,11 @@ function EscalationRow({
   open,
   onToggle,
   onArchive,
-  onTrash,
 }: {
   escalation: Escalation
   open: boolean
   onToggle: () => void
   onArchive: () => void
-  onTrash: () => void
 }) {
   const waiting = e.status === "waiting-person"
   return (
@@ -257,11 +268,8 @@ function EscalationRow({
             </div>
             {/* Mouse / trackpad: buttons. Touch: the same actions live in SwipeRow; here they stay only for screen readers. */}
             <div className="flex gap-2 pointer-coarse:sr-only">
-              <button onClick={onArchive} className="press inline-flex min-h-10 items-center gap-2 rounded-xl border border-border px-3 text-xs font-semibold hover:bg-secondary">
+              <button onClick={onArchive} className="press inline-flex min-h-10 items-center gap-2 rounded-xl border border-transparent bg-signout px-3 text-xs font-semibold text-white hover:opacity-90">
                 <Archive aria-hidden className="size-3.5" /> Archivar
-              </button>
-              <button onClick={onTrash} className="press inline-flex min-h-10 items-center gap-2 rounded-xl border border-transparent bg-signout px-3 text-xs font-semibold text-white hover:opacity-90">
-                <Trash2 aria-hidden className="size-3.5" /> Eliminar
               </button>
             </div>
           </div>

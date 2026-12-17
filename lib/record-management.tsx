@@ -7,11 +7,12 @@ import { supabase } from "@/lib/supabase"
 import type { Conversation, Escalation } from "@/lib/types"
 
 export type RecordKind = "conversation" | "escalation"
-export type RecordStatus = "archived" | "trash" | "deleted"
+/** Only one state exists: archived. Nothing is ever deleted from the database. */
+export type RecordStatus = "archived"
 export type ManagedData = Conversation | Escalation
 
 /**
- * A conversation or escalation moved out of its dashboard. The original item
+ * A conversation or escalation archived out of its dashboard. The original item
  * is stored whole so restoring it returns the exact same record to its module.
  */
 export interface ManagedRecord {
@@ -27,9 +28,7 @@ interface RecordManagementValue {
   isLoading: boolean
   isManaged: (kind: RecordKind, id: string) => boolean
   archive: (kind: RecordKind, data: ManagedData) => Promise<void>
-  moveToTrash: (kind: RecordKind, data: ManagedData) => Promise<void>
   restore: (record: ManagedRecord) => Promise<void>
-  deleteForever: (record: ManagedRecord) => Promise<void>
 }
 
 const RecordManagementContext = createContext<RecordManagementValue | null>(null)
@@ -49,13 +48,19 @@ interface StoredRecord {
   moved_at: string
 }
 
+/**
+ * Archiving only writes a hide marker here. The conversation / escalation rows
+ * (conversations, messages, escalations) are never touched, and the database
+ * itself refuses DELETE and TRUNCATE on them.
+ */
 async function loadRecords(): Promise<ManagedRecord[]> {
   const { data, error } = await supabase.from(TABLE).select("record_key, kind, status, data, moved_at")
   if (error) throw error
   return ((data ?? []) as StoredRecord[]).map((row) => ({
     key: row.record_key,
     kind: row.kind,
-    status: row.status,
+    // Any legacy "trash"/"deleted" marker is shown as archived so it can always be restored.
+    status: "archived",
     data: row.data ?? undefined,
     movedAt: Date.parse(row.moved_at),
   }))
@@ -122,15 +127,15 @@ export function RecordManagementProvider({ children }: { children: ReactNode }) 
     [userId, refresh],
   )
 
-  const moveRecord = useCallback(
-    async (kind: RecordKind, data: ManagedData, status: RecordStatus) => {
+  const archiveRecord = useCallback(
+    async (kind: RecordKind, data: ManagedData) => {
       try {
         const key = `${kind}:${data.id}`
         const previous = records.find((record) => record.key === key)
-        const moved: ManagedRecord = { key, kind, status, data, movedAt: Date.now() }
+        const moved: ManagedRecord = { key, kind, status: "archived", data, movedAt: Date.now() }
         await put(moved)
         setNotice({
-          message: status === "archived" ? "Elemento archivado" : "Elemento enviado a la papelera",
+          message: "Elemento archivado",
           undo: async () => {
             if (previous) await put(previous)
             else await remove(key)
@@ -155,30 +160,15 @@ export function RecordManagementProvider({ children }: { children: ReactNode }) 
     [remove],
   )
 
-  const deleteForever = useCallback(
-    async (record: ManagedRecord) => {
-      if (!window.confirm("¿Eliminar definitivamente este elemento? Esta acción no se puede deshacer.")) return
-      try {
-        await put({ key: record.key, kind: record.kind, status: "deleted", movedAt: Date.now() })
-        setNotice({ message: "Elemento eliminado definitivamente" })
-      } catch {
-        setNotice({ message: "No se pudo eliminar el elemento." })
-      }
-    },
-    [put],
-  )
-
   const value = useMemo<RecordManagementValue>(
     () => ({
       records,
       isLoading,
       isManaged: (kind, id) => records.some((record) => record.key === `${kind}:${id}`),
-      archive: (kind, data) => moveRecord(kind, data, "archived"),
-      moveToTrash: (kind, data) => moveRecord(kind, data, "trash"),
+      archive: archiveRecord,
       restore,
-      deleteForever,
     }),
-    [records, isLoading, moveRecord, restore, deleteForever],
+    [records, isLoading, archiveRecord, restore],
   )
 
   return (
