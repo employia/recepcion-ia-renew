@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import useSWR, { useSWRConfig } from "swr"
 import { useApp } from "@/lib/store"
+import { supabase } from "@/lib/supabase"
 import type { Conversation, Escalation } from "@/lib/types"
 
 export type RecordKind = "conversation" | "escalation"
@@ -33,48 +34,31 @@ interface RecordManagementValue {
 
 const RecordManagementContext = createContext<RecordManagementValue | null>(null)
 
-const DB_NAME = "renew-records"
-const STORE_NAME = "records"
+const TABLE = "dashboard_registros_ocultos"
 const SWR_KEY = "managed-records"
 
-/** Local storage on this device, keyed by signed-in user so accounts never see each other's records. */
-interface StoredRecord extends Omit<ManagedRecord, "key"> {
-  key: string
-  recordKey: string
-  userId: string
+/**
+ * Archived and trashed records live in the database, so every device of the
+ * same account shows the same inbox and the same counts.
+ */
+interface StoredRecord {
+  record_key: string
+  kind: RecordKind
+  status: RecordStatus
+  data: ManagedData | null
+  moved_at: string
 }
 
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1)
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains(STORE_NAME)) {
-        request.result.createObjectStore(STORE_NAME, { keyPath: "key" })
-      }
-    }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
-  })
-}
-
-async function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await openDb()
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      const request = run(db.transaction(STORE_NAME, mode).objectStore(STORE_NAME))
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => reject(request.error)
-    })
-  } finally {
-    db.close()
-  }
-}
-
-async function loadRecords(userId: string): Promise<ManagedRecord[]> {
-  const all = await withStore<StoredRecord[]>("readonly", (store) => store.getAll())
-  return all
-    .filter((record) => record.userId === userId)
-    .map(({ userId: _owner, recordKey, ...record }) => ({ ...record, key: recordKey }))
+async function loadRecords(): Promise<ManagedRecord[]> {
+  const { data, error } = await supabase.from(TABLE).select("record_key, kind, status, data, moved_at")
+  if (error) throw error
+  return ((data ?? []) as StoredRecord[]).map((row) => ({
+    key: row.record_key,
+    kind: row.kind,
+    status: row.status,
+    data: row.data ?? undefined,
+    movedAt: Date.parse(row.moved_at),
+  }))
 }
 
 export function RecordManagementProvider({ children }: { children: ReactNode }) {
@@ -82,7 +66,7 @@ export function RecordManagementProvider({ children }: { children: ReactNode }) 
   const userId = session?.id ?? null
   const { mutate: globalMutate } = useSWRConfig()
   const cacheKey = userId ? `${SWR_KEY}:${userId}` : null
-  const { data, isLoading } = useSWR(cacheKey, () => loadRecords(userId as string))
+  const { data, isLoading } = useSWR(cacheKey, loadRecords, { refreshInterval: 60_000 })
   const records = useMemo(() => data ?? [], [data])
   const [notice, setNotice] = useState<{ message: string; undo?: () => Promise<void> } | null>(null)
   // The card stays mounted for the length of its exit animation (see .undo-toast).
@@ -111,8 +95,18 @@ export function RecordManagementProvider({ children }: { children: ReactNode }) 
   const put = useCallback(
     async (record: ManagedRecord) => {
       if (!userId) return
-      const stored: StoredRecord = { ...record, recordKey: record.key, key: `${userId}:${record.key}`, userId }
-      await withStore("readwrite", (store) => store.put(stored))
+      const { error } = await supabase.from(TABLE).upsert(
+        {
+          user_id: userId,
+          record_key: record.key,
+          kind: record.kind,
+          status: record.status,
+          data: record.data ?? null,
+          moved_at: new Date(record.movedAt).toISOString(),
+        },
+        { onConflict: "user_id,record_key" },
+      )
+      if (error) throw error
       await refresh()
     },
     [userId, refresh],
@@ -121,7 +115,8 @@ export function RecordManagementProvider({ children }: { children: ReactNode }) 
   const remove = useCallback(
     async (key: string) => {
       if (!userId) return
-      await withStore("readwrite", (store) => store.delete(`${userId}:${key}`))
+      const { error } = await supabase.from(TABLE).delete().eq("user_id", userId).eq("record_key", key)
+      if (error) throw error
       await refresh()
     },
     [userId, refresh],
@@ -142,7 +137,7 @@ export function RecordManagementProvider({ children }: { children: ReactNode }) 
           },
         })
       } catch {
-        setNotice({ message: "No se pudo guardar el cambio en este navegador." })
+        setNotice({ message: "No se pudo guardar el cambio. Revisa tu conexión." })
       }
     },
     [put, records, remove],

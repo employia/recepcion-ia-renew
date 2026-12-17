@@ -364,6 +364,9 @@ export function ConversationsModule() {
     [visibleData],
   )
 
+  // Archived or trashed ones are still counted in Métricas; say so to reconcile both totals.
+  const hiddenCount = (data?.length ?? 0) - (visibleData?.length ?? 0)
+
   const filtered = useMemo(() => {
     if (!visibleData) return []
     const q = query.trim().toLowerCase()
@@ -405,6 +408,11 @@ export function ConversationsModule() {
                   setSelectedId(null)
                 }}
               />
+              {hiddenCount > 0 && !recordsLoading && (
+                <p className="text-center text-xs text-muted-foreground">
+                  Más {hiddenCount} en Archivados o Papelera ({data?.length} en total)
+                </p>
+              )}
             </div>
 
             <div className="mt-2">

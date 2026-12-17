@@ -9,7 +9,7 @@ import { supabase } from "./supabase"
 import type { Conversation, ConversationMessage, Escalation, EscalationTrigger, MetricsData } from "./types"
 
 const TIME_ZONE = "America/Santo_Domingo"
-const LIMIT = 100
+const PAGE = 500
 
 /** "10:12 AM" in the clinic's time zone. */
 export function clock(iso: string | null | undefined): string {
@@ -43,18 +43,26 @@ interface ConversationRow {
 }
 
 async function fetchConversations(): Promise<Conversation[]> {
-  const { data, error } = await supabase
-    .from("conversations")
-    .select(
-      "id, branch_id, display_title, status, intent, message_count, last_message_at, messages(id, actor, direction, body, transcription, created_at)",
-    )
-    .order("last_message_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { referencedTable: "messages", ascending: false })
-    .limit(5, { referencedTable: "messages" })
-    .limit(LIMIT)
-  if (error) throw error
+  // Same definition Métricas counts (view dashboard_conversaciones). Read in pages:
+  // the module's totals come from these rows, so none can be left out.
+  const rows: ConversationRow[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("dashboard_conversaciones")
+      .select(
+        "id, branch_id, display_title, status, intent, message_count, last_message_at, messages(id, actor, direction, body, transcription, created_at)",
+      )
+      .order("last_message_at", { ascending: false, nullsFirst: false })
+      .order("id")
+      .order("created_at", { referencedTable: "messages", ascending: false })
+      .limit(5, { referencedTable: "messages" })
+      .range(from, from + PAGE - 1)
+    if (error) throw error
+    rows.push(...((data ?? []) as unknown as ConversationRow[]))
+    if (!data || data.length < PAGE) break
+  }
 
-  return ((data ?? []) as unknown as ConversationRow[]).map((row) => ({
+  return rows.map((row) => ({
     id: row.id,
     branchId: row.branch_id,
     patientName: row.display_title ?? "Contacto sin identificar",
@@ -88,17 +96,23 @@ interface EscalationRow {
 }
 
 async function fetchEscalations(): Promise<Escalation[]> {
-  const { data, error } = await supabase
-    .from("escalations")
-    .select(
-      "id, branch_id, reason, trigger, status, summary, notified_at, last_patient_message_at, resumed_at, created_at, conversations(display_title, phone)",
-    )
-    .order("created_at", { ascending: false })
-    .limit(LIMIT)
-  if (error) throw error
+  const rows: EscalationRow[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("escalations")
+      .select(
+        "id, branch_id, reason, trigger, status, summary, notified_at, last_patient_message_at, resumed_at, created_at, conversations(display_title, phone)",
+      )
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, from + PAGE - 1)
+    if (error) throw error
+    rows.push(...((data ?? []) as unknown as EscalationRow[]))
+    if (!data || data.length < PAGE) break
+  }
 
   const now = Date.now()
-  return ((data ?? []) as unknown as EscalationRow[]).map((row) => {
+  return rows.map((row) => {
     const noticeAt = row.notified_at ?? row.created_at
     return {
       id: row.id,
