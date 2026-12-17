@@ -33,7 +33,7 @@ import { SwipeRow } from "./swipe-row"
 const FILTERS = [
   { id: "all", label: "Todos" },
   { id: "waiting-person", label: "Esperando" },
-  { id: "resumed", label: "Retomados" },
+  { id: "resumed", label: "Resueltos" },
 ] as const
 
 const TRIGGER_LABEL: Record<EscalationTrigger, string> = {
@@ -237,11 +237,11 @@ function EscalationRow({
                   {waiting ? (
                     <>
                       La recepción digital está en pausa en esta conversación y la retomará{" "}
-                      <span className="text-foreground">5 min después del último mensaje</span>.
+                      <span className="text-foreground">10 min después del último mensaje</span>.
                     </>
                   ) : (
                     <>
-                      La recepción digital retomó la conversación a las{" "}
+                      Resuelto: la recepción digital retomó la conversación a las{" "}
                       <span className="text-foreground">{e.resumedTime}</span>.
                     </>
                   )}

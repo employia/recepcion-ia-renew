@@ -220,10 +220,10 @@ export function MetricsModule() {
             <Kpi
               icon={RefreshCw}
               tone="green"
-              label="Retomados por Valentina"
+              label="Resueltos"
               value={escalations.resumed}
               format={formatCount}
-              hint="Volvió a atender la conversación tras pasarla al equipo"
+              hint="Valentina retomó la conversación tras el equipo"
             />
           </div>
           <RankedList label="Por motivo" points={triggers} empty="Aún no hay escalamientos" colors={C} />

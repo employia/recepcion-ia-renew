@@ -127,7 +127,7 @@ const STATUS_LABEL: Record<string, string> = {
   "waiting-human": "Esperando humano",
   "human-attending": "Humano atendiendo",
   "waiting-person": "Esperando persona",
-  resumed: "Retomado",
+  resumed: "Resuelto",
 }
 
 export function StatusPill({ status, label }: { status: string; label?: string }) {
