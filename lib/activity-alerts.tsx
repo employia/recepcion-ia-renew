@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence, MotionConfig, motion } from "motion/react"
-import { CalendarClock, CalendarPlus, CalendarX, MessageSquareReply, X } from "lucide-react"
+import { CalendarClock, CalendarPlus, CalendarX, CheckCheck, MessageSquareReply, X } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSWRConfig } from "swr"
@@ -13,18 +13,29 @@ import { supabase } from "./supabase"
 import { useApp } from "./store"
 
 /**
- * Avisos de Actividad: mensajes de pacientes ya respondidos por Valentina, citas agendadas,
- * reprogramadas y canceladas. Son informativos: viven en la esquina inferior, con menor prioridad
- * que los avisos de escalamiento (lib/escalation-alerts.tsx), a los que nunca reemplazan ni tapan.
+ * Avisos de Actividad. Son informativos: viven en la esquina inferior, con menor prioridad que los
+ * avisos de escalamiento (lib/escalation-alerts.tsx), a los que nunca reemplazan ni tapan.
  * Se quitan solos a los 12 s o con la X. Solo leen la base; no modifican datos.
+ *
+ * Mensajes de Valentina agrupados en lotes:
+ * - Ventana: 1 min sin mensajes nuevos de pacientes (contado desde el último mensaje del paciente).
+ *   Aviso «Valentina respondió X mensajes». Cuenta todas las respuestas, incluidas las de
+ *   conversaciones que terminaron escaladas.
+ * - Tope: 5 min desde el primer mensaje del lote, aunque la ventana no se haya cumplido.
+ *   Aviso «Valentina se encargó de X conversaciones con éxito». No cuenta las conversaciones
+ *   que terminaron escaladas; si todas terminaron escaladas, no hay aviso.
+ * Un solo mensaje también espera la ventana.
  */
 
 const TIME_ZONE = "America/Santo_Domingo"
 const LIFETIME_MS = 12_000
 const MAX_VISIBLE = 3
+const WINDOW_MS = 60_000
+const CAP_MS = 5 * 60_000
+const NAMES_SHOWN = 3
 const EXIT_EASE = [0.4, 0, 1, 1] as const
 
-type ActivityKind = "reply" | "booked" | "rescheduled" | "cancelled"
+type ActivityKind = "window" | "cap" | "booked" | "rescheduled" | "cancelled"
 
 interface ActivityItem {
   key: string
@@ -62,8 +73,21 @@ interface KnownAppointment {
   reschedules: number
 }
 
+interface Batch {
+  /** Momento del primer mensaje del lote (paciente o respuesta). */
+  startedAt: string
+  /** Momento de la última respuesta de Valentina en el lote. */
+  lastReplyAt: string | null
+  replies: number
+  /** Conversaciones con respuesta en el lote; el nombre se resuelve al enviar el aviso. */
+  conversations: Set<string>
+  windowTimer: number | null
+  capTimer: number | null
+}
+
 const ICON: Record<ActivityKind, LucideIcon> = {
-  reply: MessageSquareReply,
+  window: MessageSquareReply,
+  cap: CheckCheck,
   booked: CalendarPlus,
   rescheduled: CalendarClock,
   cancelled: CalendarX,
@@ -98,30 +122,45 @@ async function patientName(conversationId: string | null): Promise<string> {
   return (data as { display_title: string | null } | null)?.display_title ?? UNKNOWN_PATIENT
 }
 
-/** Mensaje de Valentina: busca cuándo llegó el mensaje del paciente al que responde. */
-async function replyDraft(row: MessageRow): Promise<ActivityDraft> {
-  const [name, inbound] = await Promise.all([
-    patientName(row.conversation_id),
-    supabase
-      .from("messages")
-      .select("created_at")
-      .eq("conversation_id", row.conversation_id)
-      .eq("actor", "patient")
-      .eq("direction", "inbound")
-      .lte("created_at", row.created_at)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ])
-  const received = (inbound.data as { created_at: string } | null)?.created_at
+/** Resumen de un lote cerrado: decide el texto según la regla que lo cerró. */
+async function batchDraft(kind: "window" | "cap", batch: Batch): Promise<ActivityDraft | null> {
+  const ids = [...batch.conversations]
+  const { data } = await supabase
+    .from("escalations")
+    .select("conversation_id")
+    .in("conversation_id", ids)
+    .gte("created_at", batch.startedAt)
+  const escalated = new Set((data ?? []).map((r: { conversation_id: string }) => r.conversation_id))
+
+  const named = await Promise.all(ids.map(async (id) => ({ id, name: await patientName(id) })))
+  const successful = named.filter((c) => !escalated.has(c.id))
+
+  if (kind === "cap" && successful.length === 0) return null
+
+  const shown = kind === "window" ? named : successful
+  const names = [...new Set(shown.map((c) => c.name))]
+  const listed =
+    names.slice(0, NAMES_SHOWN).join(", ") + (names.length > NAMES_SHOWN ? ` y ${names.length - NAMES_SHOWN} más` : "")
+  const range = `de ${clock(batch.startedAt)} a ${clock(batch.lastReplyAt ?? batch.startedAt)}`
+  const now = clock(new Date().toISOString())
+
+  if (kind === "window") {
+    const n = batch.replies
+    return {
+      kind: "window",
+      title: `Valentina respondió ${n} ${n === 1 ? "mensaje" : "mensajes"}`,
+      patientName: listed,
+      detail: range,
+      time: now,
+    }
+  }
+  const n = successful.length
   return {
-    kind: "reply",
-    title: "Mensaje nuevo · respondido por Valentina",
-    patientName: name,
-    detail: received
-      ? `Recibido ${clock(received)} · respondido ${clock(row.created_at)}`
-      : `Respondido ${clock(row.created_at)}`,
-    time: clock(row.created_at),
+    kind: "cap",
+    title: `Valentina se encargó de ${n} ${n === 1 ? "conversación" : "conversaciones"} con éxito`,
+    patientName: listed,
+    detail: range,
+    time: now,
   }
 }
 
@@ -158,12 +197,60 @@ export function ActivityAlerts() {
   useEffect(() => {
     if (!session) return
     let active = true
-    const refreshReply = () => {
+    let batch: Batch | null = null
+
+    const refreshMessages = () => {
       void mutate(SWR_KEYS.metrics)
       void mutate(SWR_KEYS.conversations)
     }
     const refreshAppointment = () => {
       void mutate(SWR_KEYS.metrics)
+    }
+
+    const armWindow = (b: Batch) => {
+      if (b.windowTimer !== null) window.clearTimeout(b.windowTimer)
+      b.windowTimer = window.setTimeout(() => flush(b, "window"), WINDOW_MS)
+    }
+
+    const openBatch = (startedAt: string): Batch => {
+      const b: Batch = {
+        startedAt,
+        lastReplyAt: null,
+        replies: 0,
+        conversations: new Set(),
+        windowTimer: null,
+        capTimer: window.setTimeout(() => flush(b, "cap"), CAP_MS),
+      }
+      batch = b
+      return b
+    }
+
+    // Cierra el lote: limpia sus temporizadores y, si tuvo respuestas, envía el aviso.
+    const flush = (b: Batch, kind: "window" | "cap") => {
+      if (batch !== b) return
+      batch = null
+      if (b.windowTimer !== null) window.clearTimeout(b.windowTimer)
+      if (b.capTimer !== null) window.clearTimeout(b.capTimer)
+      if (b.replies === 0) return
+      void batchDraft(kind, b).then((draft) => {
+        if (draft && active) show(draft)
+      })
+    }
+
+    // Mensaje de paciente: reinicia la ventana (desde el último mensaje del paciente).
+    const onPatientMessage = (row: MessageRow) => {
+      const b = batch ?? openBatch(row.created_at)
+      armWindow(b)
+    }
+
+    // Respuesta de Valentina: se suma al lote abierto (o abre uno si no lo hay).
+    const onReply = (row: MessageRow) => {
+      const created = batch === null
+      const b = batch ?? openBatch(row.created_at)
+      if (created) armWindow(b)
+      b.replies += 1
+      b.lastReplyAt = row.created_at
+      b.conversations.add(row.conversation_id)
     }
 
     // Línea base de las citas existentes; no pisa lo que llegue por realtime mientras tanto.
@@ -182,11 +269,10 @@ export function ActivityAlerts() {
       .channel("activity-live")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
         const row = payload.new as unknown as MessageRow
-        if (row.actor !== "valentina" || row.direction !== "outbound") return
-        refreshReply()
-        void replyDraft(row).then((draft) => {
-          if (active) show(draft)
-        })
+        if (row.actor === "patient" && row.direction === "inbound") onPatientMessage(row)
+        else if (row.actor === "valentina" && row.direction === "outbound") onReply(row)
+        else return
+        refreshMessages()
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "appointments" }, (payload) => {
         const row = payload.new as unknown as AppointmentRow
@@ -219,6 +305,11 @@ export function ActivityAlerts() {
 
     return () => {
       active = false
+      if (batch) {
+        if (batch.windowTimer !== null) window.clearTimeout(batch.windowTimer)
+        if (batch.capTimer !== null) window.clearTimeout(batch.capTimer)
+        batch = null
+      }
       void supabase.removeChannel(channel)
     }
   }, [session, mutate, show])
