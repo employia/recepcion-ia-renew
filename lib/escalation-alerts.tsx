@@ -5,6 +5,7 @@ import { UserRoundCheck, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSWRConfig } from "swr"
 import { Thumb } from "@/components/shell/employee-avatar"
+import { setEscalationVisible } from "./alert-priority"
 import { EMPLOYEES } from "./employees"
 import { SWR_KEYS, useEscalations } from "./hooks"
 import { tween } from "./motion"
@@ -127,6 +128,13 @@ export function EscalationAlerts() {
     setAlert((prev) => (prev?.escalation.id === id ? null : prev))
     writeStore(dismissInStore(readStore(), id))
   }, [])
+
+  // Avisa a los avisos de actividad (lib/activity-alerts.tsx) de que este tiene prioridad.
+  const isVisible = alert !== null
+  useEffect(() => {
+    setEscalationVisible(isVisible)
+    return () => setEscalationVisible(false)
+  }, [isVisible])
 
   // Móvil: el aviso ocupa el hueco entre el botón de menú (izquierda) y el «?» de FAQs (derecha).
   // PC: arriba a la derecha.

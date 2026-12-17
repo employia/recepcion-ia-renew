@@ -5,17 +5,24 @@ import { CalendarClock, CalendarPlus, CalendarX, CheckCheck, MessageSquareReply,
 import type { LucideIcon } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSWRConfig } from "swr"
+import { Thumb } from "@/components/shell/employee-avatar"
+import { useEscalationVisible } from "./alert-priority"
 import { clock } from "./data-service"
-import { BRANCHES, NO_BRANCH_LABEL } from "./employees"
+import { BRANCHES, EMPLOYEES, NO_BRANCH_LABEL } from "./employees"
+import { VISIBLE_MS } from "./escalation-alert-logic"
 import { SWR_KEYS } from "./hooks"
 import { tween } from "./motion"
 import { supabase } from "./supabase"
 import { useApp } from "./store"
+import type { Employee, EmployeeId, ModuleId, ModuleSection } from "./types"
 
 /**
- * Avisos de Actividad. Son informativos: viven en la esquina inferior, con menor prioridad que los
- * avisos de escalamiento (lib/escalation-alerts.tsx), a los que nunca reemplazan ni tapan.
- * Se quitan solos a los 12 s o con la X. Solo leen la base; no modifican datos.
+ * Avisos de Actividad. Mismo lugar, mismo diseño y mismo tiempo en pantalla (15 s) que el aviso de
+ * escalamiento (lib/escalation-alerts.tsx): uno a la vez, arriba. La jerarquía la manda el
+ * escalamiento: mientras uno está visible, los de actividad esperan en cola, y si llega uno de
+ * escalamiento con un aviso de actividad a la vista, este cede el lugar y vuelve después.
+ * Cada aviso lleva la foto del empleado de su área: Valentina (mensajes) o Elena (citas).
+ * Solo leen la base; no modifican datos.
  *
  * Mensajes de Valentina agrupados en lotes:
  * - Ventana: 1 min sin mensajes nuevos de pacientes (contado desde el último mensaje del paciente).
@@ -31,8 +38,7 @@ import { useApp } from "./store"
  */
 
 const TIME_ZONE = "America/Santo_Domingo"
-const LIFETIME_MS = 12_000
-const MAX_VISIBLE = 3
+const MAX_QUEUE = 5
 const WINDOW_MS = 60_000
 const CAP_MS = 5 * 60_000
 const STALE_MS = 10 * 60_000
@@ -45,13 +51,18 @@ type ActivityKind = "window" | "cap" | "booked" | "rescheduled" | "cancelled"
 interface ActivityItem {
   key: string
   kind: ActivityKind
+  /** Empleado de esa área: su foto va en el aviso. */
+  employeeId: EmployeeId
   title: string
+  /** Segunda línea: paciente(s) y, en citas, la hora exacta. */
   patientName: string
+  /** Tercera línea. */
   detail: string
-  time: string
+  /** Dónde abre el aviso al tocarlo. */
+  target: { module: Exclude<ModuleId, "office" | "account">; section?: ModuleSection }
 }
 
-type ActivityDraft = Omit<ActivityItem, "key">
+type ActivityDraft = Omit<ActivityItem, "key" | "employeeId" | "target">
 
 interface MessageRow {
   conversation_id: string
@@ -204,8 +215,7 @@ async function batchDraft(kind: "window" | "cap", batch: Batch): Promise<Activit
   const names = [...new Set(shown.map((c) => c.name))]
   const listed =
     names.slice(0, NAMES_SHOWN).join(", ") + (names.length > NAMES_SHOWN ? ` y ${names.length - NAMES_SHOWN} más` : "")
-  const range = `de ${clock(batch.startedAt)} a ${clock(batch.lastReplyAt ?? batch.startedAt)}`
-  const now = clock(new Date().toISOString())
+  const lastReply = `Última respuesta ${clock(batch.lastReplyAt ?? batch.startedAt)}`
 
   if (kind === "window") {
     const n = batch.replies
@@ -213,8 +223,7 @@ async function batchDraft(kind: "window" | "cap", batch: Batch): Promise<Activit
       kind: "window",
       title: `Valentina respondió ${n} ${n === 1 ? "mensaje" : "mensajes"}`,
       patientName: listed,
-      detail: range,
-      time: now,
+      detail: lastReply,
     }
   }
   const n = successful.length
@@ -222,8 +231,7 @@ async function batchDraft(kind: "window" | "cap", batch: Batch): Promise<Activit
     kind: "cap",
     title: `Valentina se encargó de ${n} ${n === 1 ? "conversación" : "conversaciones"} con éxito`,
     patientName: listed,
-    detail: range,
-    time: now,
+    detail: lastReply,
   }
 }
 
@@ -235,16 +243,17 @@ async function appointmentDraft(kind: "booked" | "rescheduled" | "cancelled", ro
   return {
     kind,
     title: APPOINTMENT_TITLE[kind],
-    patientName: name,
+    patientName: `${name} · ${clock(kind === "booked" ? row.created_at : row.updated_at)}`,
     detail: [place, schedule].filter(Boolean).join(" · "),
-    time: clock(kind === "booked" ? row.created_at : row.updated_at),
   }
 }
 
 export function ActivityAlerts() {
   const { session } = useApp()
   const { mutate } = useSWRConfig()
+  const { openModule } = useApp()
   const [items, setItems] = useState<ActivityItem[]>([])
+  const escalationVisible = useEscalationVisible()
   // Último estado conocido de cada cita: realtime no envía el valor anterior en un UPDATE.
   const known = useRef(new Map<string, KnownAppointment>())
 
@@ -252,9 +261,18 @@ export function ActivityAlerts() {
     setItems((prev) => prev.filter((i) => i.key !== key))
   }, [])
 
+  // Cola: se muestra uno a la vez, en orden de llegada. Si se acumulan más de MAX_QUEUE, se
+  // descartan los más viejos.
   const show = useCallback((draft: ActivityDraft) => {
+    const isAppointment = draft.kind === "booked" || draft.kind === "rescheduled" || draft.kind === "cancelled"
     const key = `${draft.kind}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-    setItems((prev) => [{ ...draft, key }, ...prev].slice(0, MAX_VISIBLE))
+    const item: ActivityItem = {
+      ...draft,
+      key,
+      employeeId: isAppointment ? "elena" : "valentina",
+      target: isAppointment ? { module: "metrics", section: "metrics-appointments" } : { module: "conversations" },
+    }
+    setItems((prev) => [...prev, item].slice(-MAX_QUEUE))
   }, [])
 
   useEffect(() => {
@@ -422,49 +440,72 @@ export function ActivityAlerts() {
     }
   }, [session, mutate, show])
 
+  // Mismo contenedor que el aviso de escalamiento. Móvil: el hueco entre el botón de menú
+  // (izquierda) y el «?» de FAQs (derecha). PC: arriba a la derecha.
+  const current = escalationVisible ? null : (items[0] ?? null)
   return (
     <MotionConfig reducedMotion="user">
-      <div className="pointer-events-none fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[70] flex flex-col items-center gap-2 md:left-auto md:right-4 md:items-end">
-        <AnimatePresence initial={false}>
-          {items.map((item) => (
-            <ActivityCard key={item.key} item={item} onClose={dismiss} />
-          ))}
+      <div className="pointer-events-none fixed left-[4.25rem] right-[4.25rem] top-3 z-[80] mt-[env(safe-area-inset-top,0px)] flex flex-col items-center md:inset-x-3 md:top-[max(0.75rem,env(safe-area-inset-top))] md:mt-0 md:items-end md:pr-4">
+        <AnimatePresence initial={false} mode="wait">
+          {current ? (
+            <ActivityCard
+              key={current.key}
+              item={current}
+              onOpen={() => {
+                dismiss(current.key)
+                openModule(current.target.module, current.target.section)
+              }}
+              onClose={() => dismiss(current.key)}
+            />
+          ) : null}
         </AnimatePresence>
       </div>
     </MotionConfig>
   )
 }
 
-function ActivityCard({ item, onClose }: { item: ActivityItem; onClose: (key: string) => void }) {
-  const close = useCallback(() => onClose(item.key), [onClose, item.key])
-
+function ActivityCard({ item, onOpen, onClose }: { item: ActivityItem; onOpen: () => void; onClose: () => void }) {
+  // Mismo tiempo en pantalla que el aviso de escalamiento.
   useEffect(() => {
-    const t = window.setTimeout(close, LIFETIME_MS)
+    const t = window.setTimeout(onClose, VISIBLE_MS)
     return () => window.clearTimeout(t)
-  }, [close])
+  }, [onClose])
 
+  const employee = EMPLOYEES.find((e) => e.id === item.employeeId) as Employee
   const Icon = ICON[item.kind]
   return (
     <motion.div
       role="status"
       aria-live="polite"
-      layout
-      initial={{ opacity: 0, y: 12, scale: 0.98 }}
+      initial={{ opacity: 0, y: -12, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1, transition: tween.base }}
-      exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.16, ease: EXIT_EASE } }}
-      className="pointer-events-auto flex w-full items-start gap-2.5 rounded-2xl border border-border bg-card p-3 text-foreground shadow-float md:max-w-sm"
+      exit={{ opacity: 0, y: -8, scale: 0.98, transition: { duration: 0.16, ease: EXIT_EASE } }}
+      className="pointer-events-auto flex w-full items-center gap-2 rounded-2xl border border-border bg-card py-1.5 pl-2.5 pr-1 text-foreground shadow-float md:max-w-sm md:items-start md:gap-3 md:p-3.5"
     >
-      <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
+      {/* Miniatura: más pequeña en móvil y oculta en pantallas muy angostas para dejar sitio al texto. */}
+      <span className="hidden shrink-0 min-[400px]:block md:hidden">
+        <Thumb employee={employee} size={34} badge />
+      </span>
+      <span className="hidden shrink-0 md:block">
+        <Thumb employee={employee} size={40} badge />
+      </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold leading-4 md:text-sm">{item.title}</p>
-        <p className="mt-0.5 truncate text-xs leading-4 text-muted-foreground">{item.patientName}</p>
-        <p className="mt-1 text-xs leading-4">{item.detail}</p>
-        <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{item.time}</p>
+        <button
+          onClick={onOpen}
+          className="block min-h-11 w-full rounded-lg py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-0 md:py-0"
+        >
+          <span className="flex items-center gap-1.5 text-[13px] font-semibold leading-4 md:text-sm">
+            <Icon aria-hidden className="h-3.5 w-3.5 shrink-0 text-brand-ink md:h-4 md:w-4" />
+            <span className="truncate">{item.title}</span>
+          </span>
+          <span className="mt-0.5 block truncate text-xs leading-4 text-muted-foreground">{item.patientName}</span>
+          <span className="block truncate text-xs leading-4 md:mt-1 md:line-clamp-2 md:whitespace-normal">{item.detail}</span>
+        </button>
       </div>
       <button
-        onClick={close}
+        onClick={onClose}
         aria-label="Cerrar aviso"
-        className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-mr-1 md:-mt-1 md:h-9 md:w-9 md:self-start"
       >
         <X aria-hidden className="h-4 w-4" />
       </button>
