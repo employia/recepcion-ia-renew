@@ -147,6 +147,8 @@ export interface MetricsData {
   }
   performance: {
     attended: number | null
+    /** Conversations Valentina replied to that were never escalated to Renew. */
+    unescalated: number | null
     errors: number | null
   }
   escalations: {

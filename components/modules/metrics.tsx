@@ -142,7 +142,7 @@ export function MetricsModule() {
               Últimos 30 días
             </span>
           </div>
-          <Hero chats={activity.conversations} attended={performance.attended} />
+          <Hero chats={activity.conversations} unescalated={performance.unescalated} />
         </Block>
 
         <Block title="Mensajes de pacientes">
@@ -403,7 +403,7 @@ function AnimatedNumber({ value, format }: { value: number | null; format: (n: n
 }
 
 /** The headline: how many conversations came in, with the WhatsApp mark. */
-function Hero({ chats, attended }: { chats: number | null; attended: number | null }) {
+function Hero({ chats, unescalated }: { chats: number | null; unescalated: number | null }) {
   return (
     <div className="flex items-center justify-between gap-4 rounded-2xl border border-green/25 bg-gradient-to-br from-green/10 via-card to-card p-4">
       <div className="min-w-0">
@@ -412,7 +412,7 @@ function Hero({ chats, attended }: { chats: number | null; attended: number | nu
           <AnimatedNumber value={chats} format={formatCount} />
         </p>
         <p className="mt-1.5 text-xs leading-4 text-muted-foreground">
-          {attended === null ? "Pacientes que escribieron" : `Valentina atendió ${attended.toLocaleString("es")}`}
+          {unescalated == null ? "Pacientes que escribieron" : `Sin escalar a Renew ${unescalated.toLocaleString("es")}`}
         </p>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
