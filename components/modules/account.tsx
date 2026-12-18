@@ -51,15 +51,22 @@ export function AccountModule() {
 
   return (
     <div className="space-y-6">
-      {/* Organization */}
-      <div className="flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/renew-symbol.svg" alt="" aria-hidden className="h-14 w-auto shrink-0" />
-        <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">Organización</p>
-          <p className="truncate font-serif text-2xl font-medium tracking-tight">Renew</p>
+      {/* Organization: title, then one row with the RENEW wordmark (left) and the symbol (right) */}
+      <section aria-labelledby="org-title" className="space-y-2.5">
+        <h3 id="org-title" className="text-sm font-semibold">
+          Organización
+        </h3>
+        <div className="flex min-h-[72px] items-center justify-between gap-4 border-y border-border/60 py-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/renew-wordmark.webp"
+            alt="Renew"
+            className="h-7 w-auto shrink-0 dark:brightness-0 dark:invert"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/renew-symbol.svg" alt="" aria-hidden className="h-11 w-auto shrink-0" />
         </div>
-      </div>
+      </section>
 
       <div className="space-y-2.5">
         <Field label="Producto" value="Recepción Digital" />
