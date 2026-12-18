@@ -12,6 +12,8 @@ export const SWR_KEYS = {
   conversations: "conversations",
   escalations: "escalations",
   metrics: "metrics",
+  notifications: "notifications",
+  notificationsSeen: "notifications-seen",
 } as const
 
 export function useConversations() {

@@ -34,7 +34,7 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // sw.js es solo el archivo de limpieza de workers antiguos: debe revisarse siempre.
+      // sw.js (notificaciones push) debe revisarse siempre, para que las actualizaciones lleguen al instante.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
     ]
   },

@@ -5,7 +5,7 @@
 /** Sections of a dashboard that can be opened directly. */
 export type ModuleSection = "metrics-appointments"
 
-export type ModuleId = "office" | "conversations" | "escalations" | "metrics" | "account"
+export type ModuleId = "office" | "conversations" | "escalations" | "metrics" | "notifications" | "account"
 
 export type EmployeeId = "valentina" | "carlos" | "elena" | "steven"
 

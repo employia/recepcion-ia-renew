@@ -14,6 +14,7 @@ import { ScrollToEnd } from "./scroll-to-end"
 import { ConversationsModule } from "@/components/modules/conversations"
 import { EscalationsModule } from "@/components/modules/escalations"
 import { MetricsModule } from "@/components/modules/metrics"
+import { NotificationsModule } from "@/components/modules/notifications"
 import { AccountModule } from "@/components/modules/account"
 
 function ModuleBody({ id }: { id: ModuleId }) {
@@ -24,6 +25,8 @@ function ModuleBody({ id }: { id: ModuleId }) {
       return <EscalationsModule />
     case "metrics":
       return <MetricsModule />
+    case "notifications":
+      return <NotificationsModule />
     case "account":
       return <AccountModule />
     default:

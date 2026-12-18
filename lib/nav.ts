@@ -1,4 +1,4 @@
-import { BarChart3, Building2, MessagesSquare, Settings, UserRoundCheck, type LucideIcon } from "lucide-react"
+import { BarChart3, Bell, Building2, MessagesSquare, Settings, UserRoundCheck, type LucideIcon } from "lucide-react"
 import type { EmployeeId, ModuleId } from "./types"
 
 export interface NavItem {
@@ -37,6 +37,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: BarChart3,
     owner: "carlos",
     subtitle: "Cifras de la recepción",
+  },
+  {
+    id: "notifications",
+    label: "Notificaciones",
+    description: "Historial de avisos del equipo",
+    icon: Bell,
+    subtitle: "Todo lo que le hemos avisado",
   },
 ]
 

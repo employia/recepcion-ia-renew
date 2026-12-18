@@ -10,6 +10,7 @@ const REFRESH_KEY: Partial<Record<ModuleId, string>> = {
   conversations: SWR_KEYS.conversations,
   escalations: SWR_KEYS.escalations,
   metrics: SWR_KEYS.metrics,
+  notifications: SWR_KEYS.notifications,
 }
 
 /** Keeps the feedback visible long enough to be seen when the data arrives instantly. */

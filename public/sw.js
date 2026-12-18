@@ -1,9 +1,11 @@
-/* Recepción Digital · limpieza de service worker
+/* Recepción Digital · service worker de notificaciones del sistema
  *
- * La app ya no usa service worker. Este archivo existe solo para que los
- * navegadores que instalaron una versión anterior se la quiten solos: borra
- * sus cachés, se da de baja y recarga las pestañas abiertas.
- * No intercepta ninguna petición: todo va directo a la red.
+ * Solo atiende notificaciones push. NO intercepta peticiones (no hay `fetch`): todo va directo a la
+ * red, igual que antes. Al activarse borra los cachés de versiones antiguas de la app.
+ *
+ * Regla de avisos: si la app está a la vista, el aviso y el sonido salen dentro de la app y aquí no
+ * se muestra nada (evita el doble aviso). Si la app está cerrada, en segundo plano o con la pantalla
+ * bloqueada, se muestra la notificación del sistema (con el sonido del sistema).
  */
 self.addEventListener("install", () => {
   self.skipWaiting()
@@ -18,17 +20,63 @@ self.addEventListener("activate", (event) => {
       } catch {
         // Nada que limpiar.
       }
-      try {
-        await self.registration.unregister()
-      } catch {
-        // Ya estaba dado de baja.
+      await self.clients.claim()
+    })(),
+  )
+})
+
+function openUrl(module, section) {
+  const params = new URLSearchParams({ open: module || "notifications" })
+  if (section) params.set("section", section)
+  return `/?${params.toString()}`
+}
+
+self.addEventListener("push", (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = { title: "Recepción Digital", body: event.data ? event.data.text() : "" }
+  }
+
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      if (windows.some((w) => w.visibilityState === "visible")) return
+
+      const urgent = Boolean(data.urgent)
+      await self.registration.showNotification(data.title || "Recepción Digital", {
+        body: data.body || "",
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        tag: data.id || undefined,
+        timestamp: data.createdAt ? Date.parse(data.createdAt) || Date.now() : Date.now(),
+        requireInteraction: urgent,
+        vibrate: urgent ? [200, 100, 200, 100, 200] : [120, 60, 120],
+        data: { module: data.module, section: data.section, url: openUrl(data.module, data.section) },
+      })
+    })(),
+  )
+})
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close()
+  const { module, section, url } = event.notification.data || {}
+
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      const target = windows.find((w) => w.visibilityState === "visible") || windows[0]
+      if (target) {
+        try {
+          await target.focus()
+        } catch {
+          // El navegador puede negar el foco; el mensaje igual llega.
+        }
+        target.postMessage({ type: "renew:open-module", module, section })
+        return
       }
-      try {
-        const windows = await self.clients.matchAll({ type: "window" })
-        await Promise.all(windows.map((client) => client.navigate(client.url).catch(() => undefined)))
-      } catch {
-        // Si no se puede recargar, la próxima visita ya carga sin worker.
-      }
+      await self.clients.openWindow(url || "/")
     })(),
   )
 })
