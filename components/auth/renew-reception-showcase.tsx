@@ -50,7 +50,8 @@ export function RenewReceptionShowcase() {
         style={{ containerType: "inline-size", aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
       >
         <div className="relative h-full w-full font-sans" style={{ color: NAVY }}>
-          {/* Logotipo (completo, con lema) */}
+          {/* Logotipo (completo, con lema) + su línea divisora de 2 px (una sola pieza: se mueven y se escalan juntos).
+              Las medidas de la línea están en el espacio local del logo (posición visual original: x=331, y=12, 150 px de largo). */}
           <div data-piece="logo" style={at("logo")}>
             <Image
               src="/images/renew-logo-full.webp"
@@ -60,21 +61,29 @@ export function RenewReceptionShowcase() {
               draggable={false}
               style={{ width: "100%", height: "auto", display: "block" }}
             />
-          </div>
-
-          {/* Divisor de 2 px + ícono de WhatsApp (una sola pieza, independiente del logo) */}
-          <div data-piece="whatsapp" style={at("whatsapp")}>
             <span
               aria-hidden
-              style={{ position: "absolute", left: 0, top: 0, width: "2px", height: "100%", borderRadius: "1px", background: "#c9cdd6" }}
+              style={{
+                position: "absolute",
+                left: u(313.76),
+                top: u(30.28),
+                width: "2.46px",
+                height: u(137.7),
+                borderRadius: "1px",
+                background: "#c9cdd6",
+              }}
             />
+          </div>
+
+          {/* Ícono de WhatsApp (pieza independiente del logo y de su línea) */}
+          <div data-piece="whatsapp" style={at("whatsapp")}>
             <Image
               src="/images/whatsapp-icon.webp"
               alt="WhatsApp"
               width={182}
               height={182}
               draggable={false}
-              style={{ position: "absolute", left: u(32), top: "50%", width: u(88), height: u(88), transform: "translateY(-50%)" }}
+              style={{ display: "block", width: "100%", height: "100%" }}
             />
           </div>
 

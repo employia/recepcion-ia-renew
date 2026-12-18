@@ -5,10 +5,10 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefOb
 
 /**
  * MODO EDICIÓN del login (`?editar=1` en la URL).
- * Hay 4 piezas movibles, cada una es un solo bloque:
+ * Hay 8 piezas movibles, cada una es un solo bloque:
  *  - titular:  la frase "La Recepción Digital que responde cada mensaje"
- *  - logo:     el logo de Renew (esquina superior izquierda)
- *  - whatsapp: el divisor de 2 px + el ícono de WhatsApp (una sola pieza, separada del logo)
+ *  - logo:     el logo de Renew (esquina superior izquierda) junto con su línea divisora de 2 px (se mueven y se escalan juntos)
+ *  - whatsapp: solo el ícono de WhatsApp (separado del logo y de la línea)
  *  - conjunto: fotos del equipo, espacio Renew, sello ISO, tarjeta de agenda e insignia
  *  - caras:      las caras de los empleados
  *  - frase:      "tu equipo ya está trabajando"
@@ -28,8 +28,8 @@ type Offset = { dx: number; dy: number; s: number }
 
 export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: number; h?: number; z: number; s: number }> = {
   titular: { label: "Frase principal", x: 9, y: 8, z: 5, s: 1.21 },
-  logo: { label: "Logo Renew", x: -11, y: -21, w: 290, z: 7, s: 1.09 },
-  whatsapp: { label: "Línea + WhatsApp", x: 331, y: 12, w: 120, h: 112, z: 6, s: 1.34 },
+  logo: { label: "Logo Renew + línea divisora", x: -11, y: -21, w: 290, z: 7, s: 1.09 },
+  whatsapp: { label: "Ícono de WhatsApp", x: 374, y: 28, w: 88, h: 88, z: 6, s: 1.34 },
   conjunto: { label: "Conjunto de fotos", x: 555, y: 66, w: 629, h: 697, z: 4, s: 1.14 },
   caras: { label: "Caras del equipo", x: 43, y: 5, z: 3, s: 1.17 },
   frase: { label: "Frase «tu equipo ya está trabajando»", x: 41, y: 8, z: 2, s: 1.13 },
