@@ -412,6 +412,11 @@
     --lm-foot-text: 18px;
   }
 }
+.login-form-card {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 26px -14px rgb(32 48 112 / 0.28);
+}
 /* El formulario hereda del editor de layout de PC un scale(1.06), un desplazamiento y un z-index
    (estilos en línea). En móvil se anulan: el formulario no se agranda, no se sale del margen y su
    sombra no tapa el pie. Sombra más corta y tintada de azul Renew. */

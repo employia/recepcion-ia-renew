@@ -134,7 +134,7 @@ function LoginScreenInner() {
   }
 
   const inputClass = (invalid: boolean) =>
-    `w-full rounded-full border bg-secondary/60 px-5 py-[var(--lm-field-py)] text-sm outline-none transition disabled:opacity-60 focus:ring-4 lg:rounded-xl lg:bg-background lg:px-3.5 lg:py-2.5 ${
+    `w-full rounded-full border bg-secondary/60 px-5 py-[var(--lm-field-py)] text-sm outline-none transition disabled:opacity-60 focus:ring-4 lg:rounded-md ${
       invalid
         ? "border-destructive focus:border-destructive focus:ring-destructive/10"
         : "border-input focus:border-ring focus:ring-ring/10"
@@ -230,10 +230,10 @@ function LoginScreenInner() {
           noValidate
           data-piece="formulario"
           style={at("formulario")}
-          className="login-form-m mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-3xl border border-border/60 bg-card p-[var(--lm-card-p)] shadow-float max-lg:max-w-[348px] lg:mt-8 lg:space-y-5 lg:rounded-2xl lg:border-border lg:p-8 [@media(max-height:680px)]:lg:mt-4"
+          className="login-form-m mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-3xl border border-border/60 bg-card p-[var(--lm-card-p)] login-form-card max-w-[348px] lg:mt-8 [@media(max-height:680px)]:lg:mt-4"
         >
           <div className="space-y-1.5">
-            <label htmlFor="email" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:pl-0 lg:text-sm">
+            <label htmlFor="email" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground">
               <Mail aria-hidden className="h-4 w-4 text-primary/70" />
               Correo electrónico
             </label>
@@ -266,7 +266,7 @@ function LoginScreenInner() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="password" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground lg:pl-0 lg:text-sm">
+            <label htmlFor="password" className="flex items-center gap-2 pl-1 text-[13px] font-medium text-foreground">
               <Lock aria-hidden className="h-4 w-4 text-primary/70" />
               Contraseña
             </label>
@@ -289,7 +289,7 @@ function LoginScreenInner() {
                 onBlur={() => setCapsLock(false)}
                 aria-invalid={!!errors.password}
                 aria-describedby={errors.password ? "password-error" : capsLock ? "password-caps" : undefined}
-                className={`${inputClass(!!errors.password)} pr-12 lg:pr-11`}
+                className={`${inputClass(!!errors.password)} pr-12`}
                 placeholder="••••••••"
               />
               <button
@@ -298,7 +298,7 @@ function LoginScreenInner() {
                 disabled={loading}
                 aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                 aria-pressed={showPassword}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted-foreground lg:right-1.5 lg:rounded-lg transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted-foreground lg:rounded-md transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -325,7 +325,7 @@ function LoginScreenInner() {
           <button
             type="submit"
             disabled={loading}
-            className="press group flex min-h-[var(--lm-btn)] w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-[15px] font-semibold text-primary-foreground shadow-[0_10px_22px_-8px_rgb(32_48_112/0.55)] hover:opacity-90 disabled:opacity-70 lg:min-h-11 lg:rounded-xl lg:py-2.5 lg:text-sm lg:shadow-none"
+            className="press group flex min-h-[var(--lm-btn)] w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-[15px] font-semibold text-primary-foreground shadow-[0_10px_22px_-8px_rgb(32_48_112/0.55)] hover:opacity-90 disabled:opacity-70 lg:rounded-md"
           >
             {loading ? (
               <>
@@ -343,7 +343,7 @@ function LoginScreenInner() {
 
           {/* Aviso de cookies. El enlace va a una página pública y estática (/cookies) en una pestaña nueva:
               no abre sesión, no recibe parámetros y no pierde lo que la persona ya escribió en el formulario. */}
-          <p className="text-balance text-center text-[11.5px] leading-snug text-muted-foreground lg:text-xs lg:leading-relaxed">
+          <p className="text-balance text-center text-[11.5px] leading-snug text-muted-foreground">
             Al continuar, confirmas conocer nuestra{" "}
             <a
               href={COOKIE_POLICY_PATH}
