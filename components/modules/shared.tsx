@@ -1,8 +1,11 @@
 "use client"
 
+import { useId } from "react"
+import type { KeyboardEvent, ReactNode } from "react"
+import { LayoutGroup, MotionConfig, motion } from "motion/react"
 import { Search, X } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
-import type { ReactNode } from "react"
+import { spring } from "@/lib/motion"
 
 export function SearchBox({
   value,
@@ -49,6 +52,92 @@ export interface ChipOption {
   id: string
   label: string
   count: number
+}
+
+/**
+ * Filtro segmentado en una sola pastilla, con el conteo arriba y la etiqueta debajo.
+ * Es el filtro estándar de los módulos (Conversaciones, Escalamientos): la opción activa
+ * es una tarjeta que se desliza entre opciones. Teclado: flechas, Inicio y Fin.
+ *
+ * - `label`: nombre accesible de la lista de pestañas.
+ * - `groupId`: identificador único por pantalla (aísla la animación de la tarjeta activa).
+ * - `columns`: ancho de cada columna (CSS `grid-template-columns`); por defecto, todas iguales.
+ */
+export function SegmentedFilter({
+  options,
+  value,
+  onChange,
+  label,
+  groupId,
+  columns,
+}: {
+  options: ChipOption[]
+  value: string
+  onChange: (id: string) => void
+  label: string
+  groupId: string
+  columns?: string
+}) {
+  const baseId = useId()
+  const hasActive = options.some((o) => o.id === value)
+
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return
+    e.preventDefault()
+    const current = options.findIndex((o) => o.id === value)
+    const next =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? options.length - 1
+          : (current + (e.key === "ArrowRight" ? 1 : -1) + options.length) % options.length
+    onChange(options[next].id)
+    document.getElementById(`${baseId}-${options[next].id}`)?.focus()
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <LayoutGroup id={groupId}>
+        <div
+          role="tablist"
+          aria-label={label}
+          onKeyDown={onKeyDown}
+          style={{ gridTemplateColumns: columns ?? `repeat(${options.length}, minmax(0, 1fr))` }}
+          className="grid gap-0.5 rounded-xl bg-secondary p-0.5"
+        >
+          {options.map((o, i) => {
+            const active = o.id === value
+            return (
+              <button
+                key={o.id}
+                id={`${baseId}-${o.id}`}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                // Si ninguna opción está activa (p. ej. se ven los archivados), la primera sigue siendo alcanzable con Tab.
+                tabIndex={active || (!hasActive && i === 0) ? 0 : -1}
+                onClick={() => onChange(o.id)}
+                className={`relative isolate flex min-h-12 min-w-0 flex-col items-center justify-center rounded-[10px] px-0.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId={`${groupId}-pill`}
+                    transition={spring.snappy}
+                    style={{ borderRadius: 10 }}
+                    className="absolute inset-0 -z-10 bg-card shadow-soft dark:bg-input"
+                  />
+                )}
+                <span className="text-[15px] font-semibold leading-5 tabular-nums">{o.count}</span>
+                <span className="max-w-full truncate text-xs font-medium leading-4 @max-[300px]/conv:text-[11px]">{o.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </LayoutGroup>
+    </MotionConfig>
+  )
 }
 
 /** Segmented filter chips with live counts. */

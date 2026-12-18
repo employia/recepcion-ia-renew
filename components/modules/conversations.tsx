@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react"
-import { LayoutGroup, MotionConfig, motion } from "motion/react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { MotionConfig, motion } from "motion/react"
 import {
   Archive,
   ArrowLeft,
@@ -16,9 +16,9 @@ import {
 import { useConversations } from "@/lib/hooks"
 import { useRecordManagement } from "@/lib/record-management"
 import { ArchivedButton, ArchivedList } from "./managed-records"
-import { fadeUp, spring } from "@/lib/motion"
+import { fadeUp } from "@/lib/motion"
 import { SwipeRow } from "./swipe-row"
-import { EmptyState, Initials, SearchBox, Skeleton, type ChipOption } from "./shared"
+import { EmptyState, Initials, SearchBox, SegmentedFilter, Skeleton } from "./shared"
 import type { Conversation, ConversationMessage, ConversationStatus } from "@/lib/types"
 
 const FILTERS = [
@@ -62,74 +62,6 @@ function StatusLabel({ status }: { status: ConversationStatus }) {
       <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${meta.dot}`} />
       <span className="truncate">{meta.label}</span>
     </span>
-  )
-}
-
-/* ---------- Filters ---------- */
-
-function FilterTabs({
-  options,
-  value,
-  onChange,
-}: {
-  options: ChipOption[]
-  value: string
-  onChange: (id: string) => void
-}) {
-  const baseId = useId()
-
-  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return
-    e.preventDefault()
-    const current = options.findIndex((o) => o.id === value)
-    const next =
-      e.key === "Home"
-        ? 0
-        : e.key === "End"
-          ? options.length - 1
-          : (current + (e.key === "ArrowRight" ? 1 : -1) + options.length) % options.length
-    onChange(options[next].id)
-    document.getElementById(`${baseId}-${options[next].id}`)?.focus()
-  }
-
-  return (
-    <LayoutGroup id="conversation-filters">
-      <div
-        role="tablist"
-        aria-label="Filtrar conversaciones"
-        onKeyDown={onKeyDown}
-        className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)] gap-0.5 rounded-xl bg-secondary p-0.5"
-      >
-        {options.map((o) => {
-          const active = o.id === value
-          return (
-            <button
-              key={o.id}
-              id={`${baseId}-${o.id}`}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              tabIndex={active ? 0 : -1}
-              onClick={() => onChange(o.id)}
-              className={`relative isolate flex min-h-12 min-w-0 flex-col items-center justify-center rounded-[10px] px-0.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="conversation-filter-pill"
-                  transition={spring.snappy}
-                  style={{ borderRadius: 10 }}
-                  className="absolute inset-0 -z-10 bg-card shadow-soft dark:bg-input"
-                />
-              )}
-              <span className="text-[15px] font-semibold leading-5 tabular-nums">{o.count}</span>
-              <span className="max-w-full truncate text-xs font-medium leading-4 @max-[300px]/conv:text-[11px]">{o.label}</span>
-            </button>
-          )
-        })}
-      </div>
-    </LayoutGroup>
   )
 }
 
@@ -421,7 +353,10 @@ export function ConversationsModule() {
                   }}
                 />
               </div>
-              <FilterTabs
+              <SegmentedFilter
+                label="Filtrar conversaciones"
+                groupId="conversation-filters"
+                columns="minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)"
                 options={options}
                 value={showArchived ? "" : filter}
                 onChange={(value) => {

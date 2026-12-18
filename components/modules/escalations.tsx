@@ -20,9 +20,9 @@ import { ArchivedButton, ArchivedList } from "./managed-records"
 import type { Escalation, EscalationTrigger } from "@/lib/types"
 import {
   EmptyState,
-  FilterChips,
   Initials,
   SearchBox,
+  SegmentedFilter,
   SkeletonList,
   Stat,
   StatusPill,
@@ -100,7 +100,9 @@ export function EscalationsModule() {
           </div>
           <ArchivedButton kind="escalation" active={showArchived} onClick={() => setShowArchived((v) => !v)} />
         </div>
-        <FilterChips
+        <SegmentedFilter
+          label="Filtrar escalamientos"
+          groupId="escalation-filters"
           options={options}
           value={showArchived ? "" : filter}
           onChange={(value) => {
