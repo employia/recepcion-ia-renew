@@ -49,7 +49,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Navegación",
     question: "¿Cómo navegar entre los diferentes módulos?",
     answer:
-      "Usa el menú lateral: Oficina, Conversaciones, Escalamientos, Métricas, Preguntas frecuentes y Configuración. En tablet y escritorio es una barra de iconos que se expande con el botón de arriba. En el teléfono se abre con el botón de menú, en la esquina superior.",
+      "Usa el menú lateral: Oficina, Conversaciones, Escalamientos, Métricas y Configuración. En tablet y escritorio es una barra de iconos que se expande con el botón de arriba. En el teléfono se abre con el botón de menú, en la esquina superior.",
     keywords: ["menu", "lateral", "secciones", "paneles", "ir"],
   },
   {
@@ -113,7 +113,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Métricas y alertas",
     question: "¿Dónde puedo consultar las alertas?",
     answer:
-      "Toca la campana junto a la barra del equipo (en el teléfono, arriba a la derecha): abre el historial de notificaciones y su número indica cuántas tienes sin leer. Ahí también activas el sonido y las notificaciones del sistema. Además, el número ámbar sobre Escalamientos en el menú indica cuántos casos esperan a una persona.",
+      "Todavía no hay un módulo de alertas independiente. Lo más cercano es Escalamientos: el número ámbar sobre su icono en el menú indica cuántos casos esperan a una persona. El estado Requiere atención de un empleado también avisa cuando hace falta intervenir.",
     keywords: ["avisos", "notificaciones", "escalamientos", "pendiente"],
   },
   {

@@ -1,13 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { CircleHelp, Menu } from "lucide-react"
+import { Menu } from "lucide-react"
 import { useApp } from "@/lib/store"
 import { useShellUi } from "@/lib/shell-ui"
 import { useEscalations } from "@/lib/hooks"
 import { NAV_ITEMS, SETTINGS_ITEM, type NavItem } from "@/lib/nav"
 import { useRecordManagement } from "@/lib/record-management"
-import { useHelp } from "./help-center"
+import { useUnreadCount } from "@/lib/notifications"
 
 /**
  * Main navigation. A 64px rail on tablet and desktop that expands to a fixed
@@ -19,7 +19,7 @@ export function AppSidebar() {
   const { navOpen, setNavOpen } = useShellUi()
   const { data: escalations } = useEscalations()
   const { records } = useRecordManagement()
-  const help = useHelp()
+  const unread = useUnreadCount()
   // Hover-to-expand (desktop with a mouse): pointing at the rail or any icon
   // opens it as an overlay, leaving closes it. `navOpen` stays the pinned state.
   const [hoverOpen, setHoverOpen] = useState(false)
@@ -78,7 +78,9 @@ export function AppSidebar() {
   function renderItem(item: NavItem) {
     const active = item.id === "office" ? activeModule === null : activeModule === item.id
     const Icon = item.icon
-    const badge = item.id === "escalations" ? waiting : 0
+    const badge = item.id === "escalations" ? waiting : item.id === "notifications" ? unread : 0
+    const badgeTone = item.id === "notifications" ? "bg-brand text-brand-foreground" : "bg-warning text-warning-foreground"
+    const badgeText = item.id === "notifications" ? "sin leer" : "esperando a una persona"
     return (
       <li key={item.id}>
         <button
@@ -93,7 +95,7 @@ export function AppSidebar() {
           <span className="relative flex h-6 w-6 shrink-0 items-center justify-center">
             <Icon className={`h-5 w-5 ${active ? "text-brand-ink" : ""}`} />
             {badge > 0 && !expanded && (
-              <span aria-hidden className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-warning ring-2 ring-card" />
+              <span aria-hidden className={`absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-card ${item.id === "notifications" ? "bg-brand" : "bg-warning"}`} />
             )}
           </span>
           <span className={`min-w-0 flex-1 ${expanded ? "" : "md:sr-only"}`}>
@@ -104,46 +106,15 @@ export function AppSidebar() {
             <>
               <span
                 aria-hidden
-                className={`shrink-0 rounded-full bg-warning px-2 py-0.5 text-xs font-semibold tabular-nums text-warning-foreground ${
+                className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${badgeTone} ${
                   expanded ? "" : "md:hidden"
                 }`}
               >
-                {badge}
+                {badge > 99 ? "99+" : badge}
               </span>
-              <span className="sr-only">{badge} esperando a una persona</span>
+              <span className="sr-only">{badge} {badgeText}</span>
             </>
           )}
-        </button>
-      </li>
-    )
-  }
-
-  // «Preguntas frecuentes» abre su panel (no es un módulo): se marca activo mientras está abierto.
-  function renderHelp() {
-    const open = help.open
-    return (
-      <li key="faq">
-        <button
-          ref={help.registerFab}
-          onClick={() => {
-            help.toggle()
-            collapse()
-          }}
-          aria-expanded={open}
-          aria-controls={help.panelId}
-          title={expanded ? undefined : "Preguntas frecuentes"}
-          className={`press relative flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-secondary/80 ${
-            open ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          {open && <span aria-hidden className="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-brand" />}
-          <span className="relative flex h-6 w-6 shrink-0 items-center justify-center">
-            <CircleHelp aria-hidden className={`h-5 w-5 ${open ? "text-brand-ink" : ""}`} />
-          </span>
-          <span className={`min-w-0 flex-1 ${expanded ? "" : "md:sr-only"}`}>
-            <span className="block truncate text-sm font-medium text-foreground">Preguntas frecuentes</span>
-            <span className="block truncate text-xs font-normal text-muted-foreground">Respuestas rápidas sobre la recepción</span>
-          </span>
         </button>
       </li>
     )
@@ -213,7 +184,6 @@ export function AppSidebar() {
 
         <ul className="scroll-slim mx-2.5 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden md:max-w-lg">
           {NAV_ITEMS.map(renderItem)}
-          {renderHelp()}
         </ul>
 
         <ul className="mx-2.5 mb-3 mt-2 flex flex-col gap-1 border-t border-border pt-2 md:max-w-lg">

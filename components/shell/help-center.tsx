@@ -1,7 +1,7 @@
 "use client"
 
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
-import { ChevronDown, SearchX, X } from "lucide-react"
+import { ChevronDown, CircleHelp, SearchX, X } from "lucide-react"
 import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqItem } from "@/lib/faq"
 import { EmptyState, SearchBox } from "@/components/modules/shared"
 import { ScrollToEnd } from "./scroll-to-end"
@@ -36,16 +36,15 @@ interface HelpState {
 
 const HelpContext = createContext<HelpState | null>(null)
 
-/** Estado del panel de preguntas frecuentes; su botón vive en la barra lateral. */
-export function useHelp() {
+function useHelp() {
   const ctx = useContext(HelpContext)
-  if (!ctx) throw new Error("useHelp must be used inside HelpCenter")
+  if (!ctx) throw new Error("HelpFab must be rendered inside HelpCenter")
   return ctx
 }
 
 /**
- * Help state and panel. The trigger is the "Preguntas frecuentes" item of the sidebar
- * (components/shell/app-sidebar.tsx), which reads this state with `useHelp`.
+ * Help state and panel. The trigger is `HelpFab`, rendered wherever the shell
+ * needs it: inside the team dock on desktop, floating at the top on mobile.
  */
 export function HelpCenter({
   insetLeft = 0,
@@ -81,7 +80,7 @@ export function HelpCenter({
 
   const close = useCallback(() => {
     setOpen(false)
-    // The trigger is the sidebar item; give focus back to it when it is on screen.
+    // Two triggers exist (dock on desktop, floating on mobile); focus the visible one.
     const visible = [...fabs.current].find((b) => b.isConnected && b.getClientRects().length > 0)
     visible?.focus({ preventScroll: true })
   }, [])
@@ -203,6 +202,64 @@ export function HelpCenter({
         </div>
       </section>
     </HelpContext.Provider>
+  )
+}
+
+/**
+ * Trigger of the help panel.
+ * - `dock`: desktop only, first item of the team capsule. Its tooltip opens
+ *   above the capsule, like the rest of the dock's tooltips.
+ * - `floating`: mobile only, fixed at the top right (unchanged).
+ */
+export function HelpFab({ variant }: { variant: "dock" | "floating" }) {
+  const { open, panelId, toggle, registerFab } = useHelp()
+
+  if (variant === "floating") {
+    return (
+      <div className="pointer-events-auto fixed right-3 top-3 z-[32] mt-[env(safe-area-inset-top,0px)] md:hidden">
+        <button
+          ref={registerFab}
+          onClick={toggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label="Preguntas frecuentes"
+          className={`press glass flex h-12 w-12 items-center justify-center rounded-full border shadow-soft hover:scale-105 ${
+            open ? "border-brand/60 text-brand" : "border-border/60 text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <CircleHelp className="h-6 w-6" />
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <li className="group relative hidden md:block">
+      <button
+        ref={registerFab}
+        onClick={toggle}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label="Preguntas frecuentes"
+        className="press flex h-12 w-12 items-center justify-center rounded-full hover:scale-105"
+      >
+        <span
+          className={`flex h-11 w-11 items-center justify-center rounded-full border bg-secondary transition-colors duration-300 ${
+            open ? "border-brand/60 text-brand" : "border-border text-muted-foreground group-hover:bg-accent group-hover:text-accent-foreground"
+          }`}
+        >
+          <CircleHelp className="h-5 w-5" />
+        </span>
+      </button>
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute bottom-full left-0 mb-3 whitespace-nowrap rounded-xl border border-border bg-popover px-3 py-2 text-sm font-semibold leading-tight opacity-0 shadow-float transition-opacity duration-250 ${
+          open ? "" : "group-hover:opacity-100 group-has-[:focus-visible]:opacity-100"
+        }`}
+      >
+        Preguntas frecuentes
+      </span>
+    </li>
   )
 }
 
