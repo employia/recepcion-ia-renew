@@ -24,7 +24,7 @@ import type { Conversation, ConversationMessage, ConversationStatus } from "@/li
 const FILTERS = [
   { id: "all", label: "Todas" },
   { id: "valentina", label: "Valentina" },
-  { id: "waiting-human", label: "Esperando a Renew" },
+  { id: "waiting-human", label: "Esperando" },
 ] as const
 
 // Two modes only: Valentina is handling it, or it is waiting for someone at Renew.
@@ -356,7 +356,6 @@ export function ConversationsModule() {
               <SegmentedFilter
                 label="Filtrar conversaciones"
                 groupId="conversation-filters"
-                columns="minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)"
                 options={options}
                 value={showArchived ? "" : filter}
                 onChange={(value) => {
