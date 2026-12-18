@@ -78,8 +78,12 @@ export function ActivityAlerts() {
   useEffect(() => installSoundUnlock(), [])
 
   // Tiempo real: notificaciones nuevas (sonido + tarjeta) y datos que cambian con cada mensaje o cita.
+  // Depende del id del usuario (texto estable), no del objeto `session`: la app crea uno nuevo en cada
+  // evento de autenticación (renovación del token, vuelta a la pestaña) y reabrir el canal con el mismo
+  // nombre mientras el anterior sigue cerrándose hace que la librería falle y se pierdan los avisos.
+  const userId = session?.id ?? null
   useEffect(() => {
-    if (!session) return
+    if (!userId) return
     const channel = supabase
       .channel("notifications-live")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, (payload) => {
@@ -111,7 +115,7 @@ export function ActivityAlerts() {
       document.removeEventListener("visibilitychange", onVisible)
       void supabase.removeChannel(channel)
     }
-  }, [session, mutate, show])
+  }, [userId, mutate, show])
 
   // La primera vez que alguien entra no se le muestran como «sin leer» avisos anteriores a su llegada.
   useEffect(() => {
