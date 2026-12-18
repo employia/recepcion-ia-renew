@@ -5,6 +5,8 @@ import { ChevronRight, LogOut, Mail, Moon, Palette, Sun, type LucideIcon } from 
 import { useApp } from "@/lib/store"
 import { COOKIE_POLICY_PATH } from "@/lib/legal"
 import { useTheme, type ThemePreference } from "@/lib/theme"
+import { EMPLOYEES } from "@/lib/employees"
+import { Thumb } from "@/components/shell/employee-avatar"
 
 const SUPPORT_EMAIL = "employiahq@gmail.com"
 const SUPPORT_SUBJECT = "Soporte de Recepción Digital · Renew"
@@ -51,20 +53,42 @@ export function AccountModule() {
 
   return (
     <div className="space-y-6">
-      {/* Organization: title, then one row with the RENEW wordmark (left) and the symbol (right) */}
+      {/* Organization: title + rounded card. Left: symbol and RENEW wordmark. Right: team faces and the green "working" LED. */}
       <section aria-labelledby="org-title" className="space-y-2.5">
         <h3 id="org-title" className="text-sm font-semibold">
           Organización
         </h3>
-        <div className="flex min-h-[72px] items-center justify-between gap-4 border-y border-border/60 py-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/renew-wordmark.webp"
-            alt="Renew"
-            className="h-7 w-auto shrink-0 dark:brightness-0 dark:invert"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/renew-symbol.svg" alt="" aria-hidden className="h-11 w-auto shrink-0" />
+        <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card px-3.5 py-4 min-[381px]:gap-4 min-[381px]:px-5">
+          <div className="flex min-w-0 items-center gap-2.5 min-[381px]:gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/renew-symbol.svg" alt="" aria-hidden className="h-11 w-auto shrink-0 min-[381px]:h-[52px]" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/renew-wordmark.webp"
+              alt="Renew"
+              className="h-[22px] w-auto shrink-0 dark:brightness-0 dark:invert min-[381px]:h-[26px]"
+            />
+          </div>
+          <div className="ml-auto flex shrink-0 items-center gap-2 min-[381px]:gap-2.5">
+            <ul aria-label="Equipo de la oficina" className="flex -space-x-2.5">
+              {EMPLOYEES.map((e) => (
+                <li key={e.id} className="rounded-full ring-[3px] ring-card" title={`${e.name} · ${e.role}`}>
+                  <Thumb employee={e} size={40} />
+                </li>
+              ))}
+            </ul>
+            <span role="status" className="flex h-2.5 w-2.5 shrink-0">
+              <span className="sr-only">Tu equipo está trabajando</span>
+              <span
+                aria-hidden
+                className="led-blink block h-full w-full rounded-full"
+                style={{
+                  background: "linear-gradient(180deg, #5fe77b, #22bd44)",
+                  boxShadow: "0 0 0 2px rgb(34 189 68 / 0.18), 0 0 6px rgb(34 189 68 / 0.5)",
+                }}
+              />
+            </span>
+          </div>
         </div>
       </section>
 
