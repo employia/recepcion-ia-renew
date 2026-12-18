@@ -10,7 +10,8 @@ import { PROFILE_WIDTH, RAIL_MIN, RAIL_WIDTH, SPLIT_MIN, dashboardWidth, useView
 import { AppSidebar, MobileMenuButton } from "./app-sidebar"
 import { DashboardPanel } from "./dashboard-panel"
 import { EmployeePanel } from "./employee-panel"
-import { HelpCenter, HelpFab } from "./help-center"
+import { HelpCenter } from "./help-center"
+import { NotificationsFab } from "./notifications-fab"
 import { TeamBar } from "./team-bar"
 
 // The 3D office is client-only; avoid SSR of the WebGL canvas.
@@ -49,25 +50,25 @@ function Shell() {
       className="relative h-dvh w-full overflow-hidden bg-background"
       style={{ ["--panel-w" as string]: `${panelWidth}px` }}
     >
-      <OfficeView insetLeft={insetLeft} insetRight={insetRight} paused={officeCovered} />
-
       <HelpCenter insetLeft={insetLeft} insetRight={insetRight}>
+        <OfficeView insetLeft={insetLeft} insetRight={insetRight} paused={officeCovered} />
+
         <TeamBar
           insetLeft={insetLeft}
           insetRight={insetRight}
           hidden={officeCovered}
-          leading={<HelpFab variant="dock" />}
+          leading={<NotificationsFab variant="dock" />}
         >
-          {!dashboardOpen && !profileOpen ? <HelpFab variant="floating" /> : null}
+          {!dashboardOpen && !profileOpen ? <NotificationsFab variant="floating" /> : null}
         </TeamBar>
-      </HelpCenter>
-      {!dashboardOpen && <MobileMenuButton />}
+        {!dashboardOpen && <MobileMenuButton />}
 
-      <DashboardPanel />
-      <EmployeePanel />
-      <AppSidebar />
-      <EscalationAlerts />
-      <ActivityAlerts />
+        <DashboardPanel />
+        <EmployeePanel />
+        <AppSidebar />
+        <EscalationAlerts />
+        <ActivityAlerts />
+      </HelpCenter>
     </main>
   )
 }

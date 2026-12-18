@@ -148,7 +148,7 @@ export function ActivityAlerts() {
   }, [session, openModule])
 
   // Mismo contenedor que el aviso de escalamiento. Móvil: el hueco entre el botón de menú
-  // (izquierda) y el «?» de FAQs (derecha). PC: arriba a la derecha.
+  // (izquierda) y la campana de notificaciones (derecha). PC: arriba a la derecha.
   const current = escalationVisible ? null : (items[0] ?? null)
   return (
     <MotionConfig reducedMotion="user">

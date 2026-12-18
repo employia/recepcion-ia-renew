@@ -38,13 +38,6 @@ export const NAV_ITEMS: NavItem[] = [
     owner: "carlos",
     subtitle: "Cifras de la recepción",
   },
-  {
-    id: "notifications",
-    label: "Notificaciones",
-    description: "Historial de avisos del equipo",
-    icon: Bell,
-    subtitle: "Todo lo que le hemos avisado",
-  },
 ]
 
 export const SETTINGS_ITEM: NavItem = {
@@ -55,6 +48,17 @@ export const SETTINGS_ITEM: NavItem = {
   subtitle: "Cuenta y apariencia",
 }
 
+/** Se abre desde la campana flotante (no está en la barra lateral). */
+export const NOTIFICATIONS_ITEM: NavItem = {
+  id: "notifications",
+  label: "Notificaciones",
+  description: "Historial de avisos del equipo",
+  icon: Bell,
+  subtitle: "Todo lo que le hemos avisado",
+}
+
 export function navItem(id: ModuleId): NavItem {
-  return id === "account" ? SETTINGS_ITEM : (NAV_ITEMS.find((n) => n.id === id) ?? NAV_ITEMS[0])
+  if (id === "account") return SETTINGS_ITEM
+  if (id === "notifications") return NOTIFICATIONS_ITEM
+  return NAV_ITEMS.find((n) => n.id === id) ?? NAV_ITEMS[0]
 }

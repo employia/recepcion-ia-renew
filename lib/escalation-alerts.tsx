@@ -136,7 +136,7 @@ export function EscalationAlerts() {
     return () => setEscalationVisible(false)
   }, [isVisible])
 
-  // Móvil: el aviso ocupa el hueco entre el botón de menú (izquierda) y el «?» de FAQs (derecha).
+  // Móvil: el aviso ocupa el hueco entre el botón de menú (izquierda) y la campana de notificaciones (derecha).
   // PC: arriba a la derecha.
   return (
     <MotionConfig reducedMotion="user">
