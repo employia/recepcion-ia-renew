@@ -633,37 +633,3 @@ input::-ms-clear {
     }
   }
 }
-
-/* Mensajes nuevos del paciente en Conversaciones: insignia verde con un brillo suave que late.
-   Solo cambia la opacidad del halo (como led-blink): cada cambio dura 14% de 1.8 s = 252 ms,
-   dentro del tope de 265 ms. Sin animación si el sistema pide menos movimiento. */
-.unread-badge {
-  position: relative;
-}
-.unread-badge::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--color-presence) 65%, transparent);
-  pointer-events: none;
-  animation: unread-glow 1800ms ease-in-out infinite;
-}
-@keyframes unread-glow {
-  0%,
-  60% {
-    opacity: 1;
-  }
-  74% {
-    opacity: 0.25;
-  }
-  88%,
-  100% {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .unread-badge::after {
-    animation: none;
-  }
-}
