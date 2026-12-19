@@ -13,6 +13,7 @@ import {
   RefreshCw,
   SearchX,
 } from "lucide-react"
+import { markConversationRead } from "@/lib/conversation-reads"
 import { useConversations } from "@/lib/hooks"
 import { useRecordManagement } from "@/lib/record-management"
 import { ArchivedButton, ArchivedList } from "./managed-records"
@@ -79,6 +80,8 @@ function ConversationRow({
   onSelect: () => void
 }) {
   const latest = conversation.recentMessages?.[conversation.recentMessages.length - 1]
+  // Solo mensajes del paciente que el equipo aún no ha leído; el indicador desaparece al abrir la conversación.
+  const unread = conversation.unread ?? 0
 
   return (
     <button
@@ -103,11 +106,13 @@ function ConversationRow({
         </span>
         <span className="mt-1.5 flex items-center justify-between gap-2">
           <StatusLabel status={conversation.status} />
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground">
-            <MessageCircle aria-hidden className="size-3.5" />
-            {conversation.messages}
-            <span className="sr-only"> mensajes</span>
-          </span>
+          {unread > 0 && (
+            <span className="unread-badge inline-flex shrink-0 items-center gap-1 rounded-full bg-presence px-2 py-0.5 text-xs font-semibold tabular-nums text-[#0b2e00]">
+              <MessageCircle aria-hidden className="size-3.5" />
+              {unread > 99 ? "99+" : unread}
+              <span className="sr-only">{unread === 1 ? " mensaje nuevo" : " mensajes nuevos"}</span>
+            </span>
+          )}
         </span>
       </span>
     </button>
@@ -326,6 +331,23 @@ export function ConversationsModule() {
   const hasMore = filtered.length > PREVIEW_LIMIT
 
   const selected = preview.find((c) => c.id === selectedId) ?? null
+
+  // Una conversación abierta cuenta como leída, también si llega un mensaje mientras se está viendo.
+  // Cada combinación (conversación, mensajes sin leer) se intenta una sola vez, para no reintentar
+  // sin parar si la base no responde.
+  const selectedUnread = selected?.unread ?? 0
+  const lastMarked = useRef("")
+  useEffect(() => {
+    if (!selectedId) {
+      lastMarked.current = ""
+      return
+    }
+    if (selectedUnread === 0) return
+    const key = `${selectedId}:${selectedUnread}`
+    if (lastMarked.current === key) return
+    lastMarked.current = key
+    void markConversationRead(selectedId)
+  }, [selectedId, selectedUnread])
 
   // Back to the list: keyboard focus returns to the row that was open.
   function closeConversation() {

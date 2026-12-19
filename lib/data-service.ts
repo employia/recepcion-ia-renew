@@ -42,6 +42,15 @@ interface ConversationRow {
   messages: MessageRow[] | null
 }
 
+/** Mensajes del paciente sin leer por conversación. Si falla, la bandeja sigue funcionando sin contadores. */
+async function fetchUnread(): Promise<Map<string, number>> {
+  const { data, error } = await supabase.rpc("conversaciones_no_leidas")
+  const map = new Map<string, number>()
+  if (error) return map
+  for (const r of (data ?? []) as { conversation_id: string; unread: number }[]) map.set(r.conversation_id, r.unread)
+  return map
+}
+
 async function fetchConversations(): Promise<Conversation[]> {
   // Same definition Métricas counts (view dashboard_conversaciones). Read in pages:
   // the module's totals come from these rows, so none can be left out.
@@ -62,11 +71,14 @@ async function fetchConversations(): Promise<Conversation[]> {
     if (!data || data.length < PAGE) break
   }
 
+  const unread = await fetchUnread()
+
   return rows.map((row) => ({
     id: row.id,
     branchId: row.branch_id,
     patientName: row.display_title ?? "Contacto sin identificar",
     messages: row.message_count,
+    unread: unread.get(row.id) ?? 0,
     status: row.status,
     time: clock(row.last_message_at),
     intent: row.intent ?? "Sin clasificar",

@@ -75,6 +75,8 @@ export interface Conversation {
   branchId: string | null
   patientName: string
   messages: number
+  /** Mensajes del paciente que el equipo de Renew aún no ha leído (0 o ausente: ninguno). */
+  unread?: number
   status: ConversationStatus
   time: string
   intent: string
