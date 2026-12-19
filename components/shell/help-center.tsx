@@ -43,8 +43,8 @@ function useHelp() {
 }
 
 /**
- * Help state and panel. The trigger is `HelpFab`, rendered wherever the shell
- * needs it: inside the team dock on desktop, floating at the top on mobile.
+ * Help state and panel. The trigger is `HelpFab`, the first item of the team
+ * dock on desktop. Phones have no trigger for it.
  */
 export function HelpCenter({
   insetLeft = 0,
@@ -80,7 +80,7 @@ export function HelpCenter({
 
   const close = useCallback(() => {
     setOpen(false)
-    // Two triggers exist (dock on desktop, floating on mobile); focus the visible one.
+    // Focus goes back to the trigger if it is on screen.
     const visible = [...fabs.current].find((b) => b.isConnected && b.getClientRects().length > 0)
     visible?.focus({ preventScroll: true })
   }, [])
@@ -206,32 +206,11 @@ export function HelpCenter({
 }
 
 /**
- * Trigger of the help panel.
- * - `dock`: desktop only, first item of the team capsule. Its tooltip opens
- *   above the capsule, like the rest of the dock's tooltips.
- * - `floating`: mobile only, fixed at the top right (unchanged).
+ * Trigger of the help panel: desktop only, first item of the team capsule. Its
+ * tooltip opens above the capsule, like the rest of the dock's tooltips.
  */
-export function HelpFab({ variant }: { variant: "dock" | "floating" }) {
+export function HelpFab() {
   const { open, panelId, toggle, registerFab } = useHelp()
-
-  if (variant === "floating") {
-    return (
-      <div className="pointer-events-auto fixed right-3 top-3 z-[32] mt-[env(safe-area-inset-top,0px)] md:hidden">
-        <button
-          ref={registerFab}
-          onClick={toggle}
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label="Preguntas frecuentes"
-          className={`press glass flex h-12 w-12 items-center justify-center rounded-full border shadow-soft hover:scale-105 ${
-            open ? "border-brand/60 text-brand" : "border-border/60 text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <CircleHelp className="h-6 w-6" />
-        </button>
-      </div>
-    )
-  }
 
   return (
     <li className="group relative hidden md:block">

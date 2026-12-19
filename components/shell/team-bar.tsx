@@ -6,26 +6,25 @@ import { useApp } from "@/lib/store"
 import { useTheme } from "@/lib/theme"
 import { useLiveEmployees, useWaitingEscalations } from "@/lib/escalation-alerts"
 import { STATUS_LABEL, StatusDot, Thumb } from "./employee-avatar"
-import { RenewMark } from "./renew-mark"
+import { ModulesButton } from "./modules-sheet"
 
 /**
  * Floating capsule with the four employees, centered in the free part of the
  * office. It makes the team reachable by keyboard and touch (the 3D avatars
- * carry no labels). Hover or focus shows name, role and presence.
+ * carry no labels). Hover or focus shows name, role and presence. On phones its
+ * last slot opens the modules sheet; on desktop it holds the theme toggle.
  */
 export function TeamBar({
   insetLeft,
   insetRight,
   hidden,
   leading,
-  children,
 }: {
   insetLeft: number
   insetRight: number
   hidden: boolean
   /** Desktop-only item(s) at the start of the capsule, followed by a divider. */
   leading?: ReactNode
-  children?: ReactNode
 }) {
   const { activeEmployee, openEmployee } = useApp()
   const employees = useLiveEmployees()
@@ -46,7 +45,6 @@ export function TeamBar({
       }`}
     >
       <div className="relative flex flex-col items-center gap-2">
-        {children}
         <ul
           aria-label="Equipo de la oficina"
           className="pointer-events-auto glass flex items-center gap-1 rounded-full border border-border/60 p-1.5 shadow-float max-md:gap-1.5"
@@ -108,22 +106,13 @@ export function TeamBar({
             )
           })}
           <li aria-hidden className="mx-1 h-7 w-px self-center bg-border" />
-          <li className="group relative">
+          <li className="group relative max-md:hidden">
             <button
               onClick={() => setPreference(nextTheme)}
               aria-label={themeLabel}
               className="press flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 md:h-12 md:w-12"
             >
-              {/* Móvil: isotipo de Renew */}
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground dark:border-transparent dark:bg-[#F06020] dark:group-hover:bg-[#F37538] md:hidden">
-                <span
-                  key={nextTheme}
-                  className="flex animate-in fade-in zoom-in-50 spin-in-90 duration-300 motion-reduce:animate-none"
-                >
-                  <RenewMark className="h-6 w-auto" outlineOnHover />
-                </span>
-              </span>
-              {/* PC: sol / luna */}
+              {/* Solo PC: sol / luna. En el teléfono el tema se cambia desde Configuración. */}
               <span className="hidden h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground md:flex">
                 <ThemeIcon
                   key={nextTheme}
@@ -138,6 +127,8 @@ export function TeamBar({
               {themeLabel}
             </span>
           </li>
+          {/* Solo teléfono: en el lugar del botón de tema, abre los módulos como bottom sheet. */}
+          <ModulesButton />
         </ul>
         {/* La escena 3D es siempre clara (#f2efe9) en ambos temas: el texto fija los tokens claros de
             .office-surface en vez de heredar los del tema, que en oscuro dan gris claro sobre beige. */}

@@ -85,7 +85,7 @@ export function DashboardPanel() {
           <header className="pt-safe relative flex shrink-0 items-center gap-3 border-b border-border px-3 pb-3 pt-3 md:px-5">
             <button
               onClick={() => setNavOpen(true)}
-              aria-label="Abrir el menú"
+              aria-label="Abrir los módulos"
               className="press -mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-secondary hover:text-foreground md:hidden"
             >
               <Menu className="h-5 w-5" />

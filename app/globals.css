@@ -313,6 +313,45 @@
   }
 }
 
+/* Modules sheet (phones): bottom sheet that rises from the team bar, with a scrim
+   that dims the office behind it. Closed state is hidden and non-interactive. */
+.modules-sheet {
+  transition:
+    transform var(--motion-slow) var(--ease-out),
+    visibility var(--motion-slow);
+}
+.modules-sheet[data-state='closed'] {
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(100%);
+}
+.modules-scrim {
+  transition:
+    opacity var(--motion-slow) var(--ease-out),
+    visibility var(--motion-slow);
+}
+.modules-scrim[data-state='closed'] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modules-sheet {
+    transition:
+      opacity var(--motion-standard) linear,
+      visibility var(--motion-standard);
+  }
+  .modules-sheet[data-state='closed'] {
+    opacity: 0;
+    transform: none;
+  }
+  .modules-scrim {
+    transition:
+      opacity var(--motion-standard) linear,
+      visibility var(--motion-standard);
+  }
+}
+
 /* Loading skeletons: a soft highlight sweeps across a tinted block. */
 .skeleton {
   --sk-base: color-mix(in srgb, var(--secondary) 75%, transparent);

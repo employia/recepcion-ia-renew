@@ -7,10 +7,11 @@ import { EscalationAlerts } from "@/lib/escalation-alerts"
 import { useApp } from "@/lib/store"
 import { ShellUiProvider } from "@/lib/shell-ui"
 import { PROFILE_WIDTH, RAIL_MIN, RAIL_WIDTH, SPLIT_MIN, dashboardWidth, useViewportWidth } from "@/lib/layout"
-import { AppSidebar, MobileMenuButton } from "./app-sidebar"
+import { AppSidebar } from "./app-sidebar"
 import { DashboardPanel } from "./dashboard-panel"
 import { EmployeePanel } from "./employee-panel"
 import { HelpCenter, HelpFab } from "./help-center"
+import { ModulesSheet } from "./modules-sheet"
 import { TeamBar } from "./team-bar"
 
 // The 3D office is client-only; avoid SSR of the WebGL canvas.
@@ -52,20 +53,13 @@ function Shell() {
       <OfficeView insetLeft={insetLeft} insetRight={insetRight} paused={officeCovered} />
 
       <HelpCenter insetLeft={insetLeft} insetRight={insetRight}>
-        <TeamBar
-          insetLeft={insetLeft}
-          insetRight={insetRight}
-          hidden={officeCovered}
-          leading={<HelpFab variant="dock" />}
-        >
-          {!dashboardOpen && !profileOpen ? <HelpFab variant="floating" /> : null}
-        </TeamBar>
+        <TeamBar insetLeft={insetLeft} insetRight={insetRight} hidden={officeCovered} leading={<HelpFab />} />
       </HelpCenter>
-      {!dashboardOpen && <MobileMenuButton />}
 
       <DashboardPanel />
       <EmployeePanel />
       <AppSidebar />
+      <ModulesSheet />
       <EscalationAlerts />
       <ActivityAlerts />
     </main>

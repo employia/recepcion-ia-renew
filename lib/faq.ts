@@ -25,7 +25,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Apariencia",
     question: "¿Cómo cambiar el tema de la Recepción Digital?",
     answer:
-      "En la Oficina, el botón con el sol o la luna, a la derecha del equipo en la barra inferior, alterna entre claro y oscuro. También puedes elegir en Configuración, dentro de Apariencia. Tu elección se guarda en este navegador.",
+      "En escritorio, el botón con el sol o la luna, a la derecha del equipo en la barra inferior de la Oficina, alterna entre claro y oscuro. En cualquier dispositivo, incluido el teléfono, puedes elegir en Configuración, dentro de Apariencia. Tu elección se guarda en este navegador.",
     keywords: ["apariencia", "modo", "color", "luna", "sol"],
   },
   {
@@ -41,7 +41,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Apariencia",
     question: "¿Cómo recuperar el tema predeterminado?",
     answer:
-      "Abre Configuración, ve a Apariencia y elige Sistema para volver a seguir la apariencia del sistema. El botón rápido de la Oficina alterna entre Claro y Oscuro.",
+      "Abre Configuración, ve a Apariencia y elige Sistema para volver a seguir la apariencia del sistema. En escritorio, el botón rápido de la Oficina alterna entre Claro y Oscuro.",
     keywords: ["restablecer", "volver", "tema", "apariencia"],
   },
   {
@@ -49,7 +49,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Navegación",
     question: "¿Cómo navegar entre los diferentes módulos?",
     answer:
-      "Usa el menú lateral: Oficina, Conversaciones, Escalamientos, Métricas y Configuración. En tablet y escritorio es una barra de iconos que se expande con el botón de arriba. En el teléfono se abre con el botón de menú, en la esquina superior.",
+      "Usa el menú lateral: Oficina, Conversaciones, Escalamientos, Métricas y Configuración. En tablet y escritorio es una barra de iconos que se expande con el botón de arriba. En el teléfono, el botón de menú que está a la derecha del equipo, en la barra inferior, abre los módulos como un panel que sube desde abajo.",
     keywords: ["menu", "lateral", "secciones", "paneles", "ir"],
   },
   {

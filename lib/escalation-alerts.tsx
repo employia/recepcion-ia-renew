@@ -80,7 +80,7 @@ export function useLiveEmployees(): Employee[] {
  * the alert, so it also works (a minute later) if realtime is unavailable.
  */
 export function EscalationAlerts() {
-  const { session, openModule } = useApp()
+  const { session, openModule, activeModule } = useApp()
   const { mutate } = useSWRConfig()
   const { data } = useEscalations()
   const [alert, setAlert] = useState<ActiveAlert | null>(null)
@@ -136,11 +136,11 @@ export function EscalationAlerts() {
     return () => setEscalationVisible(false)
   }, [isVisible])
 
-  // Móvil: el aviso ocupa el hueco entre el botón de menú (izquierda) y el «?» de FAQs (derecha).
-  // PC: arriba a la derecha.
+  // Móvil: en la oficina el aviso ocupa todo el ancho; con un módulo abierto deja libres los
+  // botones de su encabezado (módulos a la izquierda, cerrar a la derecha). PC: arriba a la derecha.
   return (
     <MotionConfig reducedMotion="user">
-      <div className="pointer-events-none fixed left-[4.25rem] right-[4.25rem] top-3 z-[80] mt-[env(safe-area-inset-top,0px)] flex flex-col items-center md:inset-x-3 md:top-[max(0.75rem,env(safe-area-inset-top))] md:mt-0 md:items-end md:pr-4">
+      <div className={`pointer-events-none fixed ${activeModule === null ? "left-3 right-3" : "left-[4.25rem] right-[4.25rem]"} top-3 z-[80] mt-[env(safe-area-inset-top,0px)] flex flex-col items-center md:inset-x-3 md:top-[max(0.75rem,env(safe-area-inset-top))] md:mt-0 md:items-end md:pr-4`}>
         {/* mode="wait": el aviso anterior sale por completo antes de que entre el nuevo, sin dos
             movimientos compitiendo en un espacio tan pequeño. */}
         <AnimatePresence initial={false} mode="wait">

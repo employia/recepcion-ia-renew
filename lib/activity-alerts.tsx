@@ -58,7 +58,7 @@ const ICON: Record<NotificationKind, LucideIcon> = {
 }
 
 export function ActivityAlerts() {
-  const { session, openModule } = useApp()
+  const { session, openModule, activeModule } = useApp()
   const { mutate } = useSWRConfig()
   const { data: seen } = useLastSeen()
   const [items, setItems] = useState<AppNotification[]>([])
@@ -151,12 +151,12 @@ export function ActivityAlerts() {
     return () => navigator.serviceWorker?.removeEventListener("message", onMessage)
   }, [session, openModule])
 
-  // Mismo contenedor que el aviso de escalamiento. Móvil: el hueco entre el botón de menú
-  // (izquierda) y el «?» de FAQs (derecha). PC: arriba a la derecha.
+  // Mismo contenedor que el aviso de escalamiento. Móvil: en la oficina ocupa todo el ancho; con
+  // un módulo abierto deja libres los botones de su encabezado. PC: arriba a la derecha.
   const current = escalationVisible ? null : (items[0] ?? null)
   return (
     <MotionConfig reducedMotion="user">
-      <div className="pointer-events-none fixed left-[4.25rem] right-[4.25rem] top-3 z-[80] mt-[env(safe-area-inset-top,0px)] flex flex-col items-center md:inset-x-3 md:top-[max(0.75rem,env(safe-area-inset-top))] md:mt-0 md:items-end md:pr-4">
+      <div className={`pointer-events-none fixed ${activeModule === null ? "left-3 right-3" : "left-[4.25rem] right-[4.25rem]"} top-3 z-[80] mt-[env(safe-area-inset-top,0px)] flex flex-col items-center md:inset-x-3 md:top-[max(0.75rem,env(safe-area-inset-top))] md:mt-0 md:items-end md:pr-4`}>
         <AnimatePresence initial={false} mode="wait">
           {current ? (
             <ActivityCard

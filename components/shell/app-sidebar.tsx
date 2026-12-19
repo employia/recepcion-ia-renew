@@ -1,32 +1,27 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Menu } from "lucide-react"
 import { useApp } from "@/lib/store"
 import { useShellUi } from "@/lib/shell-ui"
-import { useEscalations } from "@/lib/hooks"
+import { useNavBadges } from "@/lib/nav-badges"
 import { NAV_ITEMS, SETTINGS_ITEM, type NavItem } from "@/lib/nav"
-import { useRecordManagement } from "@/lib/record-management"
-import { useUnreadCount } from "@/lib/notifications"
 
 /**
- * Main navigation. A 64px rail on tablet and desktop that expands to a fixed
- * 320px on demand; a drawer on phones. Expanding overlays the content, so the
- * office and the dashboards never resize underneath it.
+ * Main navigation for tablet and desktop: a 64px rail that expands to a fixed
+ * 320px on demand. Expanding overlays the content, so the office and the
+ * dashboards never resize underneath it. Phones use `ModulesSheet` instead
+ * (this component is not rendered below 768px).
  */
 export function AppSidebar() {
   const { activeModule, openModule } = useApp()
   const { navOpen, setNavOpen } = useShellUi()
-  const { data: escalations } = useEscalations()
-  const { records } = useRecordManagement()
-  const unread = useUnreadCount()
+  const { escalations: waiting, notifications: unread } = useNavBadges()
   // Hover-to-expand (desktop with a mouse): pointing at the rail or any icon
   // opens it as an overlay, leaving closes it. `navOpen` stays the pinned state.
   const [hoverOpen, setHoverOpen] = useState(false)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const hoverLocked = useRef(false)
   const expanded = navOpen || hoverOpen
-  const waiting = escalations?.filter((e) => e.status === "waiting-person" && !records.some((record) => record.key === `escalation:${e.id}`)).length ?? 0
 
   useEffect(() => {
     if (!expanded) return
@@ -125,7 +120,7 @@ export function AppSidebar() {
       <div
         aria-hidden
         onClick={() => setNavOpen(false)}
-        className={`fixed inset-0 z-[45] bg-black/30 transition-opacity duration-300 ${
+        className={`fixed inset-0 z-[45] bg-black/30 transition-opacity duration-300 max-md:hidden ${
           navOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
@@ -133,10 +128,8 @@ export function AppSidebar() {
         aria-label="Navegación principal"
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
-        className={`pt-safe pb-safe pl-safe fixed left-0 top-0 z-50 flex h-dvh flex-col border-r border-border bg-card transition-[transform,width,visibility] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none ${
-          expanded
-            ? "w-[min(86vw,320px)] translate-x-0 shadow-float md:w-[320px]"
-            : "w-[min(86vw,320px)] max-md:invisible max-md:-translate-x-full md:w-16"
+        className={`pt-safe pb-safe pl-safe fixed left-0 top-0 z-50 flex h-dvh flex-col border-r border-border bg-card transition-[transform,width,visibility] duration-300 ease-[var(--ease-out)] motion-reduce:transition-none max-md:hidden ${
+          expanded ? "w-[320px] translate-x-0 shadow-float" : "w-16"
         }`}
       >
         <div className="flex h-16 shrink-0 items-center gap-1 px-2.5 md:gap-0">
@@ -148,9 +141,6 @@ export function AppSidebar() {
               aria-label={navOpen ? "Ocultar barra lateral" : "Mostrar barra lateral"}
               className="press flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-secondary hover:text-foreground"
             >
-              <span className="md:hidden">
-                <Menu className="h-5 w-5" />
-              </span>
               {/* PC: el isotipo de Renew es el botón. Claro = isotipo normal; oscuro = parte superior blanca + inferior naranja. */}
               <span className="hidden md:flex">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -168,10 +158,8 @@ export function AppSidebar() {
             </span>
           </div>
           {expanded && (
-            <div className="flex min-w-0 items-center gap-3 pl-2 md:-ml-0.5 md:gap-0 md:pl-0">
-              {/* Móvil: isotipo + logotipo. En PC el isotipo ya es el botón de arriba. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/renew-symbol.svg" alt="" aria-hidden className="h-9 w-auto shrink-0 md:hidden" />
+            <div className="-ml-0.5 flex min-w-0 items-center">
+              {/* El isotipo ya es el botón de arriba: aquí solo va el logotipo. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/brand/renew-logotipo.webp"
@@ -191,20 +179,5 @@ export function AppSidebar() {
         </ul>
       </nav>
     </>
-  )
-}
-
-/** Floating menu button for phones, shown over the office. */
-export function MobileMenuButton() {
-  const { setNavOpen } = useShellUi()
-  return (
-    <button
-      onClick={() => setNavOpen(true)}
-      aria-label="Abrir el menú"
-      className="press glass pt-safe-offset fixed left-3 top-3 z-20 flex h-12 w-12 items-center justify-center rounded-full border border-border/60 shadow-soft md:hidden"
-      style={{ marginTop: "env(safe-area-inset-top, 0px)" }}
-    >
-      <Menu className="h-6 w-6" />
-    </button>
   )
 }
