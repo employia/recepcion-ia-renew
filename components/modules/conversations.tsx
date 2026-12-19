@@ -81,6 +81,7 @@ function ConversationRow({
 }) {
   const latest = conversation.recentMessages?.[conversation.recentMessages.length - 1]
   // Solo mensajes del paciente que el equipo aún no ha leído; el indicador desaparece al abrir la conversación.
+  // La insignia es plana (sin brillo) y usa el verde del logo de WhatsApp (#25D366).
   const unread = conversation.unread ?? 0
 
   return (
@@ -107,7 +108,7 @@ function ConversationRow({
         <span className="mt-1.5 flex items-center justify-between gap-2">
           <StatusLabel status={conversation.status} />
           {unread > 0 && (
-            <span className="unread-badge inline-flex shrink-0 items-center gap-1 rounded-full bg-presence px-2 py-0.5 text-xs font-semibold tabular-nums text-[#0b2e00]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#25D366] px-2 py-0.5 text-xs font-semibold tabular-nums text-[#0b2e00]">
               <MessageCircle aria-hidden className="size-3.5" />
               {unread > 99 ? "99+" : unread}
               <span className="sr-only">{unread === 1 ? " mensaje nuevo" : " mensajes nuevos"}</span>
