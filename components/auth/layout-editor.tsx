@@ -6,7 +6,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefOb
 /**
  * MODO EDICIÓN del login (`?editar=1` en la URL).
  * Hay 8 piezas movibles, cada una es un solo bloque:
- *  - titular:  la frase "Para RENEW una Recepción que SIEMPRE RESPONDE"
+ *  - titular:  la frase "La Recepción Digital que responde cada mensaje"
  *  - logo:     el logo de Renew (esquina superior izquierda) junto con su línea divisora de 2 px (se mueven y se escalan juntos)
  *  - whatsapp: solo el ícono de WhatsApp (separado del logo y de la línea)
  *  - conjunto: fotos del equipo, espacio Renew, sello ISO, tarjeta de agenda e insignia
@@ -27,7 +27,7 @@ export type PieceId = "titular" | "logo" | "whatsapp" | "conjunto" | "caras" | "
 type Offset = { dx: number; dy: number; s: number }
 
 export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: number; h?: number; z: number; s: number }> = {
-  titular: { label: "Frase principal", x: -27, y: 71, z: 1, s: 1.61 },
+  titular: { label: "Frase principal", x: 9, y: 8, z: 1, s: 1.21 },
   logo: { label: "Logo Renew + línea divisora", x: 7, y: -18, w: 290, z: 2, s: 0.94 },
   whatsapp: { label: "Ícono de WhatsApp", x: 324, y: 9, w: 88, h: 88, z: 8, s: 1.52 },
   conjunto: { label: "Conjunto de fotos", x: 568, y: 65, w: 629, h: 697, z: 3, s: 1.19 },

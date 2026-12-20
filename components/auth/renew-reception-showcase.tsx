@@ -30,14 +30,6 @@ const box = (x: number, y: number, w?: number, h?: number) => ({
 const NAVY = "#1d2a5e"
 const ORANGE = "#ee6a24"
 const BLUE = "#1d6fd8"
-/** Subrayado del titular: rojo Pinterest (#E60023). */
-const UNDERLINE: React.CSSProperties = {
-  textDecoration: "underline",
-  textDecorationColor: "#E60023",
-  textDecorationThickness: "0.09em",
-  textUnderlineOffset: "0.16em",
-  textDecorationSkipInk: "none",
-}
 const CARD_SHADOW = "0 24px 48px -16px rgba(20,30,70,0.30), 0 3px 8px rgba(20,30,70,0.10)"
 
 const APPOINTMENTS = [
@@ -52,7 +44,7 @@ export function RenewReceptionShowcase() {
   return (
     <>
       <section
-        aria-label="Para RENEW, una Recepción que siempre responde"
+        aria-label="La Recepción Digital que responde cada mensaje"
         className="w-full select-none"
         ref={artRef as React.RefObject<HTMLElement>}
         style={{ containerType: "inline-size", aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
@@ -236,28 +228,26 @@ export function RenewReceptionShowcase() {
             />
           </div>
 
-          {/* TITULAR: «Para RENEW / una Recepción que / SIEMPRE RESPONDE». El tamaño de la pantalla (min(3.3vw, 5.8cqw)) es el mismo
-              del titular anterior; el h2 lo reduce a 0.67em (líneas 1 y 2: «una Recepción que» ocupa casi todo el ancho que tenía
-              «La Recepción / que responde», medido con Figtree) y «SIEMPRE RESPONDE» baja a 0.585em para terminar donde termina «que», sin sobresalir. Anclado abajo a la izquierda. */}
+          {/* TITULAR: «La Recepción Digital que responde cada mensaje». Su tamaño sigue al de la pantalla (no al del lienzo).
+              Anclado abajo a la izquierda. */}
           <div
             data-piece="titular"
             style={{
               ...at("titular"),
               fontSize: "min(3.3vw, 5.8cqw)",
-              lineHeight: 1.1,
+              lineHeight: 1.06,
+              letterSpacing: "-0.025em",
               whiteSpace: "nowrap",
             }}
           >
-            <h2 style={{ margin: 0, fontSize: "0.67em", fontWeight: 500, lineHeight: "inherit", letterSpacing: "-0.02em" }}>
-              <span style={{ display: "block" }}>
-                Para <span style={{ ...UNDERLINE, color: "#F06020", fontWeight: 800 }}>RENEW</span>
-              </span>
-              <span style={{ display: "block" }}>
-                una <span style={{ fontWeight: 800, marginInline: "0.14em" }}>Recepción</span> que
-              </span>
-              <span style={{ display: "block", fontSize: "0.873em", fontWeight: 800, letterSpacing: 0 }}>
-                <span style={UNDERLINE}>SIEMPRE RESPONDE</span>
-              </span>
+            <h2 style={{ margin: 0, fontSize: "1em", fontWeight: 700, lineHeight: "inherit" }}>
+              La Recepción
+              <br />
+              Digital
+              <br />
+              <span style={{ color: "#ee6320", fontWeight: 500 }}>que responde</span>
+              <br />
+              <span style={{ fontWeight: 400 }}>cada mensaje</span>
             </h2>
           </div>
         </div>
