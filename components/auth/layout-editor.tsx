@@ -6,7 +6,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefOb
 /**
  * MODO EDICIÓN del login (`?editar=1` en la URL).
  * Hay 8 piezas movibles, cada una es un solo bloque:
- *  - titular:  la frase "La Recepción Digital que responde cada mensaje"
+ *  - titular:  la frase "Para RENEW una Recepción que SIEMPRE RESPONDE"
  *  - logo:     el logo de Renew (esquina superior izquierda) junto con su línea divisora de 2 px (se mueven y se escalan juntos)
  *  - whatsapp: solo el ícono de WhatsApp (separado del logo y de la línea)
  *  - conjunto: fotos del equipo, espacio Renew, sello ISO, tarjeta de agenda e insignia
