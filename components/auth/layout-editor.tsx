@@ -29,12 +29,12 @@ type Offset = { dx: number; dy: number; s: number }
 export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: number; h?: number; z: number; s: number }> = {
   titular: { label: "Frase principal", x: -27, y: 71, z: 1, s: 1.61 },
   logo: { label: "Logo Renew + línea divisora", x: 7, y: -18, w: 290, z: 2, s: 0.94 },
-  whatsapp: { label: "Ícono de WhatsApp", x: 324, y: -1, w: 88, h: 88, z: 3, s: 1.52 },
-  conjunto: { label: "Conjunto de fotos", x: 568, y: 65, w: 629, h: 697, z: 4, s: 1.19 },
-  caras: { label: "Caras del equipo", x: 56, y: -2, z: 8, s: 1.37 },
-  frase: { label: "Frase «tu equipo ya está trabajando»", x: 53, y: 8, z: 7, s: 1.13 },
-  formulario: { label: "Formulario de login", x: 50, y: 63, z: 6, s: 1.21 },
-  linea: { label: "Línea gris divisoria", x: 108, y: 4, z: 5, s: 1 },
+  whatsapp: { label: "Ícono de WhatsApp", x: 324, y: 9, w: 88, h: 88, z: 8, s: 1.52 },
+  conjunto: { label: "Conjunto de fotos", x: 568, y: 65, w: 629, h: 697, z: 3, s: 1.19 },
+  caras: { label: "Caras del equipo", x: 56, y: -2, z: 7, s: 1.37 },
+  frase: { label: "Frase «tu equipo ya está trabajando»", x: 53, y: 8, z: 6, s: 1.13 },
+  formulario: { label: "Formulario de login", x: 50, y: 63, z: 5, s: 1.21 },
+  linea: { label: "Línea gris divisoria", x: 108, y: 4, z: 4, s: 1 },
 }
 const PIECE_IDS = Object.keys(BASE) as PieceId[]
 const clampScale = (n: number) => Math.min(3, Math.max(0.2, Math.round(n * 100) / 100))
