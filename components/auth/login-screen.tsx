@@ -54,7 +54,7 @@ const BRAND_FOOTER = (
     role="img"
     aria-label="Renew"
     translate="no"
-    className="relative z-10 mt-[var(--lm-gap)] flex w-full items-center gap-4 pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
+    className="relative z-10 mt-[var(--lm-gap)] mb-auto flex w-full items-center gap-4 pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
   >
     <span aria-hidden className="h-px flex-1 bg-border" />
     <span aria-hidden className="flex shrink-0 items-center gap-2">
@@ -163,7 +163,7 @@ function LoginScreenInner() {
         </div>
       </div>
 
-      <div className="relative flex min-h-dvh w-full items-center justify-center px-6 py-[var(--lm-pad)] lg:h-full lg:min-h-0 lg:px-10 lg:py-6">
+      <div className="relative flex min-h-dvh w-full items-center justify-center px-5 pt-[max(var(--lm-pad),env(safe-area-inset-top,0px))] pb-[var(--lm-pad)] lg:h-full lg:min-h-0 lg:px-10 lg:py-6">
         {/* Pieza "linea": línea gris que separa el login del diseño (antes era el borde izquierdo de la columna) */}
         <div
           aria-hidden
@@ -174,27 +174,38 @@ function LoginScreenInner() {
           {/* Zona ampliada para poder agarrar la línea con el mouse en el modo edición */}
           {editing && <span className="absolute inset-y-0 -left-2 w-5" />}
         </div>
-      <div className="relative flex w-full max-w-[400px] flex-col items-center justify-center lg:h-[var(--art-h)] lg:flex-none lg:pt-[var(--art-pt)] lg:pb-[var(--art-pb)]">
-        {/* Móvil: equipo IA, título y formulario en una composición limpia y centrada. */}
-        <div className="w-full text-center lg:hidden">
-          <div className="relative mx-auto w-fit">
-            <StatusLed size={8} label="Tu equipo está trabajando" className="absolute right-full top-1/2 mr-2.5 -translate-y-1/2" />
-            <ul aria-label="Equipo de la oficina" className="flex justify-center -space-x-2">
+      <div className="relative flex w-full max-w-[400px] flex-col items-center justify-center self-stretch lg:self-auto lg:h-[var(--art-h)] lg:flex-none lg:pt-[var(--art-pt)] lg:pb-[var(--art-pb)]">
+        {/* Móvil: cabecera. Marca + WhatsApp a la izquierda, equipo a la derecha, centrados en el mismo eje. */}
+        <header className="flex w-full items-center justify-between gap-3 lg:hidden">
+          <div className="flex shrink-0 items-center gap-2.5">
+            <div role="img" aria-label="Renew" translate="no" className="flex items-center gap-1.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/renew-symbol.svg" alt="" width={18} height={36} className="h-9 w-auto" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/renew-logotipo.webp" alt="" width={56} height={28} className="h-7 w-auto" />
+            </div>
+            <span aria-hidden className="h-8 w-0.5 rounded-full bg-[#c9cdd6]" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/whatsapp-icon.webp" alt="WhatsApp" width={32} height={32} className="size-8 rounded-[22%]" />
+          </div>
+          <div className="relative shrink-0">
+            <StatusLed size={8} label="Tu equipo está trabajando" className="absolute right-full top-1/2 mr-2 -translate-y-1/2" />
+            <ul aria-label="Equipo de la oficina" className="flex -space-x-2">
               {EMPLOYEES.map((e) => (
                 <li key={e.id} className="rounded-full ring-2 ring-background" title={`${e.name} · ${e.role}`}>
-                  <Thumb employee={e} size={48} />
+                  <Thumb employee={e} size={38} />
                 </li>
               ))}
             </ul>
           </div>
-          <h1 className="mt-3.5 font-sans text-[length:var(--lm-title)] leading-[1.12] tracking-tight text-[color-mix(in_srgb,var(--primary)_22%,var(--foreground))]">
-            <span className="block font-normal">Bienvenido a su</span>
-            <span className="block font-semibold">
-              recepción <span className="text-success">digital</span>
-            </span>
-          </h1>
-          <p className="mt-1.5 text-[length:var(--lm-sub)] text-muted-foreground">Acceda para continuar</p>
-        </div>
+        </header>
+
+        {/* Móvil: titular en tres líneas, con serif editorial. mt-auto (y mb-auto en el pie) centra el bloque. */}
+        <h1 className="mt-auto w-full pt-[var(--lm-gap)] text-center font-[family-name:var(--font-newsreader)] text-[length:var(--lm-title)] font-normal leading-[1.08] tracking-[-0.01em] text-foreground lg:hidden">
+          <span className="block">Respondiendo</span>{" "}
+          <span className="block">y Agendando</span>{" "}
+          <span className="block">al INSTANTE</span>
+        </h1>
 
         {/* Escritorio: caras + estado + formulario, escalados juntos con la ventana. En móvil "contents" no genera caja. */}
         <div

@@ -427,10 +427,8 @@
    Solo las usan elementos de móvil (en PC se sobrescriben con lg:). */
 .login-m {
   --lm-pad: 1.25rem;
-  --lm-top: clamp(0.5rem, 7dvh, 3.5rem); /* aire sobre el equipo: el bloque sube y el resto queda cerca del pulgar */
   --lm-gap: 1.25rem;
-  --lm-title: clamp(27px, 8.4vw, 32px);
-  --lm-sub: 0.9375rem;
+  --lm-title: clamp(40px, 12.4vw, 52px);
   --lm-card-p: 1.125rem;
   --lm-card-gap: 0.75rem;
   --lm-field-py: 0.5625rem; /* 24 + 18 + 2 = 44 px de alto: objetivo táctil mínimo */
@@ -443,8 +441,7 @@
     --lm-pad: 1rem;
     --lm-top: 0.75rem;
     --lm-gap: 0.875rem;
-    --lm-title: clamp(25px, 7.8vw, 29px);
-    --lm-sub: 0.875rem;
+    --lm-title: clamp(32px, 9.6vw, 38px);
     --lm-card-p: 1rem;
     --lm-card-gap: 0.625rem;
     --lm-foot: 1.5rem;
