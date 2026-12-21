@@ -7,9 +7,9 @@ const supabaseHost = "https://scwhujwxpdijekzxmyco.supabase.co"
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://va.vercel-scripts.com" + (process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"),
-  "style-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://api.fontshare.com",
   "img-src 'self' data: blob:",
-  "font-src 'self' data:",
+  "font-src 'self' data: https://cdn.fontshare.com",
   `connect-src 'self' blob: ${supabaseHost} wss://scwhujwxpdijekzxmyco.supabase.co https://vitals.vercel-insights.com`,
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",

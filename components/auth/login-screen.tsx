@@ -54,7 +54,7 @@ const BRAND_FOOTER = (
     role="img"
     aria-label="Renew"
     translate="no"
-    className="relative z-10 mt-[var(--lm-gap)] mb-auto flex w-full items-center gap-4 pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
+    className="relative z-10 mt-auto flex w-full items-center gap-4 pt-[var(--lm-gap)] pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
   >
     <span aria-hidden className="h-px flex-1 bg-border" />
     <span aria-hidden className="flex shrink-0 items-center gap-2">
@@ -155,6 +155,9 @@ function LoginScreenInner() {
         } as React.CSSProperties
       }
     >
+      {/* Satoshi (Fontshare) para el titular móvil. React 19 sube el <link> al <head>. */}
+      <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500&display=swap" precedence="default" />
+
       {/* Solo escritorio: pieza de marca a la izquierda. En móvil no se muestra. */}
       <div className="hidden items-center justify-end bg-white py-6 pl-6 pr-0 lg:flex xl:pl-10">
         {/* El ancho también se limita por la altura de la ventana para que nunca haga scroll. */}
@@ -200,8 +203,8 @@ function LoginScreenInner() {
           </div>
         </header>
 
-        {/* Móvil: titular en tres líneas, con serif editorial. mt-auto (y mb-auto en el pie) centra el bloque. */}
-        <h1 className="mt-auto w-full pt-[var(--lm-gap)] text-center font-[family-name:var(--font-newsreader)] text-[length:var(--lm-title)] font-normal leading-[1.08] tracking-[-0.01em] text-foreground lg:hidden">
+        {/* Móvil: titular en tres líneas (Satoshi). Titular y formulario suben juntos; el pie queda abajo (mt-auto). */}
+        <h1 className="mt-[clamp(1.25rem,6dvh,3.25rem)] w-full text-center font-[family-name:Satoshi,var(--font-figtree),sans-serif] text-[length:var(--lm-title)] font-medium leading-[1.05] tracking-[-0.025em] text-foreground lg:hidden">
           <span className="block">Respondiendo</span>{" "}
           <span className="block">y Agendando</span>{" "}
           <span className="block">al INSTANTE</span>
