@@ -6,7 +6,7 @@ import type { LucideIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { useSWRConfig } from "swr"
 import { Thumb } from "@/components/shell/employee-avatar"
-import { useEscalationVisible } from "./alert-priority"
+import { useEscalationVisible, setActivityVisible } from "./alert-priority"
 import { EMPLOYEES } from "./employees"
 import { VISIBLE_MS } from "./escalation-alert-logic"
 import { SWR_KEYS } from "./hooks"
@@ -154,6 +154,11 @@ export function ActivityAlerts() {
   // Mismo contenedor que el aviso de escalamiento. Móvil: en la oficina ocupa todo el ancho; con
   // un módulo abierto deja libres los botones de su encabezado. PC: arriba a la derecha.
   const current = escalationVisible ? null : (items[0] ?? null)
+  const isVisible = current !== null
+  useEffect(() => {
+    setActivityVisible(isVisible)
+    return () => setActivityVisible(false)
+  }, [isVisible])
   return (
     <MotionConfig reducedMotion="user">
       <div className={`pointer-events-none fixed ${activeModule === null ? "left-3 right-3" : "left-[4.25rem] right-[4.25rem]"} top-3 z-[80] mt-[env(safe-area-inset-top,0px)] flex flex-col items-center md:inset-x-3 md:top-[max(0.75rem,env(safe-area-inset-top))] md:mt-0 md:items-end md:pr-4`}>

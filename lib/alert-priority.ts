@@ -16,6 +16,14 @@ export function setEscalationVisible(value: boolean) {
   listeners.forEach((l) => l())
 }
 
+let activityVisible = false
+
+export function setActivityVisible(value: boolean) {
+  if (activityVisible === value) return
+  activityVisible = value
+  listeners.forEach((l) => l())
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => {
@@ -27,6 +35,15 @@ export function useEscalationVisible(): boolean {
   return useSyncExternalStore(
     subscribe,
     () => escalationVisible,
+    () => false,
+  )
+}
+
+/** Hay algún aviso en pantalla (escalamiento o actividad). */
+export function useAlertVisible(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => escalationVisible || activityVisible,
     () => false,
   )
 }

@@ -672,3 +672,20 @@ input::-ms-clear {
     }
   }
 }
+
+/* Isla de actividad (components/office/activity-island.tsx) */
+.island-shimmer {
+  background: linear-gradient(100deg, var(--muted-foreground) 35%, var(--foreground) 50%, var(--muted-foreground) 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: island-shimmer 2.2s linear infinite;
+}
+.island-draw path { stroke-dasharray: 1; animation: island-draw 2.4s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+.island-draw path + path { animation-delay: 0.25s; }
+@keyframes island-shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@keyframes island-draw { 0% { stroke-dashoffset: 1; } 45%, 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+@media (prefers-reduced-motion: reduce) {
+  .island-shimmer { animation: none; color: var(--foreground); }
+  .island-draw path { animation: none; stroke-dasharray: none; }
+}

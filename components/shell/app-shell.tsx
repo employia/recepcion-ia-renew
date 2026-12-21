@@ -1,6 +1,7 @@
 "use client"
 
 import dynamic from "next/dynamic"
+import { ActivityIsland } from "@/components/office/activity-island"
 import { OfficeLoading } from "@/components/office/office-loading"
 import { ActivityAlerts } from "@/lib/activity-alerts"
 import { EscalationAlerts } from "@/lib/escalation-alerts"
@@ -55,6 +56,8 @@ function Shell() {
       <HelpCenter insetLeft={insetLeft} insetRight={insetRight}>
         <TeamBar insetLeft={insetLeft} insetRight={insetRight} hidden={officeCovered} leading={<HelpFab />} />
       </HelpCenter>
+
+      <ActivityIsland hidden={dashboardOpen || profileOpen} />
 
       <DashboardPanel />
       <EmployeePanel />
