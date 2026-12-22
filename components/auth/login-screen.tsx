@@ -85,7 +85,7 @@ function LoginScreenInner() {
     const next: FieldErrors = {}
     const value = email.trim()
     if (!value) next.email = "Escriba su correo electrónico."
-    else if (!/^\\S+@\\S+\\.\\S+$/.test(value)) next.email = "Escriba un correo válido, por ejemplo nombre@renew.do."
+    else if (!/^\S+@\S+\.\S+$/.test(value)) next.email = "Escriba un correo válido, por ejemplo nombre@renew.do."
     if (!password) next.password = "Escriba su contraseña."
     return next
   }
@@ -177,11 +177,11 @@ function LoginScreenInner() {
           </div>
         </header>
 
-        {/* Móvil: titular en tres líneas con jerarquía de color Renew y énfasis verde en INSTANTE. */}
-        <h1 className="mt-auto w-full pt-[var(--lm-gap)] text-center font-[family-name:Satoshi,var(--font-figtree),sans-serif] text-[length:var(--lm-title)] leading-[1.05] tracking-[-0.025em] text-primary lg:hidden">
-          <span className="block font-bold">Respondiendo</span>
-          <span className="block"><span className="font-normal">y </span><span className="font-bold">Agendando</span></span>
-          <span className="block"><span className="font-normal">al </span><span className="inline-block rounded-lg px-2.5 py-0.5 font-bold text-white" style={{ background: "linear-gradient(180deg, #5fe77b, #22bd44)" }}>INSTANTE</span></span>
+        {/* Móvil: titular en tres líneas (Satoshi). mt-auto (y mb-auto en el pie) centra el bloque. */}
+        <h1 className="mt-auto w-full pt-[var(--lm-gap)] text-center font-[family-name:Satoshi,var(--font-figtree),sans-serif] text-[length:var(--lm-title)] font-medium leading-[1.05] tracking-[-0.025em] text-foreground lg:hidden">
+          <span className="block">Respondiendo</span>{" "}
+          <span className="block">y Agendando</span>{" "}
+          <span className="block">al INSTANTE</span>
         </h1>
 
         {/* Escritorio: caras + estado + formulario, escalados juntos con la ventana. En móvil "contents" no genera caja. */}
