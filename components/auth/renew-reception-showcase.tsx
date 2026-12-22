@@ -231,18 +231,19 @@ export function RenewReceptionShowcase() {
 
           {/* Teléfono con el chat de WhatsApp en vivo (abajo a la izquierda, donde estaba el titular). */}
           {/* Titular, descripción y etiquetas (abajo a la izquierda). */}
-          <div data-piece="titular" style={{ ...at("titular"), color: "#1f2233" }}>
-            <h2 style={{ margin: 0, fontSize: u(92), lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
-              Respondiendo
-              <br />
-              y Agendando
-              <br />
-              al{" "}
-              <span style={{ display: "inline-block", background: "#ff5a00" /* más vivo que ORANGE: en monitor se veía apagado */, color: "#fff", borderRadius: u(20), padding: `0 ${u(22)}`, lineHeight: 1.08 }}>
+          <h2 data-piece="titular" style={{ ...at("titular"), margin: 0, color: "#1f2233", fontSize: u(92), lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
+            Respondiendo
+            <br />
+            y Agendando
+          </h2>
+          <div data-piece="instante" style={{ ...at("instante"), color: "#1f2233", fontSize: u(92), lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
+            al{" "}
+            <span style={{ display: "inline-block", background: "#ff5a00" /* más vivo que ORANGE: en monitor se veía apagado */, color: "#fff", borderRadius: u(20), padding: `0 ${u(22)}`, lineHeight: 1.08 }}>
                 INSTANTE
               </span>
-            </h2>
-            <p style={{ margin: `${u(32)} 0 0`, fontSize: u(33), lineHeight: 1.42, color: "#4b5273", whiteSpace: "nowrap" }}>
+          </div>
+          <div data-piece="detalle" style={at("detalle")}>
+            <p style={{ margin: 0, fontSize: u(33), lineHeight: 1.42, color: "#4b5273", whiteSpace: "nowrap" }}>
               Responde mensajes automáticamente y
               <br />
               agenda citas de evaluación 24/7 por

@@ -24,8 +24,8 @@ export function LoginScreen() {
 
 
 /** Móvil: firma de marca anclada al pie de la pantalla (isotipo + «Renew»). Por encima del formulario (z-10) y siempre visible. */
-const BRAND_FOOTER = (
-  <div
+const brandFooter = (style: React.CSSProperties) => (
+  <div data-piece="m_pie" style={style}
     role="img"
     aria-label="Renew"
     translate="no"
@@ -43,7 +43,7 @@ const BRAND_FOOTER = (
 
 function LoginScreenInner() {
   const { signIn } = useApp()
-  const { at, dragHandlers, editing } = useLayoutEditor()
+  const { at, dragHandlers, editing, mobile } = useLayoutEditor()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [formError, setFormError] = useState("")
@@ -155,7 +155,7 @@ function LoginScreenInner() {
       <div className="relative flex w-full max-w-[400px] flex-col items-center justify-center self-stretch lg:self-auto lg:h-[var(--art-h)] lg:flex-none lg:pt-[var(--art-pt)] lg:pb-[var(--art-pb)]">
         {/* Móvil: cabecera. Marca + WhatsApp a la izquierda, equipo a la derecha, centrados en el mismo eje. */}
         <header className="flex w-full items-center justify-between gap-3 lg:hidden">
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div data-piece="m_marca" style={at("m_marca")} className="flex shrink-0 items-center gap-2.5">
             <div role="img" aria-label="Renew" translate="no" className="flex items-center gap-1.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/renew-symbol.svg" alt="" width={18} height={36} className="h-9 w-auto" />
@@ -166,7 +166,7 @@ function LoginScreenInner() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/whatsapp-icon.webp" alt="WhatsApp" width={32} height={32} className="size-8 rounded-[22%]" />
           </div>
-          <div className="relative shrink-0">
+          <div data-piece="m_caras" style={at("m_caras")} className="relative shrink-0">
             <ul aria-label="Equipo de la oficina" className="flex -space-x-2">
               {EMPLOYEES.map((e) => (
                 <li key={e.id} className="rounded-full ring-2 ring-background" title={`${e.name} · ${e.role}`}>
@@ -179,9 +179,11 @@ function LoginScreenInner() {
 
         {/* Móvil: titular en tres líneas (Satoshi). mt-auto (y mb-auto en el pie) centra el bloque. */}
         <h1 className="mt-auto w-full pt-[var(--lm-gap)] text-center font-[family-name:Satoshi,var(--font-figtree),sans-serif] text-[length:var(--lm-title)] font-medium leading-[1.05] tracking-[-0.025em] text-foreground lg:hidden">
-          <span className="block">Respondiendo</span>{" "}
-          <span className="block">y Agendando</span>{" "}
-          <span className="block">
+          <span data-piece="m_titular" style={at("m_titular")} className="mx-auto block w-fit">
+            <span className="block">Respondiendo</span>{" "}
+            <span className="block">y Agendando</span>
+          </span>{" "}
+          <span data-piece="m_instante" style={at("m_instante")} className="mx-auto block w-fit">
             al <span className="inline-block rounded-[0.22em] bg-[#f06020] px-[0.24em] leading-[1.08] text-white">INSTANTE</span>
           </span>
         </h1>
@@ -217,8 +219,8 @@ function LoginScreenInner() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          data-piece="formulario"
-          style={at("formulario")}
+          data-piece={mobile ? "m_formulario" : "formulario"}
+          style={at(mobile ? "m_formulario" : "formulario")}
           className="login-form-m mt-[var(--lm-gap)] w-full space-y-[var(--lm-card-gap)] rounded-3xl border border-border/60 bg-card p-[var(--lm-card-p)] login-form-card max-w-[348px] lg:mt-8 [@media(max-height:680px)]:lg:mt-4"
         >
           <div className="space-y-1.5">
@@ -348,7 +350,7 @@ function LoginScreenInner() {
         </form>
         </div>
 
-        {BRAND_FOOTER}
+        {brandFooter(at("m_pie"))}
 
       </div>
       </div>
