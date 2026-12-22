@@ -22,31 +22,6 @@ export function LoginScreen() {
   )
 }
 
-/**
- * Luz verde de "equipo activo". Va pegada al lado izquierdo de las caras del
- * equipo (position absolute: no mueve las caras, que siguen centradas).
- * Parpadea con .led-blink (cada cambio dura 252 ms, tope de 265 ms).
- */
-function StatusLed({ label, className = "", size = 12 }: { label?: string; className?: string; size?: number }) {
-  const halo = size >= 12 ? 3 : 2
-  return (
-    <span
-      {...(label ? { role: "status" } : { "aria-hidden": true })}
-      className={`flex shrink-0 ${className}`}
-      style={{ width: size, height: size }}
-    >
-      {label && <span className="sr-only">{label}</span>}
-      <span
-        aria-hidden
-        className="led-blink block h-full w-full rounded-full"
-        style={{
-          background: "linear-gradient(180deg, #5fe77b, #22bd44)",
-          boxShadow: `0 0 0 ${halo}px rgb(34 189 68 / 0.18), 0 0 ${size >= 12 ? 8 : 6}px rgb(34 189 68 / 0.5)`,
-        }}
-      />
-    </span>
-  )
-}
 
 /** Móvil: firma de marca anclada al pie de la pantalla (isotipo + «Renew»). Por encima del formulario (z-10) y siempre visible. */
 const BRAND_FOOTER = (
@@ -192,7 +167,6 @@ function LoginScreenInner() {
             <img src="/images/whatsapp-icon.webp" alt="WhatsApp" width={32} height={32} className="size-8 rounded-[22%]" />
           </div>
           <div className="relative shrink-0">
-            <StatusLed size={8} label="Tu equipo está trabajando" className="absolute right-full top-1/2 mr-2 -translate-y-1/2" />
             <ul aria-label="Equipo de la oficina" className="flex -space-x-2">
               {EMPLOYEES.map((e) => (
                 <li key={e.id} className="rounded-full ring-2 ring-background" title={`${e.name} · ${e.role}`}>
@@ -219,7 +193,6 @@ function LoginScreenInner() {
         <div className="hidden w-full flex-col items-center text-center lg:flex">
           <h1 className="sr-only">Recepción digital de Renew</h1>
           <div data-piece="caras" style={at("caras")} className="relative">
-            <StatusLed className="absolute right-full top-1/2 mr-3.5 -translate-y-1/2" />
             <ul aria-label="Equipo de la oficina" className="flex -space-x-2.5">
               {EMPLOYEES.map((e) => (
                 <li key={e.id} className="rounded-full ring-[3px] ring-background" title={`${e.name} · ${e.role}`}>
