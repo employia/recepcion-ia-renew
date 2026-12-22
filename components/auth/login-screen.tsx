@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react"
+import { WhatsAppPhone } from "@/components/auth/whatsapp-phone"
 import { useApp } from "@/lib/store"
 import { EMPLOYEES } from "@/lib/employees"
 import { COOKIE_POLICY_PATH } from "@/lib/legal"
@@ -24,22 +25,6 @@ export function LoginScreen() {
 
 
 /** Móvil: firma de marca anclada al pie de la pantalla (isotipo + «Renew»). Por encima del formulario (z-10) y siempre visible. */
-const brandFooter = (style: React.CSSProperties) => (
-  <div data-piece="m_pie" style={style}
-    role="img"
-    aria-label="Renew"
-    translate="no"
-    className="relative z-10 mt-[var(--lm-gap)] mb-auto flex w-full items-center gap-4 pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
-  >
-    <span aria-hidden className="h-px flex-1 bg-border" />
-    <span aria-hidden className="flex shrink-0 items-center gap-2">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/renew-symbol.svg" alt="" width={14} height={28} className="aspect-[99/193] h-[var(--lm-foot)] w-auto shrink-0" />
-      <span className="font-sans text-[length:var(--lm-foot-text)] font-semibold leading-none tracking-tight text-primary">Renew</span>
-    </span>
-    <span aria-hidden className="h-px flex-1 bg-border" />
-  </div>
-)
 
 function LoginScreenInner() {
   const { signIn } = useApp()
@@ -349,7 +334,15 @@ function LoginScreenInner() {
         </form>
         </div>
 
-        {brandFooter(at("m_pie"))}
+        {/* Móvil: el celular con el chat asoma bajo el formulario; se ve completo al hacer scroll.
+            El hueco es bajo para que titular y formulario no cambien de posición. */}
+        <div className="relative mt-[var(--lm-gap)] mb-auto h-8 w-full shrink-0 lg:hidden">
+          <div data-piece="m_telefono" style={at("m_telefono")} className="absolute inset-x-0 top-0 pb-10">
+            <div className="mx-auto w-[min(300px,80vw)]">
+              <WhatsAppPhone />
+            </div>
+          </div>
+        </div>
 
       </div>
       </div>
