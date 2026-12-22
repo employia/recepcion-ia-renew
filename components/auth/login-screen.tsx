@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react"
+import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react"
 import { useApp } from "@/lib/store"
 import { EMPLOYEES } from "@/lib/employees"
 import { COOKIE_POLICY_PATH } from "@/lib/legal"
@@ -327,7 +327,6 @@ function LoginScreenInner() {
               <>
                 <span className="lg:hidden">Entrar a la oficina</span>
                 <span className="hidden lg:inline">Entrar a la recepción</span>
-                <ArrowRight className="h-4 w-4 lg:hidden transition-transform group-hover:translate-x-0.5" />
               </>
             )}
           </button>
