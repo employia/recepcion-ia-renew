@@ -25,17 +25,19 @@ export const CANVAS_H = 896
 export type PieceId = "telefono" | "logo" | "whatsapp" | "conjunto" | "caras" | "frase" | "formulario" | "linea"
 type Offset = { dx: number; dy: number; s: number }
 
-export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: number; h?: number; z: number; s: number }> = {
-  telefono: { label: "Celular con chat animado", x: 24, y: 198, w: 355, h: 689, z: 7, s: 1 },
-  logo: { label: "Logo Renew + línea divisora", x: 7, y: -18, w: 290, z: 2, s: 0.94 },
-  whatsapp: { label: "Ícono de WhatsApp", x: 324, y: 9, w: 88, h: 88, z: 8, s: 1.52 },
-  conjunto: { label: "Conjunto de fotos", x: 568, y: 65, w: 629, h: 697, z: 3, s: 1.19 },
-  caras: { label: "Caras del equipo", x: 56, y: -2, z: 7, s: 1.37 },
-  frase: { label: "Frase «tu equipo ya está trabajando»", x: 53, y: 8, z: 6, s: 1.13 },
-  formulario: { label: "Formulario de login", x: 50, y: 63, z: 5, s: 1.21 },
-  linea: { label: "Línea gris divisoria", x: 108, y: 4, z: 4, s: 1 },
+export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: number; h?: number; z: number; s: number; removed?: boolean }> = {
+  telefono: { label: "Celular con chat animado", x: 722, y: 21, w: 355, h: 689, z: 8, s: 1.25 },
+  logo: { label: "Logo Renew + línea divisora", x: 20, y: -14, w: 290, z: 6, s: 0.89 },
+  whatsapp: { label: "Ícono de WhatsApp", x: 321, y: 8, w: 88, h: 88, z: 7, s: 1.47 },
+  conjunto: { label: "Conjunto de fotos", x: 568, y: 65, w: 629, h: 697, z: 5, s: 1.19, removed: true },
+  caras: { label: "Caras del equipo", x: 58, y: -35, z: 2, s: 1.37 },
+  frase: { label: "Frase «tu equipo ya está trabajando»", x: 63, y: -15, z: 3, s: 1.08 },
+  formulario: { label: "Formulario de login", x: 60, y: 38, z: 4, s: 1.21 },
+  linea: { label: "Línea gris divisoria", x: 112, y: 0, z: 1, s: 1 },
 }
 const PIECE_IDS = Object.keys(BASE) as PieceId[]
+/** Piezas quitadas del diseño publicado; en modo edición se pueden recuperar. */
+const DEFAULT_REMOVED = PIECE_IDS.filter((id) => BASE[id].removed)
 const clampScale = (n: number) => Math.min(3, Math.max(0.2, Math.round(n * 100) / 100))
 /** Las piezas del login (caras, frase, formulario, línea) guardan en `x`/`y` su desplazamiento fijado; las demás, su posición absoluta. */
 const isFlow = (id: PieceId) => id === "caras" || id === "frase" || id === "formulario" || id === "linea"
@@ -105,7 +107,10 @@ type Ctx = {
 const noRef: RefObject<HTMLElement | null> = { current: null }
 const StaticCtx: Ctx = {
   editing: false,
-  at: (id) => styleFor(id, initial(id), undefined, false, false),
+  at: (id) => ({
+    ...styleFor(id, initial(id), undefined, false, false),
+    ...(BASE[id].removed && { visibility: "hidden" }),
+  }),
   artRef: noRef,
   dragHandlers: {},
 }
@@ -118,7 +123,7 @@ export function LayoutEditorProvider({ children }: { children: ReactNode }) {
   const [sel, setSel] = useState<PieceId | null>(null)
   const [copied, setCopied] = useState(false)
   const [hidden, setHidden] = useState(false)
-  const [removed, setRemoved] = useState<PieceId[]>([])
+  const [removed, setRemoved] = useState<PieceId[]>(DEFAULT_REMOVED)
   const [z, setZ] = useState<Partial<Record<PieceId, number>>>({})
   const zTop = useRef(10)
   const zBottom = useRef(-1)
@@ -310,7 +315,7 @@ export function LayoutEditorProvider({ children }: { children: ReactNode }) {
               onClick={() => {
                 setOff({})
                 setZ({})
-                setRemoved([])
+                setRemoved(DEFAULT_REMOVED)
               }}
             >
               Reiniciar todo
