@@ -8,7 +8,7 @@ export type OfficeViewSettings = { giro: number; inclinacion: number; zoom: numb
 // giro: grados respecto a la vista original. inclinacion: grados sobre el suelo.
 // zoom: multiplicador del encuadre automático. x / y: mueven la oficina (derecha / arriba), en unidades de escena.
 const ORIGINAL: OfficeViewSettings = { giro: 0, inclinacion: 31.8, zoom: 1, x: 0, y: 0 }
-export const DEFAULT_VIEW: Record<"pc" | "movil", OfficeViewSettings> = { pc: { giro: 1, inclinacion: 27, zoom: 1.02, x: -0.1, y: 0.2 }, movil: { ...ORIGINAL } }
+export const DEFAULT_VIEW: Record<"pc" | "movil", OfficeViewSettings> = { pc: { giro: 1, inclinacion: 27, zoom: 1.02, x: 0, y: 0.2 }, movil: { ...ORIGINAL } }
 
 const RADIUS = 14.97
 const rad = (d: number) => (d * Math.PI) / 180
