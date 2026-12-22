@@ -27,7 +27,7 @@ export type PieceId = "titular" | "instante" | "detalle" | "m_marca" | "m_caras"
 type Offset = { dx: number; dy: number; s: number }
 
 export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: number; h?: number; z: number; s: number; removed?: boolean; m?: boolean }> = {
-  titular: { label: "«Respondiendo y Agendando»", x: 20, y: 253, z: 9, s: 1 },
+  titular: { label: "«Respondiendo y Agendando»", x: 20, y: 253, z: 8, s: 1 },
   instante: { label: "«al INSTANTE»", x: 20, y: 461, z: 10, s: 1 },
   detalle: { label: "Descripción y etiquetas", x: 20, y: 592, z: 9, s: 1 },
   // Móvil (m: true): x/y son desplazamientos en píxeles de pantalla desde su lugar original.
@@ -37,14 +37,14 @@ export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: nu
   m_instante: { label: "«al INSTANTE»", x: 0, y: 0, z: 11, s: 1, m: true },
   m_formulario: { label: "Formulario de login", x: 0, y: 0, z: 10, s: 1, m: true },
   m_pie: { label: "Pie «Renew»", x: -1, y: 26, z: 10, s: 1, m: true },
-  telefono: { label: "Celular con chat animado", x: 722, y: 21, w: 355, h: 689, z: 8, s: 1.25 },
+  telefono: { label: "Celular con chat animado", x: 776, y: -6, w: 355, h: 689, z: 12, s: 1.3 },
   logo: { label: "Logo Renew + línea divisora", x: 20, y: -14, w: 290, z: 6, s: 0.89 },
   whatsapp: { label: "Ícono de WhatsApp", x: 321, y: 8, w: 88, h: 88, z: 7, s: 1.47 },
   conjunto: { label: "Conjunto de fotos", x: 568, y: 65, w: 629, h: 697, z: 5, s: 1.19, removed: true },
-  caras: { label: "Caras del equipo", x: 58, y: -18, z: 2, s: 1.37 },
+  caras: { label: "Caras del equipo", x: 58, y: -18, z: 13, s: 1.42 },
   frase: { label: "Frase «tu equipo ya está trabajando»", x: 63, y: -1, z: 3, s: 1.08 },
   formulario: { label: "Formulario de login", x: 60, y: 38, z: 4, s: 1.21 },
-  linea: { label: "Línea gris divisoria", x: 112, y: 0, z: 1, s: 1 },
+  linea: { label: "Línea gris divisoria", x: 139, y: 2, z: 11, s: 1 },
 }
 const PIECE_IDS = Object.keys(BASE) as PieceId[]
 /** Piezas quitadas del diseño publicado; en modo edición se pueden recuperar. */
