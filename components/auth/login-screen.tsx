@@ -310,8 +310,7 @@ function LoginScreenInner() {
               </>
             ) : (
               <>
-                <span className="lg:hidden">Entrar a la oficina</span>
-                <span className="hidden lg:inline">Entrar a la recepción</span>
+                <span>Entrar a la recepción</span>
               </>
             )}
           </button>
