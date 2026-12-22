@@ -238,7 +238,7 @@ export function RenewReceptionShowcase() {
               y Agendando
               <br />
               al{" "}
-              <span style={{ display: "inline-block", background: ORANGE, color: "#fff", borderRadius: u(20), padding: `0 ${u(22)}`, lineHeight: 1.08 }}>
+              <span style={{ display: "inline-block", background: "#ff5a00" /* más vivo que ORANGE: en monitor se veía apagado */, color: "#fff", borderRadius: u(20), padding: `0 ${u(22)}`, lineHeight: 1.08 }}>
                 INSTANTE
               </span>
             </h2>
