@@ -53,12 +53,12 @@ export function ActivityIsland({ hidden, docked = false }: { hidden: boolean; do
           </AnimatePresence>
         </span>
         <div aria-hidden className="min-w-0 flex-1">
-          <p className="island-shimmer text-sm font-semibold leading-5">Tu equipo está atento</p>
+          <p className="text-sm font-semibold leading-5 text-foreground dark:text-white">Tu equipo está atento</p>
           <motion.p key={employee.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={swap} className="mt-0.5 text-xs leading-4 text-muted-foreground">
             {info.text}
           </motion.p>
         </div>
-        <svg key={employee.id} aria-hidden viewBox="0 0 28 28" className="island-draw h-7 w-7 shrink-0 text-brand-ink" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <svg key={employee.id} aria-hidden viewBox="0 0 28 28" className="island-draw h-7 w-7 shrink-0 text-brand-ink dark:text-[#f06020]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           {info.paths.map((d) => (
             <path key={d} d={d} pathLength={1} />
           ))}
