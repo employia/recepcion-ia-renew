@@ -327,7 +327,7 @@ function LoginScreenInner() {
               <>
                 <span className="lg:hidden">Entrar a la oficina</span>
                 <span className="hidden lg:inline">Entrar a la recepción</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="h-4 w-4 lg:hidden transition-transform group-hover:translate-x-0.5" />
               </>
             )}
           </button>
