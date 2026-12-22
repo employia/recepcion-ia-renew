@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
+import { DEFAULT_VIEW, ViewEditorPanel, cameraFor } from "./view-editor"
 import { HoverProvider } from "@/lib/store"
 import { GlRecoveryWatcher } from "./gl-recovery-watcher"
 import { OfficeWebglFallback } from "./office-webgl-fallback"
@@ -65,7 +66,6 @@ function canCreateWebgl(): boolean {
 const ROOM_W = 13.6
 const ROOM_H = 10.1
 const ROOM_MID_U = 0.833 // vertical midpoint of the room, in screen-up units, for target.y = 0.6
-const CAM_OFFSET: [number, number, number] = [9, 7.9, 9] // camera position minus target
 const U_Y = 0.8497 // screen-up component of the world Y axis
 
 const CLUSTER_W = 9.6 // width of the desk cluster alone, used on phones where the whole room would be tiny
@@ -164,7 +164,7 @@ interface CameraFit {
  * the first framing and reduced-motion users snap immediately. A new change
  * mid-glide starts from wherever the camera currently is, so it is interruptible.
  */
-function CameraRig({ zoom, targetX, targetY, targetZ, animate }: CameraFit & { animate: boolean }) {
+function CameraRig({ zoom, targetX, targetY, targetZ, animate, offset }: CameraFit & { animate: boolean; offset: [number, number, number] }) {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls) as unknown as
     | { target: { set: (x: number, y: number, z: number) => void }; update: () => void }
@@ -175,9 +175,11 @@ function CameraRig({ zoom, targetX, targetY, targetZ, animate }: CameraFit & { a
   const animateRef = useRef(animate)
   animateRef.current = animate
 
+  const [ox, oy, oz] = offset
+
   useEffect(() => {
     const apply = (f: CameraFit) => {
-      camera.position.set(CAM_OFFSET[0] + f.targetX, CAM_OFFSET[1] + f.targetY, CAM_OFFSET[2] + f.targetZ)
+      camera.position.set(ox + f.targetX, oy + f.targetY, oz + f.targetZ)
       camera.zoom = f.zoom
       camera.updateProjectionMatrix()
       if (controls) {
@@ -198,13 +200,13 @@ function CameraRig({ zoom, targetX, targetY, targetZ, animate }: CameraFit & { a
       start: performance.now(),
       from: {
         zoom: camera.zoom,
-        targetX: camera.position.x - CAM_OFFSET[0],
-        targetY: camera.position.y - CAM_OFFSET[1],
-        targetZ: camera.position.z - CAM_OFFSET[2],
+        targetX: camera.position.x - ox,
+        targetY: camera.position.y - oy,
+        targetZ: camera.position.z - oz,
       },
       to,
     }
-  }, [camera, controls, zoom, targetX, targetY, targetZ])
+  }, [camera, controls, zoom, targetX, targetY, targetZ, ox, oy, oz])
 
   useFrame(() => {
     const m = move.current
@@ -215,7 +217,7 @@ function CameraRig({ zoom, targetX, targetY, targetZ, animate }: CameraFit & { a
     const tx = lerp(m.from.targetX, m.to.targetX)
     const ty = lerp(m.from.targetY, m.to.targetY)
     const tz = lerp(m.from.targetZ, m.to.targetZ)
-    camera.position.set(CAM_OFFSET[0] + tx, CAM_OFFSET[1] + ty, CAM_OFFSET[2] + tz)
+    camera.position.set(ox + tx, oy + ty, oz + tz)
     camera.zoom = lerp(m.from.zoom, m.to.zoom)
     camera.updateProjectionMatrix()
     if (controls) {
@@ -259,7 +261,16 @@ export function OfficeView({
   )
   // OrbitControls keeps the initial target; CameraRig owns it afterwards so the
   // target prop can't jump to the end value while the camera is still gliding.
-  const [initialTarget] = useState<[number, number, number]>(() => [fit.targetX, fit.targetY, fit.targetZ])
+  const [initialTarget] = useState<[number, number, number]>(() => {
+    const d = cameraFor(DEFAULT_VIEW[typeof window !== "undefined" && window.innerWidth < 768 ? "movil" : "pc"]).shift
+    return [fit.targetX + d[0], fit.targetY + d[1], fit.targetZ + d[2]]
+  })
+  // Ajuste de encuadre (ver view-editor). El componente solo se carga en el navegador.
+  const [mobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768)
+  const [editingView] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("editar") === "2")
+  const [view, setView] = useState(() => DEFAULT_VIEW[mobile ? "movil" : "pc"])
+  const { offset, shift } = cameraFor(view)
+  const cam = { zoom: fit.zoom * view.zoom, targetX: fit.targetX + shift[0], targetY: fit.targetY + shift[1], targetZ: fit.targetZ + shift[2] }
   const lastInsets = useRef(`${insetLeft}:${insetRight}`)
   useEffect(() => {
     const el = containerRef.current
@@ -377,15 +388,15 @@ export function OfficeView({
           // other (y=0 / 0.006 / 0.012), causing visible z-fighting flicker —
           // worse while zooming, since minZoom/maxZoom re-derives the frustum.
           camera={{
-            position: [CAM_OFFSET[0] + fit.targetX, CAM_OFFSET[1] + fit.targetY, CAM_OFFSET[2] + fit.targetZ],
-            zoom: fit.zoom,
+            position: [offset[0] + cam.targetX, offset[1] + cam.targetY, offset[2] + cam.targetZ],
+            zoom: cam.zoom,
             near: 1,
             far: 30,
           }}
           gl={{ antialias: !lowPower, preserveDrawingBuffer: false }}
         >
           <GlRecoveryWatcher onContextLost={handleContextLost} />
-          <CameraRig zoom={fit.zoom} targetX={fit.targetX} targetY={fit.targetY} targetZ={fit.targetZ} animate={fit.animate && !paused} />
+          <CameraRig {...cam} offset={offset} animate={fit.animate && !paused && !editingView} />
           <color attach="background" args={["#f2efe9"]} />
           <Suspense fallback={null}>
             <Scene lowPower={lowPower} />
@@ -395,13 +406,14 @@ export function OfficeView({
             makeDefault
             enableRotate={false}
             enablePan={false}
-            enableZoom
-            minZoom={fit.minZoom}
-            maxZoom={fit.maxZoom}
+            enableZoom={!editingView}
+            minZoom={editingView ? 1 : fit.minZoom * Math.min(view.zoom, 1)}
+            maxZoom={editingView ? 1000 : fit.maxZoom * Math.max(view.zoom, 1)}
             target={initialTarget}
           />
         </Canvas>
       </HoverProvider>
+      {editingView && !paused && <ViewEditorPanel view={view} onChange={setView} mobile={mobile} />}
     </div>
   )
 }
