@@ -41,8 +41,8 @@ export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: nu
   logo: { label: "Logo Renew + línea divisora", x: 20, y: -14, w: 290, z: 6, s: 0.89 },
   whatsapp: { label: "Ícono de WhatsApp", x: 321, y: 8, w: 88, h: 88, z: 7, s: 1.47 },
   conjunto: { label: "Conjunto de fotos", x: 568, y: 65, w: 629, h: 697, z: 5, s: 1.19, removed: true },
-  caras: { label: "Caras del equipo", x: 58, y: -35, z: 2, s: 1.37 },
-  frase: { label: "Frase «tu equipo ya está trabajando»", x: 63, y: -15, z: 3, s: 1.08 },
+  caras: { label: "Caras del equipo", x: 58, y: -18, z: 2, s: 1.37 },
+  frase: { label: "Frase «tu equipo ya está trabajando»", x: 63, y: -1, z: 3, s: 1.08 },
   formulario: { label: "Formulario de login", x: 60, y: 38, z: 4, s: 1.21 },
   linea: { label: "Línea gris divisoria", x: 112, y: 0, z: 1, s: 1 },
 }
