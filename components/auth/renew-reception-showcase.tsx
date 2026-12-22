@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import { CalendarDays, Star, Store } from "lucide-react"
+import { WhatsAppPhone } from "@/components/auth/whatsapp-phone"
 import { CANVAS_H, CANVAS_W, useLayoutEditor } from "@/components/auth/layout-editor"
 
 /**
@@ -44,7 +45,7 @@ export function RenewReceptionShowcase() {
   return (
     <>
       <section
-        aria-label="La Recepción Digital que responde cada mensaje"
+        aria-label="La recepción digital de Renew"
         className="w-full select-none"
         ref={artRef as React.RefObject<HTMLElement>}
         style={{ containerType: "inline-size", aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
@@ -228,27 +229,9 @@ export function RenewReceptionShowcase() {
             />
           </div>
 
-          {/* TITULAR: «La Recepción Digital que responde cada mensaje». Su tamaño sigue al de la pantalla (no al del lienzo).
-              Anclado abajo a la izquierda. */}
-          <div
-            data-piece="titular"
-            style={{
-              ...at("titular"),
-              fontSize: "min(3.3vw, 5.8cqw)",
-              lineHeight: 1.06,
-              letterSpacing: "-0.025em",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <h2 style={{ margin: 0, fontSize: "1em", fontWeight: 700, lineHeight: "inherit" }}>
-              La Recepción
-              <br />
-              Digital
-              <br />
-              <span style={{ color: "#ee6320", fontWeight: 500 }}>que responde</span>
-              <br />
-              <span style={{ fontWeight: 400 }}>cada mensaje</span>
-            </h2>
+          {/* Teléfono con el chat de WhatsApp en vivo (abajo a la izquierda, donde estaba el titular). */}
+          <div style={{ ...box(24, 198, 355), zIndex: 7 }}>
+            <WhatsAppPhone />
           </div>
         </div>
       </section>
