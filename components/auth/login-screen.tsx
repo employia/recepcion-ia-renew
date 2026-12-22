@@ -70,7 +70,7 @@ function LoginScreenInner() {
     const next: FieldErrors = {}
     const value = email.trim()
     if (!value) next.email = "Escriba su correo electrónico."
-    else if (!/^\S+@\S+\.\S+$/.test(value)) next.email = "Escriba un correo válido, por ejemplo nombre@renew.do."
+    else if (!/^\S+@\S+\.\S+$/.test(value)) next.email = "Escriba un correo válido, por ejemplo nombre@renew.com."
     if (!password) next.password = "Escriba su contraseña."
     return next
   }
@@ -232,7 +232,7 @@ function LoginScreenInner() {
               aria-invalid={!!errors.email}
               aria-describedby={errors.email ? "email-error" : undefined}
               className={inputClass(!!errors.email)}
-              placeholder="nombre@renew.do"
+              placeholder="nombre@renew.com"
             />
             {errors.email && (
               <p id="email-error" role="alert" className="text-xs text-destructive">
