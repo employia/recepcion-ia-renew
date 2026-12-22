@@ -18,9 +18,9 @@ const swap = { duration: 0.25, ease: "easeOut" } as const
 
 /**
  * Isla de actividad en su estado sin tareas: los empleados se turnan.
- * PC: esquina superior derecha. Móvil: parte superior. Cede el lugar a los avisos.
+ * PC (docked): abajo, en el lugar de la barra del equipo. Móvil: parte superior. Cede el lugar a los avisos.
  */
-export function ActivityIsland({ hidden }: { hidden: boolean }) {
+export function ActivityIsland({ hidden, docked = false }: { hidden: boolean; docked?: boolean }) {
   const employees = useLiveEmployees()
   const alertVisible = useAlertVisible()
   const reduced = useReducedMotion()
@@ -43,7 +43,7 @@ export function ActivityIsland({ hidden }: { hidden: boolean }) {
         role="status"
         aria-label="Tu equipo está atento"
         aria-live="off"
-        className={`pointer-events-none fixed left-3 right-3 top-3 z-20 mt-[env(safe-area-inset-top,0px)] flex min-h-[84px] items-center gap-3 rounded-2xl border border-border bg-card p-3.5 text-foreground shadow-float transition-[opacity,visibility] duration-200 md:left-auto md:right-4 md:w-[264px] ${off ? "invisible opacity-0" : ""}`}
+        className={`pointer-events-none ${docked ? "w-[288px]" : "fixed left-3 right-3 top-3 z-20 mt-[env(safe-area-inset-top,0px)] md:hidden"} flex min-h-[84px] items-center gap-3 rounded-2xl border border-border bg-card p-3.5 text-foreground shadow-float transition-[opacity,visibility] duration-200 ${off ? "invisible opacity-0" : ""}`}
       >
         <span aria-hidden className="relative h-[42px] w-[42px] shrink-0 overflow-hidden rounded-full">
           <AnimatePresence initial={false}>

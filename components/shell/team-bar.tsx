@@ -2,6 +2,7 @@
 
 import { Moon, Sun, UserRoundCheck } from "lucide-react"
 import type { ReactNode } from "react"
+import { ActivityIsland } from "@/components/office/activity-island"
 import { useApp } from "@/lib/store"
 import { useTheme } from "@/lib/theme"
 import { useLiveEmployees, useWaitingEscalations } from "@/lib/escalation-alerts"
@@ -45,16 +46,38 @@ export function TeamBar({
       }`}
     >
       <div className="relative flex flex-col items-center gap-2">
+        {/* PC: la tarjeta de actividad ocupa el lugar de la barra; ayuda y tema quedan a los lados. */}
+        <div className="hidden items-center gap-3 md:flex">
+          {leading ? <ul className="pointer-events-auto glass flex rounded-full border border-border/60 p-1.5 shadow-float">{leading}</ul> : null}
+          <ActivityIsland hidden={hidden} docked />
+          <ul className="pointer-events-auto glass flex rounded-full border border-border/60 p-1.5 shadow-float">
+          <li className="group relative">
+            <button
+              onClick={() => setPreference(nextTheme)}
+              aria-label={themeLabel}
+              className="press flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 md:h-12 md:w-12"
+            >
+              {/* Solo PC: sol / luna. En el teléfono el tema se cambia desde Configuración. */}
+              <span className="hidden h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground md:flex">
+                <ThemeIcon
+                  key={nextTheme}
+                  className="h-5 w-5 animate-in fade-in zoom-in-50 spin-in-90 duration-300 motion-reduce:animate-none"
+                />
+              </span>
+            </button>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-full right-0 mb-3 hidden whitespace-nowrap rounded-xl border border-border bg-popover px-3 py-2 text-sm font-semibold leading-tight opacity-0 shadow-float transition-opacity duration-250 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 md:block"
+            >
+              {themeLabel}
+            </span>
+          </li>
+          </ul>
+        </div>
         <ul
           aria-label="Equipo de la oficina"
-          className="pointer-events-auto glass flex items-center gap-1 rounded-full border border-border/60 p-1.5 shadow-float max-md:gap-1.5"
+          className="pointer-events-auto glass flex items-center gap-1 rounded-full border border-border/60 p-1.5 shadow-float max-md:gap-1.5 md:hidden"
         >
-          {leading ? (
-            <>
-              {leading}
-              <li aria-hidden className="mx-1 hidden h-7 w-px self-center bg-border md:block" />
-            </>
-          ) : null}
           {employees.map((e) => {
             const active = activeEmployee === e.id
             // Solo Steven, y solo mientras alguien espera a una persona. Al retomarse el escalamiento
@@ -106,27 +129,6 @@ export function TeamBar({
             )
           })}
           <li aria-hidden className="mx-1 h-7 w-px self-center bg-border" />
-          <li className="group relative max-md:hidden">
-            <button
-              onClick={() => setPreference(nextTheme)}
-              aria-label={themeLabel}
-              className="press flex h-11 w-11 items-center justify-center rounded-full hover:scale-105 md:h-12 md:w-12"
-            >
-              {/* Solo PC: sol / luna. En el teléfono el tema se cambia desde Configuración. */}
-              <span className="hidden h-11 w-11 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground md:flex">
-                <ThemeIcon
-                  key={nextTheme}
-                  className="h-5 w-5 animate-in fade-in zoom-in-50 spin-in-90 duration-300 motion-reduce:animate-none"
-                />
-              </span>
-            </button>
-            <span
-              aria-hidden
-              className="pointer-events-none absolute bottom-full right-0 mb-3 hidden whitespace-nowrap rounded-xl border border-border bg-popover px-3 py-2 text-sm font-semibold leading-tight opacity-0 shadow-float transition-opacity duration-250 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 md:block"
-            >
-              {themeLabel}
-            </span>
-          </li>
           {/* Solo teléfono: en el lugar del botón de tema, abre los módulos como bottom sheet. */}
           <ModulesButton />
         </ul>
