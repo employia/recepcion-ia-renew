@@ -181,7 +181,9 @@ function LoginScreenInner() {
         <h1 className="mt-auto w-full pt-[var(--lm-gap)] text-center font-[family-name:Satoshi,var(--font-figtree),sans-serif] text-[length:var(--lm-title)] font-medium leading-[1.05] tracking-[-0.025em] text-foreground lg:hidden">
           <span className="block">Respondiendo</span>{" "}
           <span className="block">y Agendando</span>{" "}
-          <span className="block">al INSTANTE</span>
+          <span className="block">
+            al <span className="inline-block rounded-[0.22em] bg-[#f06020] px-[0.24em] leading-[1.08] text-white">INSTANTE</span>
+          </span>
         </h1>
 
         {/* Escritorio: caras + estado + formulario, escalados juntos con la ventana. En móvil "contents" no genera caja. */}

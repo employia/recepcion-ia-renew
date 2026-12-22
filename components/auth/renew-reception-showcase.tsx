@@ -29,7 +29,7 @@ const box = (x: number, y: number, w?: number, h?: number) => ({
 })
 
 const NAVY = "#1d2a5e"
-const ORANGE = "#ee6a24"
+const ORANGE = "#f06020" // naranja del isotipo de Renew
 const BLUE = "#1d6fd8"
 const CARD_SHADOW = "0 24px 48px -16px rgba(20,30,70,0.30), 0 3px 8px rgba(20,30,70,0.10)"
 
