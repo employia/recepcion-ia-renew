@@ -230,7 +230,7 @@ export function RenewReceptionShowcase() {
           </div>
 
           {/* Teléfono con el chat de WhatsApp en vivo (abajo a la izquierda, donde estaba el titular). */}
-          <div style={{ ...box(24, 198, 355), zIndex: 7 }}>
+          <div data-piece="telefono" style={at("telefono")}>
             <WhatsAppPhone />
           </div>
         </div>

@@ -5,8 +5,8 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefOb
 
 /**
  * MODO EDICIÓN del login (`?editar=1` en la URL).
- * Hay 8 piezas movibles, cada una es un solo bloque:
- *  - titular:  la frase "La Recepción Digital que responde cada mensaje"
+ * Hay 8 piezas movibles (se pueden quitar y recuperar), cada una es un solo bloque:
+ *  - telefono: el celular con el chat de WhatsApp animado
  *  - logo:     el logo de Renew (esquina superior izquierda) junto con su línea divisora de 2 px (se mueven y se escalan juntos)
  *  - whatsapp: solo el ícono de WhatsApp (separado del logo y de la línea)
  *  - conjunto: fotos del equipo, espacio Renew, sello ISO, tarjeta de agenda e insignia
@@ -16,18 +16,17 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefOb
  *  - linea:      la línea gris que divide el login del diseño
  * Se arrastran con el mouse, se agrandan/achican y se copian sus posiciones y tamaños.
  * Medidas en píxeles del lienzo de 1200 × 896 (el mismo del diseño de la izquierda).
- * - titular: se ancla abajo, su `y` es la distancia al borde inferior.
  * - caras / frase / formulario / línea: su lugar lo decide el layout (en BASE, `x`/`y` es su desplazamiento ya fijado); se reporta el desplazamiento
  *   (en píxeles de pantalla del lienzo) respecto a ese lugar original. La línea cambia de largo, no de grosor.
  */
 export const CANVAS_W = 1200
 export const CANVAS_H = 896
 
-export type PieceId = "titular" | "logo" | "whatsapp" | "conjunto" | "caras" | "frase" | "formulario" | "linea"
+export type PieceId = "telefono" | "logo" | "whatsapp" | "conjunto" | "caras" | "frase" | "formulario" | "linea"
 type Offset = { dx: number; dy: number; s: number }
 
 export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: number; h?: number; z: number; s: number }> = {
-  titular: { label: "Frase principal", x: 9, y: 8, z: 1, s: 1.21 },
+  telefono: { label: "Celular con chat animado", x: 24, y: 198, w: 355, h: 689, z: 7, s: 1 },
   logo: { label: "Logo Renew + línea divisora", x: 7, y: -18, w: 290, z: 2, s: 0.94 },
   whatsapp: { label: "Ícono de WhatsApp", x: 324, y: 9, w: 88, h: 88, z: 8, s: 1.52 },
   conjunto: { label: "Conjunto de fotos", x: 568, y: 65, w: 629, h: 697, z: 3, s: 1.19 },
@@ -55,11 +54,7 @@ function styleFor(id: PieceId, o: Offset, z: number | undefined, editing: boolea
   let transform: string | undefined
   let origin = "top left"
 
-  if (id === "titular") {
-    pos = { position: "absolute", left: u(b.x + o.dx), bottom: u(b.y - o.dy) }
-    origin = "bottom left"
-    if (o.s !== 1) transform = `scale(${o.s})`
-  } else if (id === "linea") {
+  if (id === "linea") {
     // La posición (absolute, borde izquierdo de la columna) la da el layout; aquí solo se desplaza y cambia de largo.
     pos = {}
     origin = "center"
@@ -123,6 +118,7 @@ export function LayoutEditorProvider({ children }: { children: ReactNode }) {
   const [sel, setSel] = useState<PieceId | null>(null)
   const [copied, setCopied] = useState(false)
   const [hidden, setHidden] = useState(false)
+  const [removed, setRemoved] = useState<PieceId[]>([])
   const [z, setZ] = useState<Partial<Record<PieceId, number>>>({})
   const zTop = useRef(10)
   const zBottom = useRef(-1)
@@ -138,7 +134,17 @@ export function LayoutEditorProvider({ children }: { children: ReactNode }) {
   const back = (id: PieceId) => setZ((p) => ({ ...p, [id]: --zBottom.current }))
   const patch = (id: PieceId, f: (o: Offset) => Offset) => setOff((p) => ({ ...p, [id]: f(p[id] ?? initial(id)) }))
 
-  // Flechas: mover 1 px (Mayús = 10). + / −: tamaño 2% (Mayús = 10%).
+  // Quitar solo oculta la pieza (conserva su lugar y tamaño), así las demás no se mueven.
+  const remove = (id: PieceId) => {
+    setRemoved((p) => (p.includes(id) ? p : [...p, id]))
+    setSel(null)
+  }
+  const restore = (id: PieceId) => {
+    setRemoved((p) => p.filter((x) => x !== id))
+    setSel(id)
+  }
+
+  // Suprimir: quitar la pieza. Flechas: mover 1 px (Mayús = 10). + / −: tamaño 2% (Mayús = 10%).
   useEffect(() => {
     if (!editing) return
     const onKey = (e: KeyboardEvent) => {
@@ -154,6 +160,10 @@ export function LayoutEditorProvider({ children }: { children: ReactNode }) {
       }
       const ds = k === "+" || k === "=" ? (e.shiftKey ? 0.1 : 0.02) : k === "-" || k === "_" ? (e.shiftKey ? -0.1 : -0.02) : 0
       const m = d[k] ?? (ds ? ([0, 0] as [number, number]) : undefined)
+      if ((k === "delete" || k === "backspace") && sel) {
+        e.preventDefault()
+        return remove(sel)
+      }
       if (!m || !sel) return
       e.preventDefault()
       patch(sel, (o) => ({ dx: o.dx + m[0], dy: o.dy + m[1], s: clampScale(o.s + ds) }))
@@ -162,7 +172,10 @@ export function LayoutEditorProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey)
   }, [editing, sel])
 
-  const at = (id: PieceId) => styleFor(id, get(id), z[id], editing, sel === id)
+  const at = (id: PieceId): CSSProperties => ({
+    ...styleFor(id, get(id), z[id], editing, sel === id),
+    ...(removed.includes(id) && { visibility: "hidden" }),
+  })
 
   const dragHandlers: Ctx["dragHandlers"] = editing
     ? {
@@ -199,7 +212,6 @@ export function LayoutEditorProvider({ children }: { children: ReactNode }) {
   const describe = (id: PieceId) => {
     const b = BASE[id]
     const o = get(id)
-    if (id === "titular") return `${id}: x=${b.x + o.dx}, distancia al borde inferior=${b.y - o.dy}, escala=${o.s}`
     if (id === "linea") return `${id}: desplazamiento x=${o.dx}, y=${o.dy} (desde su lugar original), largo (escala vertical)=${o.s}`
     if (id === "caras" || id === "frase" || id === "formulario")
       return `${id}: desplazamiento x=${o.dx}, y=${o.dy} (desde su lugar original), escala=${o.s}`
@@ -209,7 +221,8 @@ export function LayoutEditorProvider({ children }: { children: ReactNode }) {
   }
 
   const summary =
-    PIECE_IDS.map(describe).join("\n") +
+    PIECE_IDS.filter((id) => !removed.includes(id)).map(describe).join("\n") +
+    (removed.length ? "\neliminados: " + removed.join(", ") : "") +
     "\norden (de atrás a frente): " +
     [...PIECE_IDS].sort((a, c) => (z[a] ?? BASE[a].z) - (z[c] ?? BASE[c].z)).join(" < ")
 
@@ -268,11 +281,25 @@ export function LayoutEditorProvider({ children }: { children: ReactNode }) {
                   <button className={btn} onClick={() => back(sel)}>Enviar al fondo</button>
                   <button className={btn} onClick={() => patch(sel, () => initial(sel))}>Reiniciar pieza</button>
                 </div>
+                <button className={`${btn} mt-1 w-full !border-red-300 !text-red-700 hover:!bg-red-50`} onClick={() => remove(sel)}>
+                  Eliminar (Supr)
+                </button>
               </>
             ) : (
               <span className="text-slate-500">Seleccione una pieza haciendo clic en ella.</span>
             )}
           </div>
+          {removed.length > 0 && (
+            <div className="mb-2 rounded-md border border-dashed border-slate-300 p-2">
+              <div className="mb-1 font-medium">Eliminados</div>
+              {removed.map((id) => (
+                <div key={id} className="mt-1 flex items-center justify-between gap-2">
+                  <span>{BASE[id].label}</span>
+                  <button className={btn} onClick={() => restore(id)}>Recuperar</button>
+                </div>
+              ))}
+            </div>
+          )}
           <pre className="mb-2 whitespace-pre-wrap rounded-md bg-slate-50 p-2 text-[11px] leading-snug text-slate-600">{summary}</pre>
           <div className="flex gap-1">
             <button className={`${btn} flex-1 !bg-slate-900 !text-white hover:!bg-slate-700`} onClick={copy}>
@@ -283,6 +310,7 @@ export function LayoutEditorProvider({ children }: { children: ReactNode }) {
               onClick={() => {
                 setOff({})
                 setZ({})
+                setRemoved([])
               }}
             >
               Reiniciar todo
