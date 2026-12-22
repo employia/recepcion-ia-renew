@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { CalendarDays, Star, Store } from "lucide-react"
+import { CalendarDays, Sparkles, Star, Store } from "lucide-react"
 import { WhatsAppPhone } from "@/components/auth/whatsapp-phone"
 import { CANVAS_H, CANVAS_W, useLayoutEditor } from "@/components/auth/layout-editor"
 
@@ -230,6 +230,40 @@ export function RenewReceptionShowcase() {
           </div>
 
           {/* Teléfono con el chat de WhatsApp en vivo (abajo a la izquierda, donde estaba el titular). */}
+          {/* Titular, descripción y etiquetas (abajo a la izquierda). */}
+          <div data-piece="titular" style={{ ...at("titular"), color: "#1f2233" }}>
+            <h2 style={{ margin: 0, fontSize: u(92), lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
+              Respondiendo
+              <br />
+              y Agendando
+              <br />
+              al{" "}
+              <span style={{ display: "inline-block", background: ORANGE, color: "#fff", borderRadius: u(20), padding: `0 ${u(22)}`, lineHeight: 1.08 }}>
+                INSTANTE
+              </span>
+            </h2>
+            <p style={{ margin: `${u(32)} 0 0`, fontSize: u(33), lineHeight: 1.42, color: "#4b5273", whiteSpace: "nowrap" }}>
+              Responde mensajes automáticamente y
+              <br />
+              agenda citas de evaluación 24/7 por
+              <br />
+              WhatsApp para Renew.
+            </p>
+            <ul className="flex" style={{ listStyle: "none", margin: `${u(40)} 0 0`, padding: 0, gap: u(15), fontSize: u(23), fontWeight: 500, color: NAVY, whiteSpace: "nowrap" }}>
+              {(
+                [
+                  [Sparkles, "Respuestas automáticas", "#22b85a"],
+                  [CalendarDays, "Citas de evaluación", NAVY],
+                ] as const
+              ).map(([Icon, label, color]) => (
+                <li key={label} className="flex items-center bg-white" style={{ height: u(52), gap: u(10), padding: `0 ${u(18)}`, borderRadius: u(26), border: "1px solid #e2e4ec" }}>
+                  <Icon aria-hidden style={{ width: u(26), height: u(26), color }} />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <div data-piece="telefono" style={at("telefono")}>
             <WhatsAppPhone />
           </div>
