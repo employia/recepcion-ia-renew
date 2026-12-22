@@ -27,8 +27,8 @@ export type PieceId = "titular" | "instante" | "detalle" | "m_marca" | "m_caras"
 type Offset = { dx: number; dy: number; s: number }
 
 export const BASE: Record<PieceId, { label: string; x: number; y: number; w?: number; h?: number; z: number; s: number; removed?: boolean; m?: boolean }> = {
-  titular: { label: "«Respondiendo y Agendando»", x: 20, y: 256, z: 9, s: 1 },
-  instante: { label: "«al INSTANTE»", x: 20, y: 458, z: 10, s: 1 },
+  titular: { label: "«Respondiendo y Agendando»", x: 20, y: 253, z: 9, s: 1 },
+  instante: { label: "«al INSTANTE»", x: 20, y: 461, z: 10, s: 1 },
   detalle: { label: "Descripción y etiquetas", x: 20, y: 592, z: 9, s: 1 },
   // Móvil (m: true): x/y son desplazamientos en píxeles de pantalla desde su lugar original.
   m_marca: { label: "Logo + WhatsApp", x: 0, y: 0, z: 11, s: 1, m: true },
