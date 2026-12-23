@@ -41,7 +41,7 @@ export function ActivityIsland({ hidden, docked = false }: { hidden: boolean; do
     <MotionConfig reducedMotion="user">
       <div
         role="status"
-        aria-label="Tu equipo está atento"
+        aria-label="Empleados trabajando"
         aria-live="off"
         className={`pointer-events-none ${docked ? "w-[288px]" : "fixed left-3 right-3 top-3 z-20 mt-[env(safe-area-inset-top,0px)] md:hidden"} flex min-h-[84px] items-center gap-3 rounded-2xl border border-border bg-card p-3.5 text-foreground shadow-float transition-[opacity,visibility] duration-200 ${off ? "invisible opacity-0" : ""}`}
       >
@@ -53,7 +53,7 @@ export function ActivityIsland({ hidden, docked = false }: { hidden: boolean; do
           </AnimatePresence>
         </span>
         <div aria-hidden className="min-w-0 flex-1">
-          <p className="text-sm font-semibold leading-5 text-foreground dark:text-white">Tu equipo está atento</p>
+          <p className="text-sm font-semibold leading-5 text-foreground dark:text-white">Empleados trabajando</p>
           <motion.p key={employee.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={swap} className="mt-0.5 text-xs leading-4 text-muted-foreground">
             {info.text}
           </motion.p>
