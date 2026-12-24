@@ -5,9 +5,9 @@
 --  * `notifications`: historial (solo lectura para el dashboard; nadie lo borra desde la app).
 --  * `reply_batches` + trigger en `messages`: el conteo de mensajes respondidos por Valentina ahora vive
 --    en la base, no en el navegador, para que funcione con la app cerrada. Misma regla de antes:
---      - Ventana: 60 s sin mensajes nuevos de pacientes -> «Valentina respondió X mensajes».
---      - Tope: 5 min desde el primer mensaje del lote -> «Valentina se encargó de X conversaciones con éxito»
---        (sin contar las que terminaron escaladas; si todas escalaron, no hay aviso).
+--      - Un solo disparador: 60 s sin mensajes nuevos de pacientes (sin tope desde el 24/12/2026).
+--      - Una conversación -> «Valentina respondió X mensajes».
+--      - Dos o más -> «Valentina se encargó de X conversaciones con éxito» (sin contar las escaladas).
 --    `pg_cron` revisa los lotes abiertos cada 5 s.
 --  * Triggers en `appointments` (agendada / reprogramada / cancelada) y `escalations` (nuevo escalamiento).
 --  * `push_subscriptions` + función `send-push` (Edge Function) para las notificaciones del sistema.
@@ -255,7 +255,7 @@ drop trigger if exists messages_notif_lote on public.messages;
 create trigger messages_notif_lote after insert on public.messages
   for each row execute function public.notif_lote_mensaje();
 
--- Cierra los lotes que ya se calmaron (ventana de 60 s) o llegaron al tope de 5 min.
+-- Cierra los lotes que ya se calmaron (60 s sin mensajes nuevos de pacientes).
 create or replace function public.dashboard_cerrar_lotes()
 returns void
 language plpgsql
@@ -264,7 +264,7 @@ set search_path = public
 as $$
 declare
   b record;
-  v_kind text;
+  v_varias boolean;
   v_esc uuid[];
   v_ids uuid[];
   v_names text[];
@@ -275,25 +275,25 @@ begin
   for b in
     select * from public.reply_batches
     where status = 'open'
-      and (now() >= window_from + interval '60 seconds' or now() >= started_at + interval '5 minutes')
+      and now() >= window_from + interval '60 seconds'
     order by started_at
     for update skip locked
   loop
-    -- Gana el plazo que venció primero.
-    v_kind := case when b.window_from + interval '60 seconds' <= b.started_at + interval '5 minutes' then 'window' else 'cap' end;
-    update public.reply_batches set status = 'closed', closed_kind = v_kind, closed_at = now() where id = b.id;
+    update public.reply_batches set status = 'closed', closed_kind = 'window', closed_at = now() where id = b.id;
     if b.replies = 0 then continue; end if;
 
     begin
-      select coalesce(array_agg(distinct e.conversation_id), '{}') into v_esc
-      from public.escalations e
-      where e.conversation_id = any (b.conversation_ids) and e.created_at >= b.started_at;
+      v_varias := cardinality(b.conversation_ids) > 1;
 
-      if v_kind = 'window' then
-        v_ids := b.conversation_ids;
-      else
+      if v_varias then
+        select coalesce(array_agg(distinct e.conversation_id), '{}') into v_esc
+        from public.escalations e
+        where e.conversation_id = any (b.conversation_ids) and e.created_at >= b.started_at;
+
         select coalesce(array_agg(c), '{}') into v_ids from unnest(b.conversation_ids) c where not (c = any (v_esc));
         if cardinality(v_ids) = 0 then continue; end if;
+      else
+        v_ids := b.conversation_ids;
       end if;
 
       select array_agg(nm order by first_ord) into v_names
@@ -307,17 +307,17 @@ begin
       v_listed := array_to_string(v_names[1:3], ', ')
         || case when cardinality(v_names) > 3 then ' y ' || (cardinality(v_names) - 3) || ' más' else '' end;
 
-      if v_kind = 'window' then
-        v_n := b.replies;
-        v_title := 'Valentina respondió ' || v_n || case when v_n = 1 then ' mensaje' else ' mensajes' end;
-      else
+      if v_varias then
         v_n := cardinality(v_ids);
         v_title := 'Valentina se encargó de ' || v_n || case when v_n = 1 then ' conversación' else ' conversaciones' end || ' con éxito';
+      else
+        v_n := b.replies;
+        v_title := 'Valentina respondió ' || v_n || case when v_n = 1 then ' mensaje' else ' mensajes' end;
       end if;
 
       insert into public.notifications (kind, employee_id, title, subtitle, detail, target_module, dedupe_key, meta)
       values (
-        case when v_kind = 'window' then 'replies_window' else 'replies_cap' end,
+        case when v_varias then 'replies_cap' else 'replies_window' end,
         'valentina', v_title, coalesce(v_listed, ''),
         'Última respuesta ' || public.dashboard_hora_local(coalesce(b.last_reply_at, b.started_at)),
         'conversations', 'batch:' || b.id,

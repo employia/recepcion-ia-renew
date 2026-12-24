@@ -29,9 +29,9 @@ import type { Employee, ModuleId } from "./types"
  * Avisos dentro de la app y motor de notificaciones del navegador.
  *
  * Las notificaciones las crea la base de datos (ver supabase/migrations/20261218_notificaciones.sql):
- *  - Mensajes de Valentina, agrupados en lotes: 60 s sin mensajes nuevos de pacientes -> «Valentina
- *    respondió X mensajes»; tope de 5 min desde el primer mensaje -> «Valentina se encargó de X
- *    conversaciones con éxito» (sin contar las que terminaron escaladas).
+ *  - Mensajes de Valentina, agrupados en lotes que se cierran tras 60 s sin mensajes nuevos de
+ *    pacientes: una conversación -> «Valentina respondió X mensajes»; dos o más -> «Valentina se
+ *    encargó de X conversaciones con éxito» (sin contar las que terminaron escaladas).
  *  - Citas agendadas, reprogramadas y canceladas.
  *  - Escalamientos (su tarjeta propia vive en lib/escalation-alerts.tsx; aquí solo suena).
  * Al agruparlas en el servidor, el aviso es uno solo aunque haya varias pantallas abiertas y también
